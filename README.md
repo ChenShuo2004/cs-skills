@@ -14,13 +14,15 @@
 [![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/cs-skills?style=for-the-badge&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/cs-skills/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=for-the-badge&labelColor=f4f4f5&color=18181b)](LICENSE)
 [![关注作者 X](https://img.shields.io/badge/%E5%85%B3%E6%B3%A8%E4%BD%9C%E8%80%85-%40ChenshuoAI-111111?style=for-the-badge&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
-[![产品介绍页](https://img.shields.io/badge/%E6%9C%89%E6%B8%A9%E5%BA%A6AI-%E4%BA%A7%E5%93%81%E9%A1%B5-111111?style=for-the-badge)](https://page.aiyouwendu.com/products/cs-skills/)
+[![产品介绍页](https://img.shields.io/badge/%E6%9C%89%E6%B8%A9%E5%BA%A6AI-%E4%BA%A7%E5%93%81%E9%A1%B5-111111?style=for-the-badge)](https://aiyouwendu.com/zh/products/cs-skills/)
 
 [安装与更新](#安装与更新) · [核心亮点](#核心亮点) · [按目标选技能](#按目标选技能) · [直接复制使用](#直接复制使用) · [真实演示](#真实演示) · [模型与依赖](#模型与依赖) · [常见问题](#常见问题)
 
 </div>
 
 <br/>
+
+> 🌐 **官网与技能目录**：[CS Skills — 开源 AI Agent 交付工作流](https://aiyouwendu.com/zh/products/cs-skills/) · 由 [有温度AI](https://aiyouwendu.com/zh/) 开源维护。
 
 <div align="center">
   <img src="assets/chenshuo-skills-cover.png" alt="CS Skills 工作流架构" width="100%" />
@@ -264,7 +266,7 @@ python scripts/package-release.py
 
 ## 致谢与许可证
 
-[English](README.en.md) · [协作规则](AGENTS.md) · [更新日志](CHANGELOG.md) · [贡献者](CONTRIBUTORS.md) · [MIT License](LICENSE) · [有温度AI 产品页](https://page.aiyouwendu.com/products/cs-skills/) · [陈硕 KAI](https://everlightai.top)
+[English](README.en.md) · [协作规则](AGENTS.md) · [更新日志](CHANGELOG.md) · [贡献者](CONTRIBUTORS.md) · [MIT License](LICENSE) · [有温度AI 产品页](https://aiyouwendu.com/zh/products/cs-skills/) · [陈硕 KAI](https://everlightai.top)
 
 <div align="center">
 

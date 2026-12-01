@@ -14,13 +14,15 @@ Install **25 task skills + 1 execution helper** into **Codex, Claude Code**, or 
 [![GitHub Stars](https://img.shields.io/github/stars/ChenShuo2004/cs-skills?style=for-the-badge&color=18181b&labelColor=f4f4f5)](https://github.com/ChenShuo2004/cs-skills/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111?style=for-the-badge&labelColor=f4f4f5&color=18181b)](LICENSE)
 [![Follow @ChenshuoAI](https://img.shields.io/badge/Follow-%40ChenshuoAI-111111?style=for-the-badge&logo=x&logoColor=white)](https://x.com/ChenshuoAI)
-[![Product Page](https://img.shields.io/badge/Warmth%20Visual-Product%20Page-111111?style=for-the-badge)](https://page.aiyouwendu.com/en/products/cs-skills/)
+[![Product Page](https://img.shields.io/badge/Warmth%20Visual-Product%20Page-111111?style=for-the-badge)](https://aiyouwendu.com/products/cs-skills/)
 
 [Install & Update](#install-or-update) · [Highlights](#why-cs-skills) · [Skill Directory](#choose-a-workflow) · [Demos](#real-demos) · [Models & Verification](#models-and-verification) · [FAQ](#faq)
 
 </div>
 
 <br/>
+
+> 🌐 **Official Page & Workflow Directory**: [CS Skills — Open-Source AI Agent Skills](https://aiyouwendu.com/products/cs-skills/) · Created & open-sourced by [Warmth Visual](https://aiyouwendu.com/).
 
 <div align="center">
   <img src="assets/chenshuo-skills-cover.png" alt="CS Skills workflow overview" width="100%" />
@@ -179,7 +181,7 @@ No. The installer only copies skill files. Optional external APIs or local model
 
 ## License
 
-[MIT License](LICENSE) · [Changelog](CHANGELOG.md) · [Contributors](CONTRIBUTORS.md) · [Warmth Visual Product Page](https://page.aiyouwendu.com/en/products/cs-skills/) · [Chinese README](README.md)
+[MIT License](LICENSE) · [Changelog](CHANGELOG.md) · [Contributors](CONTRIBUTORS.md) · [Warmth Visual Product Page](https://aiyouwendu.com/products/cs-skills/) · [Chinese README](README.md)
 
 <div align="center">
 
