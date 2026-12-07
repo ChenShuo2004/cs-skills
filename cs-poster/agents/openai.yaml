@@ -1,0 +1,4 @@
+interface:
+  display_name: "通用海报设计"
+  short_description: "根据文案、素材与参考图自动设计海报，支持准确排字、局部修改和多尺寸成图交付"
+  default_prompt: "使用 $cs-poster，根据我提供的文案、素材和参考图设计海报，检查文字与可读性，并交付实际图片。"

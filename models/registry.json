@@ -320,6 +320,18 @@
       "configuration": [
         "风格参考随 Skill 提供；提示词 CLI 使用 Python 3 标准库"
       ]
+    },
+    "cs-poster": {
+      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [
+        "按任务使用宿主图像生成/编辑工具或设计软件"
+      ],
+      "configuration": [
+        "Skill 说明无运行依赖；代码排版按项目配置导出工具（例如浏览器与 Playwright）",
+        "不附带现成渲染器，不自动下载模型或改用付费 API"
+      ]
     }
   }
 }

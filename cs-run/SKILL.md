@@ -28,6 +28,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | --- | --- | --- |
 | 使用 Codex 内置生图/编辑，或接入 Claude / 本地 MCP Agent | `$cs-codex-image` | 已验证 PNG 图片或可测试的本地图片 MCP 连接 |
 | 会长皮克斯 3D 风格角色、三视图、换装或场景，强调人物记忆点 | `$huichang-skill` | 鲜明剪影、标志特征、性格表情与统一风格图片 |
+| 根据文案、素材和参考图设计通用海报、社媒组图与多比例封面 | `$cs-poster` | 实际 PNG、视觉检查与源文件或生成提示词 |
 | 用固定 KAI 角色做 5:2 X / Twitter 中文标题文章封面 | `$cs-kai-cover` | 无字 KAI 角色背景与确定性排版 PNG |
 | 延展小黄 / “有温度”品牌 IP 资产，或给中文文章配图 | `$cs-xiaohuang-skill` | 2D/3D 角色资产、身份 QA、正文配图 shot list 与插画 |
 

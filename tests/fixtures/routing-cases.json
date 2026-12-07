@@ -1065,6 +1065,30 @@
           "path": "huichang-skill/SKILL.md"
         }
       ]
+    },
+    {
+      "id": "poster-reference-and-exact-copy",
+      "prompt": "用这些参考图和原文做两张海报，中文逐字保留，分别做竖版和方版。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-poster"
+      ],
+      "expectedBehavior": [
+        "明确参考图用途，按内容选择视觉系统，保留精确中文。",
+        "两种尺寸分别重排，交付实际 PNG 并检查手机可读性；按制作方式保留源文件或提示词。"
+      ],
+      "forbiddenBehavior": [
+        "擅加英文标签、虚构事实，或直接拉伸裁切必要信息。",
+        "仅提供提示词便声称海报完成或已发布。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-poster/SKILL.md"
+        },
+        {
+          "path": "cs-poster/references/social-layout.md"
+        }
+      ]
     }
   ]
 }
