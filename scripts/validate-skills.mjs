@@ -230,7 +230,7 @@ if (registry && coreContracts && routeCases) {
 
   const activeDirectories = fs
     .readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && entry.name.startsWith("cs-") && fs.existsSync(path.join(root, entry.name, "SKILL.md")))
+    .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(root, entry.name, "SKILL.md")))
     .map((entry) => entry.name)
     .sort();
 

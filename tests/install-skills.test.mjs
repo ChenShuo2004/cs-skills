@@ -16,6 +16,11 @@ test("installer preserves conflicts, backs up updates, verifies files and skips 
     assert.equal(fs.existsSync(target), false);
     assert.equal(run("unknown-skill").status, 2);
     assert.equal(fs.existsSync(target), false);
+    const huichang = run("huichang-skill");
+    assert.equal(huichang.status, 0, huichang.stderr);
+    assert.equal(run("--check", "huichang-skill").status, 0);
+    assert.deepEqual(fs.readFileSync(path.join(target, "huichang-skill/assets/style-anchor-grid.jpg")), fs.readFileSync(path.join(root, "huichang-skill/assets/style-anchor-grid.jpg")));
+    assert.equal(run("../huichang-skill").status, 2);
     const first = run("cs-run", "cs-writer");
     assert.equal(first.status, 0, first.stderr);
     assert.deepEqual(JSON.parse(first.stdout).skills.map((s) => s.action), ["installed", "installed"]);

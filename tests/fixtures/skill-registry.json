@@ -131,6 +131,11 @@
       "name": "cs-guoshen",
       "displayName": "CS 过审预检",
       "releaseLevel": "script-regression"
+    },
+    {
+      "name": "huichang-skill",
+      "displayName": "Huichang 皮克斯 3D 风格生图",
+      "releaseLevel": "contract"
     }
   ]
 }

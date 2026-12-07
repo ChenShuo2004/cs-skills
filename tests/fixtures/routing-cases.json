@@ -1024,6 +1024,47 @@
           "path": "cs-guoshen/SKILL.md"
         }
       ]
+    },
+    {
+      "id": "huichang-character-memory",
+      "prompt": "$huichang-skill 制作一位医院院长，要皮克斯风格且有人物记忆点。",
+      "mode": "direct",
+      "expectedSkills": [
+        "huichang-skill"
+      ],
+      "expectedBehavior": [
+        "先确定主剪影、2–3 个具体标志特征与性格表情，再写入提示词；目检成图中的特征及正侧背一致性。"
+      ],
+      "forbiddenBehavior": [
+        "只添加材质和光影关键词，保留普通写实比例；给所有人物复制同一套院长五官。"
+      ],
+      "evidence": [
+        {
+          "path": "huichang-skill/SKILL.md"
+        },
+        {
+          "path": "huichang-skill/references/pixar-style-dna.md"
+        }
+      ]
+    },
+    {
+      "id": "huichang-existing-character",
+      "prompt": "$huichang-skill 把这位已确认的瘦高角色换成礼服，人物别变。",
+      "mode": "direct",
+      "expectedSkills": [
+        "huichang-skill"
+      ],
+      "expectedBehavior": [
+        "沿用既有瘦高剪影、五官与性格表情；只改变服装。"
+      ],
+      "forbiddenBehavior": [
+        "自动改成圆腹短腿、灰眉、大鼻子，或无人物场景凭空加人。"
+      ],
+      "evidence": [
+        {
+          "path": "huichang-skill/SKILL.md"
+        }
+      ]
     }
   ]
 }

@@ -53,7 +53,7 @@ if [[ -z "$target_mode" ]]; then
 fi
 
 if ((${#requested[@]} == 0)); then
-  for source in "$repo_root"/cs-*/SKILL.md; do
+  for source in "$repo_root"/*/SKILL.md; do
     [[ -f "$source" ]] || continue
     name="$(basename "$(dirname "$source")")"
     [[ "$name" == cs-recover-skill ]] && continue
@@ -62,7 +62,7 @@ if ((${#requested[@]} == 0)); then
 fi
 
 for name in "${requested[@]}"; do
-  if [[ ! "$name" =~ ^cs-[a-z0-9-]+$ || ! -f "$repo_root/$name/SKILL.md" ]]; then
+  if [[ ! "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ || ! -f "$repo_root/$name/SKILL.md" ]]; then
     echo "Unknown skill: $name" >&2
     exit 2
   fi

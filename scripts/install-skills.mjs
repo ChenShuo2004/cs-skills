@@ -63,7 +63,7 @@ try {
   const available = new Set(registry.skills.map((s) => s.name));
   const names = [...new Set(requested.length ? requested : registry.skills.filter((s) => !s.auxiliary).map((s) => s.name))];
   for (const name of names) {
-    if (!/^cs-[a-z0-9-]+$/.test(name) || !available.has(name)) throw new Error(`Unknown skill: ${name}`);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || !available.has(name)) throw new Error(`Unknown skill: ${name}`);
     const source = path.join(root, name);
     if (!fs.existsSync(path.join(source, "SKILL.md"))) throw new Error(`Missing source: ${name}`);
     files(source); // 校验全部来源后才开始写入。

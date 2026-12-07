@@ -309,6 +309,17 @@
         "视频模式：FFmpeg/ffprobe、whisper-cli、多语言 whisper.cpp ggml 模型、macOS Vision/Swift；模型先复用现有缓存，安装不下载",
         "其他系统可导入已有本地识别证据；CTranslate2/WhisperX 权重不能直接传入 whisper.cpp"
       ]
+    },
+    "huichang-skill": {
+      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [
+        "宿主图像生成/编辑工具，不固定型号"
+      ],
+      "configuration": [
+        "风格参考随 Skill 提供；提示词 CLI 使用 Python 3 标准库"
+      ]
     }
   }
 }

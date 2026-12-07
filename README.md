@@ -4,7 +4,7 @@
 
 **把做过的事留成方法，让 AI 接着把事情做完。**
 
-把陈硕（KAI）在真实项目中沉淀的 **产品开发、深度调研、内容写作、IP 配图、代码视频与发布交付** 经验，整理为 **25 个任务技能 + 1 个执行辅助技能**。  
+把陈硕（KAI）在真实项目中沉淀的 **产品开发、深度调研、内容写作、IP 配图、代码视频与发布交付** 经验，整理为 **26 个任务技能 + 1 个执行辅助技能**。
 带着目标、仓库或素材来，一条命令安装到 **Codex / Claude Code** 或其他支持 `SKILL.md` 的 Agent，直接复用可验证的交付工作流。
 
 [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-111111?style=for-the-badge)](README.md)
@@ -28,7 +28,7 @@
   <img src="assets/chenshuo-skills-cover.png" alt="CS Skills 工作流架构" width="100%" />
   <p>
     <sub>
-      🧭 <b>CS Skills 工作流全景</b>：当前 <code>main</code> 包含 <b>25 个任务技能 + 1 个执行辅助技能</b>；最新完整发布包为 <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a>（22 个任务技能）
+      🧭 <b>CS Skills 工作流全景</b>：当前 <code>main</code> 包含 <b>26 个任务技能 + 1 个执行辅助技能</b>；最新完整发布包为 <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a>（22 个任务技能）
     </sub>
   </p>
 </div>
@@ -66,7 +66,15 @@ node scripts/install-skills.mjs --update
 node scripts/install-skills.mjs --check
 ```
 
-默认将 25 个任务技能同步到 Codex 的技能目录。也可下载 [v0.7.0 完整安装包](https://github.com/ChenShuo2004/cs-skills/releases/download/v0.7.0/cs-skills-v0.7.0.zip) 解压后执行相同命令（[Release 页面](https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0)附包文件 SHA-256，包内 `INSTALL-MANIFEST.json` 记录全部文件哈希）。
+默认将 26 个任务技能同步到 Codex 的技能目录。也可下载 [v0.7.0 完整安装包](https://github.com/ChenShuo2004/cs-skills/releases/download/v0.7.0/cs-skills-v0.7.0.zip) 解压后执行相同命令（[Release 页面](https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0)附包文件 SHA-256，包内 `INSTALL-MANIFEST.json` 记录全部文件哈希）。
+
+### 安装会长皮克斯角色 Skill
+
+```sh
+node scripts/install-skills.mjs --update huichang-skill
+```
+
+调用：`$huichang-skill 制作一位医院院长，先设计主剪影、标志性五官与性格表情，再生成角色设定图。`
 
 ### 按需挑选技能 / 安装到 Claude Code
 
@@ -97,6 +105,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 | 写文章、项目复盘、X 帖子或改稿 | [$cs-writer](cs-writer/SKILL.md) | 保留真实事实和个人判断的成稿 |
 | 调研产品、技术、市场与竞品 | [$cs-search-skill](cs-search-skill/SKILL.md) | 有来源的比较与决策简报 |
 | 使用 Codex 内置生图，或接入 Claude | [$cs-codex-image](cs-codex-image/SKILL.md) | 真实 PNG、参考图编辑与可检查的本地 MCP |
+| 设计有记忆点的皮克斯 3D 角色、三视图与场景 | [$huichang-skill](huichang-skill/SKILL.md) | 主剪影、标志特征、性格表情与统一风格图片 |
 | 做 KAI 固定角色的文章封面 | [$cs-kai-cover](cs-kai-cover/SKILL.md) | 标题清晰的 5:2 PNG 与无字背景 |
 | 延展小黄 IP、给中文文章配图 | [$cs-xiaohuang-skill](cs-xiaohuang-skill/SKILL.md) | 角色资产、配图规划与正文插画 |
 | 把真实项目写成个人 IP 口播 | [$cs-personal-ip-script](cs-personal-ip-script/SKILL.md) | 可录稿、独立演绎标注与事实待补项 |
@@ -249,7 +258,7 @@ python scripts/package-release.py
 </details>
 
 <details>
-<summary><b>2. 只安装 <code>cs-run</code> 就能自动调用全部 25 个技能吗？</b></summary>
+<summary><b>2. 只安装 <code>cs-run</code> 就能自动调用全部 26 个技能吗？</b></summary>
 
 不能。`$cs-run` 负责按目标路由和串联阶段，但不会自动安装下游技能；如需全套能力，请运行 `node scripts/install-skills.mjs` 默认安装全部任务技能，或显式列出所需技能名。
 

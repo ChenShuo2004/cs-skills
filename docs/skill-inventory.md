@@ -1,6 +1,6 @@
 # CS Skills 技能清单
 
-盘点日期：2026-10-08。main 共 25 个任务技能与 1 个辅助技能（最新完整发布包 v0.7.0 为 22 个任务技能），来源为 tests/fixtures/skill-registry.json。
+盘点日期：2026-12-07。main 共 26 个任务技能与 1 个辅助技能（最新完整发布包 v0.7.0 为 22 个任务技能），来源为 tests/fixtures/skill-registry.json。
 
 | 目标 | Skill | 产物 |
 | --- | --- | --- |
@@ -10,6 +10,7 @@
 | 写文章、项目复盘、X 帖子或改稿 | [$cs-writer](../cs-writer/SKILL.md) | 保留真实事实和个人判断的成稿 |
 | 调研产品、技术、市场与竞品 | [$cs-search-skill](../cs-search-skill/SKILL.md) | 有来源的比较与决策简报 |
 | 使用 Codex 内置生图，或接入 Claude | [$cs-codex-image](../cs-codex-image/SKILL.md) | PNG、参考图编辑与本地 MCP 连接 |
+| 设计有记忆点的皮克斯 3D 角色与场景 | [$huichang-skill](../huichang-skill/SKILL.md) | 剪影、标志特征、性格表情与三视图/场景图 |
 | 做 KAI 固定角色的文章封面 | [$cs-kai-cover](../cs-kai-cover/SKILL.md) | 标题清晰的 5:2 PNG 与无字背景 |
 | 延展小黄 IP、给中文文章配图 | [$cs-xiaohuang-skill](../cs-xiaohuang-skill/SKILL.md) | 角色资产、配图规划与正文插画 |
 | 把真实项目写成个人 IP 口播 | [$cs-personal-ip-script](../cs-personal-ip-script/SKILL.md) | 可录稿、独立演绎标注与事实待补项 |

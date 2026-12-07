@@ -1,0 +1,6 @@
+interface:
+  display_name: "Huichang 皮克斯 3D 风格生图"
+  short_description: "用鲜明剪影、标志五官与性格表情设计有记忆点的皮克斯 3D 角色、三视图与场景。"
+  default_prompt: "使用 $huichang-skill，按会长专属皮克斯 3D 触感动画风格，先确定人物主剪影、2–3 个标志特征与性格表情，保持已有角色身份一致，再为指定角色或画面生成图片（角色设定图默认采用横向排版：左40%正面头肩肖像 + 右60%正/侧/背全身三视图，无文字无分隔线）。"
+policy:
+  allow_implicit_invocation: true

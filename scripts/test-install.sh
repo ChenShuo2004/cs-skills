@@ -60,4 +60,7 @@ if "$repo_root/scripts/install.sh" --codex not-a-skill >/dev/null 2>&1; then
   exit 1
 fi
 
+"$repo_root/scripts/install.sh" --codex huichang-skill >/dev/null
+[[ "$(readlink "$CS_SKILLS_CODEX_DIR/huichang-skill")" == "$repo_root/huichang-skill" ]]
+
 echo "Installer checks passed: linking, idempotence, uninstall, foreign-link protection, dry-run, validation."
