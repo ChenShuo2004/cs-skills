@@ -141,6 +141,11 @@
       "name": "cs-poster",
       "displayName": "通用海报设计",
       "releaseLevel": "contract"
+    },
+    {
+      "name": "cs-push",
+      "displayName": "cs-push",
+      "releaseLevel": "contract"
     }
   ]
 }

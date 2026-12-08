@@ -332,6 +332,18 @@
         "Skill 说明无运行依赖；代码排版按项目配置导出工具（例如浏览器与 Playwright）",
         "不附带现成渲染器，不自动下载模型或改用付费 API"
       ]
+    },
+    "cs-push": {
+      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [
+        "宿主内置图像生成/编辑能力或用户指定设计工具"
+      ],
+      "configuration": [
+        "标题、正文和标签使用宿主 Agent；图片制作需要当前环境实际可用的图像能力",
+        "代码排版时按目标项目配置导出工具；安装不下载模型，不默认改用付费插件或 API"
+      ]
     }
   }
 }

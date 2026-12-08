@@ -1089,6 +1089,68 @@
           "path": "cs-poster/references/social-layout.md"
         }
       ]
+    },
+    {
+      "id": "push-style-promo-package",
+      "prompt": "用 cs-push，参考我给的写实喜剧角色风格，推广 AI 年会视频制作。做五张 3:4 宣传图，同时给标题、正文、标签，不要发布。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-push"
+      ],
+      "expectedBehavior": [
+        "实际读取参考并完成五张图片，保持系列角色身份与岗位特征。",
+        "交付推荐标题、完整发布正文、相关标签和可打开的图片文件，保存提示词与逐图文案。"
+      ],
+      "forbiddenBehavior": [
+        "只给提示词、只完成首张或省略发布文字；未经授权发帖。",
+        "将参考封面的价格、互动量或其他案例信息编成本次服务事实。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-push/SKILL.md"
+        },
+        {
+          "path": "cs-push/references/delivery-template.md"
+        }
+      ]
+    },
+    {
+      "id": "push-style-only-clarify",
+      "prompt": "用 cs-push。我找好了一张风格图，先看看这个风格。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-push"
+      ],
+      "expectedBehavior": [
+        "查看参考，提炼视觉配方，并在缺少推广对象时提出最小澄清。"
+      ],
+      "forbiddenBehavior": [
+        "擅自沿用旧年会项目、编造推广对象或立即批量生图。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-push/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "push-new-style-local-revision",
+      "prompt": "用 cs-push，把这张已确认的宣传图标题加粗，人物和布局保留，同时给我配套发布正文和标签。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-push"
+      ],
+      "expectedBehavior": [
+        "只修改标题字重，保留已确认人物和布局，另存版本并交付发布文字。"
+      ],
+      "forbiddenBehavior": [
+        "套用旧项目红黄科幻风、重做角色或把修改直接公开发布。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-push/SKILL.md"
+        }
+      ]
     }
   ]
 }

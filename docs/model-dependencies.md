@@ -11,6 +11,7 @@ CS Skills 沿用宿主 Agent 的模型，没有绑定某个聊天模型或推理
 | `cs-video-download` 视频下载与归档 | Python 3.10+、curl、FFmpeg/ffprobe 和可用下载器或浏览器工具 | 不下载模型；只下载本次指定的视频 |
 | `cs-codex-image` 内置生图与 Claude 接入 | 支持内置图片生成的 Codex CLI 与 ChatGPT 登录，MCP 需 Node 22+ / npm | 使用已有订阅额度，无 API Key，不下载权重 |
 | `cs-poster` 海报、社媒组图与封面 | 按任务使用图像工具或设计软件；代码排版需要项目实际配置的浏览器/导出工具 | 不下载权重；无内置渲染器，不自动改用付费 API |
+| `cs-push` 宣传图片与发布文案 | 宿主 Agent 与可用的内置生图或用户指定设计工具；按需配置代码排版工具 | 安装不下载模型，不默认转向付费 API；文字部分不依赖图像工具 |
 | `huichang-skill` 皮克斯角色与场景 | 宿主可用生图工具；提示词 CLI 只需 Python 3 标准库 | 不下载权重，费用按宿主服务实际规则 |
 | `cs-xiaohuang-skill` 图片生成与编辑 | 可用的图像工具，不固定型号；角色参考随技能提供 | 按宿主工具使用 |
 | `cs-auto-videl` 图像 / 视频生成 | 任务选择的图像工具或 Seedance / Gemini Omni / Google Flow；Ark 脚本的默认型号见源码 | 云端 / 网页服务，不下载权重；模型可用性以账号为准 |

@@ -1,0 +1,4 @@
+interface:
+  display_name: "cs-push"
+  short_description: "按参考风格制作宣传图，并配套可直接发布的标题、正文文案和标签"
+  default_prompt: "用 $cs-push 按我提供的风格和推广内容制作宣传图，并交付发布标题、正文文案和标签。"

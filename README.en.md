@@ -5,7 +5,7 @@
 **Keep the method. Let your agent carry it forward.**
 
 Reusable agent workflows distilled from real **product engineering, research, writing, visual design, code-driven video, and delivery** projects by Chen Shuo (KAI).  
-Install **27 task skills + 1 execution helper** into **Codex, Claude Code**, or any `SKILL.md`-compatible agent in one command.
+Install **28 task skills + 1 execution helper** into **Codex, Claude Code**, or any `SKILL.md`-compatible agent in one command.
 
 [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-27272a?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-111111?style=for-the-badge&logo=readme&logoColor=white)](README.en.md)
@@ -28,7 +28,7 @@ Install **27 task skills + 1 execution helper** into **Codex, Claude Code**, or 
   <img src="assets/chenshuo-skills-cover.png" alt="CS Skills workflow overview" width="100%" />
   <p>
     <sub>
-      🧭 <b>CS Skills Architecture</b>: <code>main</code> includes <b>27 task skills + 1 optional execution helper</b>; latest packaged release: <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a> (22 task skills)
+      🧭 <b>CS Skills Architecture</b>: <code>main</code> includes <b>28 task skills + 1 optional execution helper</b>; latest packaged release: <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a> (22 task skills)
     </sub>
   </p>
 </div>
@@ -93,6 +93,7 @@ Use `$cs-run` for unclear or multi-stage goals, or invoke a specific skill direc
 | [cs-codex-image](cs-codex-image/SKILL.md) | Codex built-in image generation/editing and a local Claude MCP bridge |
 | [huichang-skill](huichang-skill/SKILL.md) | Pixar-style 3D characters and scenes with distinct silhouettes, signature features and expressive personality |
 | [cs-poster](cs-poster/SKILL.md) | Posters, social carousels and covers from copy, assets and visual references |
+| [cs-push](cs-push/SKILL.md) | Promotional images from style references, with ready-to-use titles, post copy and hashtags |
 | [cs-kai-cover](cs-kai-cover/SKILL.md) | KAI article covers |
 | [cs-xiaohuang-skill](cs-xiaohuang-skill/SKILL.md) | Xiaohuang IP and article illustrations |
 | [cs-personal-ip-script](cs-personal-ip-script/SKILL.md) | Personal project narration |
