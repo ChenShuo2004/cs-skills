@@ -16,7 +16,7 @@ CS Skills 当前共 **19 个注册技能**（从 `30 + 1` 精简重构而来）�
 
 - 总入口：`cs-run`（已吸收原 `cs-recover-skill` 执行复位准则）
 - 内容、演示与审查：`cs-writer`（已吸收 `cs-personal-ip-script`）、`cs-ppt`、`cs-guoshen`、`cs-video-download`
-- 图像与海报：`cs-codex-image`、`cs-poster`（已吸收 `cs-push` 宣传图文包模式）
+- 图像与海报：`cs-codex-image`、`cs-poster`（已吸收 `cs-push` 宣传图文包模式，内置 10 种可选封面构图方法）
 - 剧本与视频渲染：`cs-chatcut-video-blueprint`（已吸收 `cs-chatcut`）、`cs-code-video`（已吸收 `cs-knowledge-film` / `cs-pixel-explainer` 为 `presets/`）、`cs-code-story-video`、`cs-talking-head-pack`、`cs-web-promo-film`
 - 快照与交付收尾：`cs-checkpoint-version`、`cs-ending-time`（已吸收 `cs-github-push`）
 

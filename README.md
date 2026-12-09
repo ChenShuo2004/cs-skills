@@ -99,7 +99,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 | 预检稿件/成片发布风险、分析卡审与修改后复查 | [$cs-guoshen](cs-guoshen/SKILL.md) | 分平台依据、真实定位与最小修改清单 |
 | 下载视频链接并统一归档 | [$cs-video-download](cs-video-download/SKILL.md) | 已验证 MP4 与来源记录，默认 ~/Downloads/Videdown |
 | 使用 Codex 内置生图，或接入 Claude 本地 MCP | [$cs-codex-image](cs-codex-image/SKILL.md) | 真实 PNG、参考图编辑与可检查的本地 MCP |
-| 设计海报、社媒组图、封面，或风格化宣传图文包 | [$cs-poster](cs-poster/SKILL.md) | 实际 PNG、设计配方、源文件及可选标题/正文/标签文案包 |
+| 设计海报、社媒组图、封面，或风格化宣传图文包 | [$cs-poster](cs-poster/SKILL.md) | 实际 PNG、设计配方、源文件及可选标题/正文/标签文案包，含 10 种可选封面构图 |
 | 写自媒体剧本/分镜/逐图提示词，或 ChatCut 策划与上手 | [$cs-chatcut-video-blueprint](cs-chatcut-video-blueprint/SKILL.md) | 完整制作文本包、两轮策划模板与零到一指南 |
 | 制作代码动画、KAI 教程、Vibe 科普，及暗夜/像素预设 | [$cs-code-video](cs-code-video/SKILL.md) | 风格卡、分镜、样片、可重渲视频与 `presets/` 预设 |
 | 用最终口播做角色 A/B-roll 叙事片 | [$cs-code-story-video](cs-code-story-video/SKILL.md) | Remotion 工程、样片、全片与双比例封面 |

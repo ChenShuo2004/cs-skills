@@ -91,7 +91,7 @@ See [skill-registry.json](tests/fixtures/skill-registry.json) for canonical meta
 | Pre-publish platform risk review (XHS/Douyin/Bilibili/WeChat) | [$cs-guoshen](cs-guoshen/SKILL.md) | Evidence-backed risk report & minimal edit list |
 | Verified online video download & archive | [$cs-video-download](cs-video-download/SKILL.md) | Validated MP4 + source record in `~/Downloads/Videdown` |
 | Codex built-in image gen & local MCP bridge for Claude | [$cs-codex-image](cs-codex-image/SKILL.md) | PNG assets, reference edits & local MCP server |
-| Posters, social carousels & style-matched promo packages | [$cs-poster](cs-poster/SKILL.md) | PNGs, design recipes, editable source & copy pack |
+| Posters, social carousels & style-matched promo packages | [$cs-poster](cs-poster/SKILL.md) | PNGs, design recipes, editable source & copy pack, with 10 optional cover compositions |
 | Self-media scripts, storyboards, image prompts & ChatCut guide | [$cs-chatcut-video-blueprint](cs-chatcut-video-blueprint/SKILL.md) | Complete production text pack & 0→1 guide |
 | `render(t)` code animations, tutorials, Vibe explainers & presets | [$cs-code-video](cs-code-video/SKILL.md) | Style cards, frames, MP4 & `presets/` (starry / pixel) |
 | Audio-driven 16:9 character A/B-roll narrative video | [$cs-code-story-video](cs-code-story-video/SKILL.md) | Remotion project, sample, final MP4 & dual covers |

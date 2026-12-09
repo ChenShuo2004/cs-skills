@@ -979,6 +979,66 @@
           "path": "cs-poster/SKILL.md"
         }
       ]
+    },
+    {
+      "id": "poster-cover-provided-style-no-interview",
+      "prompt": "我给好了浅蓝色极简封面参考，用宣传图文包模式制作产品推广图，配标题、正文和标签，直接做。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-poster"
+      ],
+      "expectedBehavior": [
+        "先查看参考，沿用浅蓝极简视觉，按需用留白构图完成真实图片与发布文字。"
+      ],
+      "forbiddenBehavior": [
+        "重新启动八轮风格提问、套用深色渐变或只交付提示词。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-poster/SKILL.md"
+        },
+        {
+          "path": "cs-poster/references/cover-design.md"
+        }
+      ]
+    },
+    {
+      "id": "poster-cover-reference-role-order",
+      "prompt": "图1是海报风格，图2是我的人脸，图3是产品截图。按这个风格制作一张有人物的产品主视觉封面。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-poster"
+      ],
+      "expectedBehavior": [
+        "按实际输入顺序标明图1风格、图2身份、图3产品，保留人物身份并让真实产品成为主要视觉。"
+      ],
+      "forbiddenBehavior": [
+        "把图1误当人脸参考，或把重画界面冒充真实产品截图。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-poster/references/cover-design.md"
+        }
+      ]
+    },
+    {
+      "id": "poster-cover-product-without-person",
+      "prompt": "用产品主视觉风做封面，只用这个真实产品图和我给的标题，不要人物。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-poster"
+      ],
+      "expectedBehavior": [
+        "以真实产品为主体组织构图，保留标题原文，完成无人像封面。"
+      ],
+      "forbiddenBehavior": [
+        "强制索要人脸照片、添加模特或把所有封面限制为3:4。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-poster/references/cover-design.md"
+        }
+      ]
     }
   ]
 }
