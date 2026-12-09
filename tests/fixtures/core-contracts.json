@@ -8,10 +8,19 @@
           "path": "cs-run/SKILL.md"
         },
         {
-          "path": "cs-frontend-design/references/execution-contract.md"
+          "path": "cs-writer/references/opening-and-retention.md"
         },
         {
-          "path": "cs-clean-code/references/review-checklist.md"
+          "path": "cs-poster/references/promo-delivery-template.md"
+        },
+        {
+          "path": "cs-code-video/presets/knowledge-film/PRESET.md"
+        },
+        {
+          "path": "cs-code-video/presets/pixel-explainer/PRESET.md"
+        },
+        {
+          "path": "docs/phrase-timeline-schema.md"
         }
       ]
     },
@@ -22,13 +31,7 @@
           "path": "cs-ending-time/references/production-concurrency.md"
         },
         {
-          "path": "cs-ralph-runner/references/run-policy.json",
-          "jsonEquals": {
-            "defaultMode": "no-commit",
-            "defaultIterations": 1,
-            "autoInstallMissingTools": false,
-            "stopOnDirtyWorktree": true
-          }
+          "path": "cs-checkpoint-version/scripts/checkpoint.mjs"
         }
       ]
     },
@@ -43,6 +46,12 @@
         },
         {
           "path": "cs-chatcut-video-blueprint/references/shot-prompts.md"
+        },
+        {
+          "path": "cs-chatcut-video-blueprint/references/planning-templates.md"
+        },
+        {
+          "path": "cs-chatcut-video-blueprint/references/zero-to-one-guide.html"
         },
         {
           "path": "cs-chatcut-video-blueprint/assets/self-media-package.md"

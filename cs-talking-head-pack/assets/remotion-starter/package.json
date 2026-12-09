@@ -1,0 +1,23 @@
+{
+  "name": "cs-talking-head-pack-project",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render:preview": "remotion render src/index.ts TalkingHeadMain out/preview.mp4 --codec h264 --concurrency 2",
+    "render:final": "remotion render src/index.ts TalkingHeadMain out/final.mp4 --codec h264 --crf 16 --concurrency 2",
+    "cover:3x4": "remotion still src/index.ts TalkingHeadCover3x4 out/cover-3x4.png",
+    "cover:4x3": "remotion still src/index.ts TalkingHeadCover4x3 out/cover-4x3.png"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.527",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.527"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.1",
+    "typescript": "^5.9.2"
+  }
+}

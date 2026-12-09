@@ -1,6 +1,6 @@
 ---
 name: cs-code-video
-description: "用代码做动画视频：页面暴露 render(t)，Playwright 逐帧截图 + FFmpeg 合成 mp4，可接合成配乐、出图和配音。通用模式先明确主题、规格、风格和声音，出风格卡、分镜与关键帧后逐镜制作；Vibe知识大赏模式额外查证来源、记录真实素材许可、先渲 10 秒样片。触发词包括 $cs-code-video、用代码做视频、知识解说动画、Vibe知识大赏、来源可核查的代码科普片、KAI 教程片、像素动画、片头。固定暗夜星空系列用 cs-knowledge-film，固定像素解说系列用 cs-pixel-explainer；真实网页演示、电商视频和 ChatCut 策划各用对应 skill。"
+description: "用代码做动画视频：页面暴露 render(t)，Playwright 逐帧截图 + FFmpeg 合成 mp4，可接合成配乐、出图和配音。通用模式先明确主题、规格、风格和声音，出风格卡、分镜与关键帧后逐镜制作；Vibe知识大赏模式额外查证来源、记录真实素材许可、先渲 10 秒样片；内置暗夜星空知识片与像素解说两套系列预设（presets/）。触发词包括 $cs-code-video、用代码做视频、知识解说动画、Vibe知识大赏、KAI 教程片、暗夜星空知识片、像素解说、片头。真实网页演示、电商视频和剧本策划各用对应 skill。"
 ---
 
 <!-- CS Skills · 陈硕 | portable skill entry | https://github.com/ChenShuo2004/cs-skills -->
@@ -23,13 +23,13 @@ description: "用代码做动画视频：页面暴露 render(t)，Playwright 逐
 - 通用模式的事实来自用户给的原材料，不确定的不写；Vibe 知识模式必须主动联网核对，建立逐条来源表。
 - 参考视频只学结构、节奏和手法，不照搬别人的素材、外观和文案；学到的手法记进 `signature.md` 的吸收清单。
 - 不上传、不发布。
-- 路由：真实网页演示片 → `$cs-web-promo-film`；电商对标复刻、Seedance/Flow 生成包 → `$cs-auto-videl`；剪辑已有素材、ChatCut 策划 → `$cs-chatcut`。**教程类视频默认做成 KAI 教程片**（见 tutorial.md）。像素解说（`cs-pixel-explainer`）和暗夜知识片（`cs-knowledge-film`）是**系列皮肤**，只在用户确认是该系列续集时使用，见 director.md ⑥。
+- 路由：真实网页演示片 → `$cs-web-promo-film`；电商对标复刻、Seedance/Flow 生成包 → `$cs-auto-videl`（extras 包）；自媒体剧本与 ChatCut 策划 → `$cs-chatcut-video-blueprint`。**教程类视频默认做成 KAI 教程片**（见 tutorial.md）。暗夜星空知识片与像素解说是**内置系列皮肤预设**（见下方 `presets/`），只在用户明确指定该风格或续集时启用，不要作为普通科普默认皮肤。
 
 ## 导演铁律（每支片都适用，写进 brief 的 `<direction>`）
 
 1. 整片一套风格、一套配色；同一个角色或元素在每个镜头里长得一样。
 2. 每个镜头只讲一件事；画面上的字少而大，每段文字至少停 2.5 秒。
-3. 动画用缓动或弹簧，不用匀速。
+3. 进出场按语义用缓动或弹簧；连续穿行、数据时间轴可匀速，阅读停顿可静止。
 4. 转场从画面内容里长出来（一条线变成下一个场景的地平线、一个点放大成下一场的月亮），不用默认淡入淡出。
 5. 镜头跟着内容动：推近、拉远、跟随，主体在画面里足够大（至少三分之一）。
 6. 禁止：居中大字 + 渐变背景的默认风格、所有元素同时淡入、满屏小字、任何看起来像模板的东西；每支片再按情况补充。
@@ -46,7 +46,11 @@ description: "用代码做动画视频：页面暴露 render(t)，Playwright 逐
 - GPT 出图 × 代码动画（镜头类型、分工、角色一致性、提示词）：[references/hybrid.md](references/hybrid.md)
 - 写 brief：[references/brief-template.md](references/brief-template.md)
 - 制作规则（render(t)、弹簧、字体、WebGL、像素纯度、声音、渲染速度）：[references/craft-rules.md](references/craft-rules.md)
+- 艺术风格、参考机制拆解、口播动画语法、长卷穿行：[references/motion-recipes.md](references/motion-recipes.md)（按需读取，延续现有 render(t) 管线）
 - 自评和验收：[references/qa.md](references/qa.md)
+- **内置系列皮肤预设（原独立 Skill 合并）**：
+  - 暗夜星空 · 衬线双语字幕 · 金色光点知识解说系列（原 `cs-knowledge-film`）：[presets/knowledge-film/PRESET.md](presets/knowledge-film/PRESET.md)（含独立 `scripts/`、`assets/`、`references/`）
+  - 像素风 · 坐标系隐喻 · 打字机字幕解说系列（原 `cs-pixel-explainer`）：[presets/pixel-explainer/PRESET.md](presets/pixel-explainer/PRESET.md)（含独立 `engine/`、`assets/`、`references/`）
 
 把 [scripts/](scripts/) 和 [assets/](assets/) 拷到工程目录。`assets/template.html` 只提供骨架（render(t)、弹簧、时间表、字幕函数），顶部的 `STYLE` 和全部镜头都按风格卡重写，不要沿用模板自带的配色和示例镜头。
 
@@ -61,7 +65,11 @@ python3 scripts/audio.py beats music.mp3 > source/beats.json            # bpm / 
 python3 scripts/audio.py vo spec.json                                   # 逐句配音 → audio/vo.wav + timeline.js
 python3 scripts/audio.py mix audio/mix0.wav audio/vo.wav audio/music.wav:0.25 audio/sfx.wav:0.8 --len 30   # --len = 成片时长
 python3 scripts/audio.py normalize audio/mix0.wav audio/mix.wav         # -14 LUFS ±0.5，真峰值 ≤ -1 dBTP
-python3 scripts/qa.py out/final.mp4 qa                                  # 抽帧、手机抽帧、切镜连续帧、波形、打分表
+python3 scripts/motion_probe.py out/final.mp4 qa/motion-s02.json --start 3.5 --duration 3 --fps 30  # 单镜运动线索
+python3 scripts/media_guard.py probe-hdr source/raw.mov [--to-sdr source/sdr.mp4]                   # HLG/PQ HDR 色彩预检与转 BT.709 SDR
+python3 scripts/media_guard.py av-sync out/final.mp4 audio/mix.wav [--fix]                          # FFT 互相关音画偏移检测与无损修正
+python3 scripts/qa.py out/final.mp4 qa                                                              # 抽帧（叠印 4 位视觉校验码）、手机抽帧、切镜连续帧、波形、8 项打分表
+python3 scripts/qa.py --verify-log qa                                                               # 核验已实际看图填写 4 位视觉校验码且 8 项全部 ≥8
 python3 scripts/gen_image.py assets.json --dry-run | --draft | --final | --pick id=2 | --export-md   # GPT 出图（在有 OPENAI_API_KEY 的电脑上跑）
 ```
 
@@ -108,7 +116,7 @@ python3 scripts/gen_image.py assets.json --dry-run | --draft | --final | --pick 
 ```
 镜头 [N]｜[开始–结束秒]
 画面：构图、元素、文字（文字 ≤ 一句，停留 ≥ 2.5 秒）
-动作：进场、主要动作、出场（缓动或弹簧，写明哪一档）
+动作：进场、主要动作、出场（写明运动曲线）；艺术动画另写画内局部动作、连续锚点和有意静止区
 镜头：推 / 拉 / 跟随 / 固定
 声音：这一段的音乐和音效（音效写到具体动作）
 转场：怎么从画面内容里长到下一个镜头
@@ -151,7 +159,9 @@ python3 scripts/gen_image.py assets.json --dry-run | --draft | --final | --pick 
 1. 混音：`mix --len <成片秒数>` → `normalize`（先裁到成片时长再调响度，否则裁掉安静尾巴后会偏响）。
 2. 听不到声音：用 `audio.py check` 把波形画成图自己看，确认没有削顶爆音、意外静音、低频一直轰。
 3. 正式渲染：`render.mjs … --audio audio/mix.wav`。
-4. `qa.py out/final.mp4 qa`，按 [references/qa.md](references/qa.md) 8 项打分，列最严重的 3 个问题和时间点，只重渲出问题的那几秒，重复到每项 ≥8。
+4. 有母版混音或实拍参考音轨时，跑 `media_guard.py av-sync out/final.mp4 audio/mix.wav --fix` 消除毫秒级渲染音画偏移；若接入了手机实拍素材，导入前先用 `media_guard.py probe-hdr` 检查并将 HLG/PQ HDR 转为 BT.709 SDR。
+5. 艺术动画 / 连续穿行镜头，先对避开转场的单镜窗口跑 `motion_probe.py`，检查静止与跳变时间点；数值只是审片线索，结合主动作和有意停顿判断。完整解码用 `verify_video.py`。
+6. `qa.py out/final.mp4 qa`，实际查看 `qa/sheet.png` 读取右上角 4 位视觉校验码，按 [references/qa.md](references/qa.md) 8 项打分并跑 `qa.py --verify-log qa` 核验通过；列最严重的 3 个问题和时间点，只重渲出问题的那几秒，重复到每项 ≥8。
 
 ### 9. 交付
 

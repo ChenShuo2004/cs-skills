@@ -45,22 +45,29 @@ if "$repo_root/scripts/install.sh" --codex cs-run >/dev/null 2>&1; then
 fi
 [[ -d "$CS_SKILLS_CODEX_DIR/cs-run" ]]
 
-"$repo_root/scripts/install.sh" --codex --dry-run cs-github-push >/dev/null
-[[ ! -e "$CS_SKILLS_CODEX_DIR/cs-github-push" ]]
+"$repo_root/scripts/install.sh" --codex --dry-run cs-ending-time >/dev/null
+[[ ! -e "$CS_SKILLS_CODEX_DIR/cs-ending-time" ]]
 
-ln -s "$temp_root/foreign-skill" "$CS_SKILLS_CODEX_DIR/cs-github-push"
-if "$repo_root/scripts/install.sh" --codex --uninstall cs-github-push >/dev/null 2>&1; then
+ln -s "$temp_root/foreign-skill" "$CS_SKILLS_CODEX_DIR/cs-ending-time"
+if "$repo_root/scripts/install.sh" --codex --uninstall cs-ending-time >/dev/null 2>&1; then
   echo "Expected foreign-link conflict" >&2
   exit 1
 fi
-[[ -L "$CS_SKILLS_CODEX_DIR/cs-github-push" ]]
+[[ -L "$CS_SKILLS_CODEX_DIR/cs-ending-time" ]]
 
 if "$repo_root/scripts/install.sh" --codex not-a-skill >/dev/null 2>&1; then
   echo "Expected unknown-skill rejection" >&2
   exit 1
 fi
 
-"$repo_root/scripts/install.sh" --codex huichang-skill >/dev/null
-[[ "$(readlink "$CS_SKILLS_CODEX_DIR/huichang-skill")" == "$repo_root/huichang-skill" ]]
+if "$repo_root/scripts/install.sh" --codex --pack invalid-pack >/dev/null 2>&1; then
+  echo "Expected unknown-pack rejection" >&2
+  exit 1
+fi
 
-echo "Installer checks passed: linking, idempotence, uninstall, foreign-link protection, dry-run, validation."
+"$repo_root/scripts/install.sh" --codex --pack ip >/dev/null
+[[ "$(readlink "$CS_SKILLS_CODEX_DIR/huichang-skill")" == "$repo_root/huichang-skill" ]]
+[[ "$(readlink "$CS_SKILLS_CODEX_DIR/cs-kai-cover")" == "$repo_root/cs-kai-cover" ]]
+[[ "$(readlink "$CS_SKILLS_CODEX_DIR/cs-xiaohuang-skill")" == "$repo_root/cs-xiaohuang-skill" ]]
+
+echo "Installer checks passed: linking, packs, idempotence, uninstall, foreign-link protection, dry-run, validation."

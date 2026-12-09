@@ -7,7 +7,7 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP = {"node_modules", "__pycache__", ".git", "output", ".cache"}
+SKIP = {"node_modules", "__pycache__", ".git", "output", ".cache", ".DS_Store", "Thumbs.db"}
 
 
 def build(output):

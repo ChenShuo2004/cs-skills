@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "visualMode": "behind-keyword",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30},
+  "paletteId": "obsidian-amber",
+  "palette": {
+    "referenceIds": ["P03", "P05"],
+    "name": "曜石暖琥珀",
+    "canvasBg": "#0D1015",
+    "cardBg": "#161B24",
+    "primaryText": "#F5F5F0",
+    "mutedText": "#94A3B8",
+    "accent": "#F5C451",
+    "danger": "#E04F3E"
+  },
+  "fonts": {
+    "displaySerif": "\"Source Han Serif SC\", \"Noto Serif CJK SC\", \"Songti SC\", \"STSong\", serif",
+    "bodySans": "\"PingFang SC\", \"Source Han Sans SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif",
+    "mono": "\"JetBrains Mono\", \"SF Mono\", \"Menlo\", monospace"
+  },
+  "safeZones": {
+    "topEvidenceY": [120, 720],
+    "behindKeywordY": [420, 880],
+    "pipCircleRect": [716, 320, 296, 296],
+    "captionTopY": 1445
+  },
+  "openingTitle": {
+    "line1": "核心判断第一行",
+    "line2": "补充语境第二行",
+    "english": "core judgment",
+    "durationSec": 7.5
+  }
+}

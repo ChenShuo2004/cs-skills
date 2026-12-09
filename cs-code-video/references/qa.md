@@ -3,11 +3,13 @@
 ## 一键出检查素材
 
 ```bash
-python3 scripts/qa.py out/final.mp4 qa            # 抽帧总览、手机尺寸抽帧、切镜点连续帧、波形与响度、追加一轮打分表
+python3 scripts/qa.py out/final.mp4 qa                     # 抽帧总览（右上角叠印当轮 4 位视觉校验码）、手机抽帧、切镜连续帧、波形与 8 项打分表
 python3 scripts/qa.py out/final.mp4 qa --strips 4.1,12.5   # 指定时间点看连续 12 帧
+python3 scripts/qa.py --verify-log qa                      # 核验已看图填对 4 位视觉校验码且 8 项均 ≥8
+python3 scripts/media_guard.py av-sync out/final.mp4 audio/mix.wav --fix   # 核验并无损修正成片与源音轨的毫秒级偏移
 ```
 
-然后 Read `qa/sheet.png`、`qa/sheet-phone.png`、`qa/strip-*.png`、`qa/audio_wave.png`，在 `qa/review_log.md` 里填分（qa.py 生成的表里没有「辨识度」这一行就手动补上）。
+然后实际打开并查看 `qa/sheet.png`（读取右上角黑底金字 **4 位视觉校验码**）、`qa/sheet-phone.png`、`qa/strip-*.png`、`qa/audio_wave.png`，在 `qa/review_log.md` 填入该轮视觉校验码与 8 项真实评分，再运行 `python3 scripts/qa.py --verify-log qa`。禁止不看图盲填分数或猜测校验码。
 
 ## 打分（每项 1–10，全部 ≥8 才能交付）
 
@@ -38,3 +40,16 @@ python3 scripts/qa.py out/final.mp4 qa --strips 4.1,12.5   # 指定时间点看�
 - [ ] 响度约 -14 LUFS，真峰值 ≤ -1 dBTP
 - [ ] 循环视频：连播两遍看接缝（`ffmpeg -stream_loop 1 -i out/final.mp4 -c copy qa/loop.mp4`）
 - [ ] `style-log.md` 已追加这支片
+
+## 运动与完整解码
+
+艺术动画或连续穿行片先选择单镜的内部窗口（避开切镜），运行：
+
+```bash
+python3 scripts/motion_probe.py out/final.mp4 qa/motion-s02.json --start 3.5 --duration 3 --fps 30
+python3 scripts/verify_video.py out/final.mp4 qa/decode
+```
+
+检测脚本输出相邻帧变化面积、近静止帧对比例和跳变候选时间点。按成片原始帧率采样；低帧率采样会漏掉阶梯动作。它用 160×90 灰度图，可能漏掉小物体、纯色相变化；相机运动和噪声也能提高帧差。不能用固定运动比例证明“好看”或“画内元素在动”。有意停顿、定版、低帧率角色换帧应结合 brief 放行；候选时间点用连续帧回看。脚本不验证 render(t) 的确定性，必要时将同一时刻在冷启动和乱序 seek 后渲染并比图。
+
+`verify_video.py` 的成功仅证明探测与完整解码通过；看过抽帧、听过声音和确认叙事仍是独立的验收事项。

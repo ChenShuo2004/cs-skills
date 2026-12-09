@@ -93,7 +93,7 @@ function assertContains(relativePath, text, expected, context = "") {
 }
 
 function validateResourceReferences(skillName, skillText) {
-  const referencePattern = /(?:`|\]\()((?:references|assets|scripts)\/[^`\s)]+)/g;
+  const referencePattern = /(?:`|\]\()((?:references|assets|scripts|presets)\/[^`\s)]+)/g;
   for (const match of skillText.matchAll(referencePattern)) {
     const rawPath = match[1].replace(/[.,;:]+$/, "");
     if (rawPath.includes("<") || rawPath.includes(">") || rawPath.includes("..")) {
@@ -213,6 +213,7 @@ const routeCases = readJson("routing-cases.json");
 
 if (registry && coreContracts && routeCases) {
   const allowedReleaseLevels = new Set(["contract", "core", "script-regression"]);
+  const allowedPacks = new Set(["core", "ip", "extras"]);
   const registryNames = new Set();
   const registryByName = new Map();
 
@@ -223,6 +224,9 @@ if (registry && coreContracts && routeCases) {
     }
     if (!skill.displayName || !allowedReleaseLevels.has(skill.releaseLevel)) {
       errors.push(`skill-registry.json: ${skill.name} needs displayName and a valid releaseLevel`);
+    }
+    if (!allowedPacks.has(skill.pack)) {
+      errors.push(`skill-registry.json: ${skill.name} needs a valid pack (core, ip, or extras)`);
     }
     registryNames.add(skill.name);
     registryByName.set(skill.name, skill);

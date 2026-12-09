@@ -1,6 +1,6 @@
 ---
 name: cs-chatcut-video-blueprint
-description: "将自媒体素材、内容想法或已有口播写成中文剧本与制作蓝图，附逐镜分镜、逐图图片提示词和按需的视频动作提示词。用于选题、剧本、分镜与制作前文本交接；不操作项目，不生成或导出媒体。"
+description: "将自媒体素材、内容想法或已有口播写成中文剧本与制作蓝图，附逐镜分镜、逐图图片提示词和按需的视频动作提示词；同时包含 ChatCut 两轮确认短视频策划与零到一上手指引。用于选题、剧本、分镜与制作前文本交接；不操作项目，不生成或导出媒体。"
 ---
 
 <!-- CS Skills · 陈硕 | https://github.com/ChenShuo2004/cs-skills -->
@@ -23,7 +23,9 @@ description: "将自媒体素材、内容想法或已有口播写成中文剧本
 
 需要从素材写剧本、修正中段推进或去模板感时，读取 [自媒体剧本方法](references/self-media-script.md)。先确定内容承诺和可成立的结尾，再按内容形式检查因果或论证；不为填表硬加对手、倒计时、反转或金句。
 
-真实项目的个人 IP 口播可先用 $cs-personal-ip-script 成稿，再在同一请求内接着完成这里的分镜与提示词。已有正文直接复用；只要口播时不增加文本制作包。
+真实项目的个人 IP 口播可先用 `$cs-writer`（个人 IP 口播模式）成稿，再在同一请求内接着完成这里的分镜与提示词。已有正文直接复用；只要口播时不增加文本制作包。
+
+需要 **ChatCut 零到一安装上手、首项目流程或两轮确认短视频策划（原 `cs-chatcut`）** 时：操作指引查阅 [ChatCut 零到一指南](references/zero-to-one-guide.html)，分轮确认模板（第一轮口播稿确认 → 第二轮 6 节制作策略/素材/MG/声音/逐镜头总表）读取 [策划模板](references/planning-templates.md)。
 
 ## 口播质量
 
@@ -38,9 +40,9 @@ description: "将自媒体素材、内容想法或已有口播写成中文剧本
 
 需要分镜、分图或生成提示词时读取 [分镜与逐图提示词](references/shot-prompts.md)，按镜号关联台词、图片与动作；每条生成提示词完整可复制，不以“同上”省略。需要保存完整剧本包时使用 [文本包模板](assets/self-media-package.md)。
 
-完整制作蓝图另读 [蓝图格式](references/blueprint-format.md)。每个素材和 Motion Graphics 都要对应具体口播与观看任务；透明叠加、全屏不透明画面要区分，保护人物、产品 UI 与字幕。实拍、录屏和证据截图写获取指令，不能用生成图伪造真实项目证据。
+完整制作蓝图另读 [蓝图格式](references/blueprint-format.md)。每个素材和 Motion Graphics 都要对应具体口播与观看任务，逐拍写清**画面比耳朵多给了什么信息增量**（证据真图、结构关系或对比，不复读字幕原话）；透明叠加、全屏不透明画面要区分，保护人物、产品 UI 与字幕。实拍、录屏和证据截图写获取指令，不能用生成图伪造真实项目证据。
 
-计划时码不能冒充最终音频对齐。已有最终音频且用户需要字幕或动画真实时间时，可交接给 $cs-narration-phrase-timeline。
+计划时码不能冒充最终音频对齐。已有最终音频且需要字幕或动画真实时间时，必须基于真实录音做词级对齐输出 `phrase-timeline.json`（字段契约见仓库 `docs/phrase-timeline-schema.md`；不可用字数估算替代）。已有真人实拍竖屏口播或对谈原片、需要按字剪气口与 Remotion 竖屏包装成片时，可交接给 `$cs-talking-head-pack`。
 
 数字人产品视频的交接读取 [产品包摘要](references/product-handoff.md)，保留事实、禁用断言、证据编号、规格、声音来源和 sample-then-batch 规则。只有满足产品包范围的制作才交给 $cs-digital-human-product-video-pipeline；普通 ChatCut 剪辑不误送到这个专用管线。
 

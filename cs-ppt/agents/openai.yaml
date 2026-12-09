@@ -1,0 +1,6 @@
+interface:
+  display_name: "CS 演示文稿与互动 PPT"
+  short_description: "制作舞台级互动 HTML PPT、档案手册与带演讲备注的 .pptx/.pdf/.mp4"
+  default_prompt: "使用 $cs-ppt 把这份材料做成结论清晰、支持全屏与提词器的高审美互动 PPT，通过视口溢出质检并按需导出单文件 HTML、带备注 .pptx 或高清 PDF。"
+policy:
+  allow_implicit_invocation: true

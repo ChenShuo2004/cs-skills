@@ -1,4 +1,6 @@
 interface:
   display_name: "CS Writer"
-  short_description: "陈硕的写作工作流：X 短帖、长文、项目复盘与改稿。"
-  default_prompt: "使用 $cs-writer 把我的真实项目素材整理成一条 X 帖子、一篇长文、项目复盘，或在不改变事实的前提下改稿。"
+  short_description: "陈硕的文案、标题、长文与改稿工作流，按任务自动选用两本写作方法资料。"
+  default_prompt: "使用 $cs-writer，按任务自动选用内置写作语料，把我的真实素材写成文案、标题、X 帖子或项目复盘，或在不改变事实的前提下改稿。"
+policy:
+  allow_implicit_invocation: true

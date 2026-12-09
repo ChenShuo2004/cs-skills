@@ -1,0 +1,6 @@
+interface:
+  display_name: "CS 真人口播精剪与竖屏包装"
+  short_description: "按字波谷剪气口并用 Remotion 制作人后大字或圆窗关系图竖屏口播片"
+  default_prompt: "用 $cs-talking-head-pack 处理这条真人口播视频：先做 HDR 与响度预检，按断句稿波谷剪气口，再按内容选择景深人后大字或动态人脸圆窗关系图完成 Remotion 竖屏包装与视觉校验码验收。"
+policy:
+  allow_implicit_invocation: true

@@ -1,151 +1,124 @@
 {
   "version": "0.7.0",
+  "packs": {
+    "core": "默认安装的 14 个硬核通用交付工作流（含脚本、语料或完整制作模板）",
+    "ip": "可选的 3 个个人品牌角色与固定画风技能（--pack ip）",
+    "extras": "可选的 2 个重度垂直视频管线（--pack extras）"
+  },
   "skills": [
-    {
-      "name": "cs-auto-videl",
-      "displayName": "CS Auto Videl",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-chatcut-video-blueprint",
-      "displayName": "CS 自媒体剧本与制作蓝图",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-code-story-video",
-      "displayName": "CS 代码叙事视频",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-checkpoint-version",
-      "displayName": "CS Checkpoint Version",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-clean-code",
-      "displayName": "CS Clean Code",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-digital-human-product-video-pipeline",
-      "displayName": "CS 数字人产品视频流水线",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-ending-time",
-      "displayName": "CS Ending Time",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-frontend-design",
-      "displayName": "CS Frontend Design",
-      "releaseLevel": "contract"
-    },
-    {
-      "name": "cs-kai-cover",
-      "displayName": "CS KAI 文章封面",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-narration-phrase-timeline",
-      "displayName": "CS 口播短语时间表",
-      "releaseLevel": "contract"
-    },
-    {
-      "name": "cs-personal-ip-script",
-      "displayName": "CS 个人 IP 口播",
-      "releaseLevel": "contract"
-    },
-    {
-      "name": "cs-ralph-runner",
-      "displayName": "CS Ralph Runner",
-      "releaseLevel": "contract"
-    },
     {
       "name": "cs-run",
       "displayName": "cs-skills",
+      "pack": "core",
       "releaseLevel": "core"
-    },
-    {
-      "name": "cs-search-skill",
-      "displayName": "CS Search Skill",
-      "releaseLevel": "contract"
     },
     {
       "name": "cs-writer",
       "displayName": "CS Writer",
+      "pack": "core",
       "releaseLevel": "contract"
     },
     {
-      "name": "cs-xiaohuang-skill",
-      "displayName": "CS 小黄 IP 与正文配图",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-chatcut",
-      "displayName": "CS ChatCut 视频策划",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-code-video",
-      "displayName": "CS 代码视频",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-github-push",
-      "displayName": "CS GitHub Push",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-knowledge-film",
-      "displayName": "CS 暗夜知识片",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-pixel-explainer",
-      "displayName": "CS 像素解说",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-recover-skill",
-      "displayName": "CS 执行复位",
-      "releaseLevel": "core",
-      "auxiliary": true
-    },
-    {
-      "name": "cs-web-promo-film",
-      "displayName": "CS 网页宣传片",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-codex-image",
-      "displayName": "CS Codex 内置生图",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-video-download",
-      "displayName": "CS 视频下载",
+      "name": "cs-ppt",
+      "displayName": "CS 演示文稿与互动 PPT",
+      "pack": "core",
       "releaseLevel": "script-regression"
     },
     {
       "name": "cs-guoshen",
       "displayName": "CS 过审预检",
+      "pack": "core",
       "releaseLevel": "script-regression"
     },
     {
-      "name": "huichang-skill",
-      "displayName": "Huichang 皮克斯 3D 风格生图",
-      "releaseLevel": "contract"
+      "name": "cs-video-download",
+      "displayName": "CS 视频下载",
+      "pack": "core",
+      "releaseLevel": "script-regression"
+    },
+    {
+      "name": "cs-codex-image",
+      "displayName": "CS Codex 内置生图",
+      "pack": "core",
+      "releaseLevel": "script-regression"
     },
     {
       "name": "cs-poster",
       "displayName": "通用海报设计",
+      "pack": "core",
       "releaseLevel": "contract"
     },
     {
-      "name": "cs-push",
-      "displayName": "cs-push",
+      "name": "cs-chatcut-video-blueprint",
+      "displayName": "CS 自媒体剧本与制作蓝图",
+      "pack": "core",
+      "releaseLevel": "core"
+    },
+    {
+      "name": "cs-code-video",
+      "displayName": "CS 代码视频",
+      "pack": "core",
+      "releaseLevel": "script-regression"
+    },
+    {
+      "name": "cs-code-story-video",
+      "displayName": "CS 代码叙事视频",
+      "pack": "core",
+      "releaseLevel": "script-regression"
+    },
+    {
+      "name": "cs-talking-head-pack",
+      "displayName": "CS 真人口播精剪与竖屏包装",
+      "pack": "core",
+      "releaseLevel": "script-regression"
+    },
+    {
+      "name": "cs-web-promo-film",
+      "displayName": "CS 网页宣传片",
+      "pack": "core",
+      "releaseLevel": "core"
+    },
+    {
+      "name": "cs-checkpoint-version",
+      "displayName": "CS Checkpoint Version",
+      "pack": "core",
+      "releaseLevel": "script-regression"
+    },
+    {
+      "name": "cs-ending-time",
+      "displayName": "CS Ending Time",
+      "pack": "core",
+      "releaseLevel": "core"
+    },
+    {
+      "name": "cs-kai-cover",
+      "displayName": "CS KAI 文章封面",
+      "pack": "ip",
+      "releaseLevel": "script-regression"
+    },
+    {
+      "name": "cs-xiaohuang-skill",
+      "displayName": "CS 小黄 IP 与正文配图",
+      "pack": "ip",
+      "releaseLevel": "core"
+    },
+    {
+      "name": "huichang-skill",
+      "displayName": "Huichang 皮克斯 3D 风格生图",
+      "pack": "ip",
       "releaseLevel": "contract"
+    },
+    {
+      "name": "cs-auto-videl",
+      "displayName": "CS Auto Videl",
+      "pack": "extras",
+      "releaseLevel": "script-regression"
+    },
+    {
+      "name": "cs-digital-human-product-video-pipeline",
+      "displayName": "CS 数字人产品视频流水线",
+      "pack": "extras",
+      "releaseLevel": "core"
     }
   ]
 }

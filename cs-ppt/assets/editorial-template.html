@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS Editorial Deck · 档案手册母版</title>
+  <style>
+    :root {
+      --cream: #F2EDE3;
+      --cream-card: rgba(255, 252, 245, 0.72);
+      --slate: #2C3540;
+      --slate-card: rgba(22, 28, 36, 0.46);
+      --ink: #222831;
+      --ink-2: #4D5663;
+      --ink-3: #7A828E;
+      --ivory: #F5F1E8;
+      --ivory-2: #D5D0C5;
+      --bronze: #9C7238;
+      --bronze-hi: #DFBA7C;
+      --crimson: #A43A3A;
+      --crimson-hi: #F08A82;
+      --teal: #2E7466;
+      --line-light: rgba(34, 40, 49, 0.15);
+      --line-light-strong: rgba(34, 40, 49, 0.30);
+      --line-dark: rgba(245, 241, 232, 0.16);
+      --line-dark-strong: rgba(245, 241, 232, 0.34);
+      --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Hiragino Mincho ProN", Georgia, serif;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --notes-size: 17px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #181D24;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      flex-shrink: 0;
+      transform-origin: center center;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 64px 88px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .slide-cream {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(920px 600px at 88% 12%, rgba(212, 198, 174, 0.36), transparent 64%),
+        linear-gradient(180deg, rgba(255, 253, 248, 0.42), rgba(236, 229, 215, 0.32));
+      color: var(--ink);
+    }
+    .slide-slate {
+      background-color: var(--slate);
+      background-image:
+        radial-gradient(960px 660px at 78% 20%, rgba(114, 132, 150, 0.32), transparent 64%),
+        linear-gradient(142deg, #3A4553 0%, #2C3540 54%, #222A33 100%);
+      color: var(--ivory);
+    }
+
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line-light-strong);
+      flex-shrink: 0;
+    }
+    .slide-slate .hdr { border-bottom-color: var(--line-dark-strong); }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bronze);
+      margin-bottom: 10px;
+    }
+    .slide-slate .kicker { color: var(--bronze-hi); }
+
+    .h-serif {
+      font-family: var(--font-serif);
+      font-size: 50px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .lead {
+      font-size: 20px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      margin-top: 8px;
+    }
+    .slide-slate .lead { color: var(--ivory-2); }
+
+    .hdr-meta {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--ink-3);
+    }
+    .slide-slate .hdr-meta { color: var(--ivory-2); }
+
+    .body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 26px 0;
+    }
+
+    .cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+    .ed-card {
+      background: var(--cream-card);
+      border: 1px solid var(--line-light);
+      border-top: 3px solid var(--bronze);
+      padding: 32px 30px;
+    }
+    .slide-slate .ed-card {
+      background: var(--slate-card);
+      border-color: var(--line-dark);
+      border-top-color: var(--bronze-hi);
+    }
+    .ed-num {
+      font-family: var(--font-mono);
+      font-size: 54px;
+      font-weight: 700;
+      color: var(--bronze);
+      margin-bottom: 10px;
+    }
+    .slide-slate .ed-num { color: var(--bronze-hi); }
+
+    .ed-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 18px;
+    }
+    .ed-tbl th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--bronze);
+      padding: 14px 16px;
+      border-bottom: 2px solid var(--line-light-strong);
+    }
+    .ed-tbl td {
+      padding: 20px 16px;
+      border-bottom: 1px solid var(--line-light);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    .redline-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 42px;
+      align-items: stretch;
+    }
+    .rl-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line-dark);
+      font-size: 19px;
+      line-height: 1.5;
+    }
+    .rl-n {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--crimson-hi);
+      flex-shrink: 0;
+    }
+
+    .ftr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-light);
+      font-size: 14.5px;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .slide-slate .ftr {
+      border-top-color: var(--line-dark);
+      color: var(--ivory-2);
+    }
+
+    body.edit-mode [data-editable] {
+      outline: 1px dashed var(--bronze);
+      outline-offset: 3px;
+      cursor: text;
+    }
+
+    /* Controls */
+    #viewerBar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(20, 25, 32, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f5f1e8;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .vb-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: inherit;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .vb-btn:hover, .vb-btn.active {
+      background: rgba(223, 186, 124, 0.2);
+      border-color: rgba(223, 186, 124, 0.5);
+    }
+
+    #notesDrawer {
+      position: fixed;
+      right: 22px;
+      bottom: 64px;
+      width: min(500px, 92vw);
+      max-height: 42vh;
+      background: rgba(24, 30, 38, 0.96);
+      color: var(--ivory);
+      border: 1px solid rgba(223, 186, 124, 0.45);
+      border-radius: 14px;
+      padding: 16px 18px;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #notesDrawer.open { display: flex; }
+    #notesBody { font-size: var(--notes-size); line-height: 1.65; overflow-y: auto; }
+
+    #overviewModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 22, 28, 0.95);
+      color: var(--ivory);
+      z-index: 70;
+      display: none;
+      padding: 48px 56px;
+      overflow-y: auto;
+    }
+    #overviewModal.open { display: block; }
+    .ov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .ov-card {
+      text-align: left;
+      padding: 18px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--ivory);
+      cursor: pointer;
+    }
+    .ov-card[aria-current="true"] { border-color: var(--bronze-hi); }
+
+    #laserDot {
+      position: fixed;
+      width: 26px;
+      height: 26px;
+      margin: -13px 0 0 -13px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(220, 50, 47, 0.95) 0%, rgba(220, 50, 47, 0.25) 55%, transparent 75%);
+      pointer-events: none;
+      z-index: 80;
+      display: none;
+    }
+    body.laser-on #laserDot { display: block; }
+    #blackout { position: fixed; inset: 0; background: #000; z-index: 85; display: none; }
+    #blackout.on { display: block; }
+
+    body.rec-mode #viewerBar, body.rec-mode #notesDrawer { display: none !important; }
+    body.export-mode, body.export-mode * { transition: none !important; animation: none !important; }
+    body.export-mode #viewerBar, body.export-mode #notesDrawer, body.export-mode #overviewModal, body.export-mode #laserDot {
+      display: none !important;
+    }
+
+    @media print {
+      @page { size: 1920px 1080px; margin: 0; }
+      html, body {
+        width: 1920px;
+        height: auto;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      #viewerBar, #notesDrawer, #overviewModal, #laserDot, #blackout { display: none !important; }
+      #viewport { position: static; display: block; overflow: visible; }
+      #stage { width: 1920px; height: auto; transform: none !important; }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main id="viewport">
+    <div id="stage">
+      <!-- SLIDE 01: COVER (SLATE) -->
+      <section class="slide slide-slate active" id="slide-1" data-tone="dark" data-layout="L01-hero-cover" data-title="封面：把复杂方案写成团队当天能执行的动作手册" data-speak="开场先对齐目标：今天这份手册不讲空泛口号，只把目标、分工、执行表和验收底线一次性定清楚。">
+        <header class="hdr">
+          <div class="kicker" data-editable>EDITORIAL PLAYBOOK · ARCHIVAL EDITION</div>
+          <div class="hdr-meta" data-editable>EDITION 2026 · 01 / 04</div>
+        </header>
+
+        <div class="body">
+          <div class="kicker" data-editable>EXECUTIVE BRIEFING &amp; SOP</div>
+          <h1 class="h-serif" style="font-size: 74px; max-width: 1460px;" data-editable>不写虚分工：<br />把每一次汇报做成当天可落地的执行手册</h1>
+          <p class="lead" style="font-size: 24px; max-width: 1120px; margin-top: 24px;" data-editable>冷暖双色编辑部版式，兼顾现场全屏宣讲与课后高密度翻阅；一键生成带演讲备注的 16:9 PowerPoint 与印刷级 PDF。</p>
+        </div>
+
+        <footer class="ftr">
+          <span data-editable>汇编：业务与产品团队 · 按 F 全屏演示 · 按 N 查看逐页讲稿</span>
+          <strong data-editable>内部实操与客户提案通用母版</strong>
+        </footer>
+      </section>
+
+      <!-- SLIDE 02: DIAGNOSIS & CORE METRICS (CREAM) -->
+      <section class="slide slide-cream" id="slide-2" data-tone="light" data-layout="L02-swiss-ledger" data-title="现状诊断：三个关键瓶颈与改进目标" data-speak="第二页先摆事实：把过去卡住交付效率的三个真实问题摊开，每个问题对应一个可量化的改进目标。">
+        <header class="hdr">
+          <div>
+            <div class="kicker" data-editable>CHAPTER 01 · DIAGNOSIS &amp; BENCHMARKS</div>
+            <h2 class="h-serif" data-editable>为什么改打法：先堵住最耗时间的三个漏点</h2>
+            <p class="lead" data-editable>用真实样本和线上口径替代主观印象，每项改动都对齐明确验收指标</p>
+          </div>
+          <div class="hdr-meta"><strong>02</strong> / 04</div>
+        </header>
+
+        <div class="body">
+          <div class="cols-3">
+            <article class="ed-card">
+              <div class="ed-num" data-editable>01 · 口径统一</div>
+              <h3 style="font-size: 26px; margin-bottom: 12px;" data-editable>消除多版本价格与参数失步</h3>
+              <p style="font-size: 18.5px; line-height: 1.65; color: var(--ink-2);" data-editable>所有对外报价、周期与服务边界以线上最新页面为唯一事实源，修改一处时同步刷新演示页与讲稿。</p>
+            </article>
+            <article class="ed-card">
+              <div class="ed-num" data-editable>02 · 结构降噪</div>
+              <h3 style="font-size: 26px; margin-bottom: 12px;" data-editable>一页只解决一个具体决策问题</h3>
+              <p style="font-size: 18.5px; line-height: 1.65; color: var(--ink-2);" data-editable>砍掉凑页数的行业背景空话；把步骤、负责人、输入条件和完成标准压进同一张清晰视图。</p>
+            </article>
+            <article class="ed-card">
+              <div class="ed-num" data-editable>03 · 双栖交付</div>
+              <h3 style="font-size: 26px; margin-bottom: 12px;" data-editable>既能现场控场，也能群内直接查阅</h3>
+              <p style="font-size: 18.5px; line-height: 1.65; color: var(--ink-2);" data-editable>开会时用浏览器全屏配提词器演播；会后导出 PDF、宫格总览图或可编辑 PPTX 发群置顶执行。</p>
+            </article>
+          </div>
+        </div>
+
+        <footer class="ftr">
+          <span data-editable>事实原则：未核实数据一律标注“待确认”，绝不补造案例指标</span>
+          <strong data-editable>诊断结论 → 立即进入标准动作表</strong>
+        </footer>
+      </section>
+
+      <!-- SLIDE 03: COPY-PASTE EXECUTION TABLE (CREAM) -->
+      <section class="slide slide-cream" id="slide-3" data-tone="light" data-layout="L08-editorial-ledger" data-title="对照执行表：角色、动作、交付物与完成标准" data-speak="第三页是最核心的执行对照表：每个环节谁来做、输入什么、交出什么文件、怎么算合格，一目了然。">
+        <header class="hdr">
+          <div>
+            <div class="kicker" data-editable>CHAPTER 02 · STANDARD EXECUTION MATRIX</div>
+            <h2 class="h-serif" data-editable>四阶段标准动作与验收产物对照表</h2>
+            <p class="lead" data-editable>拿到任务后直接按对应行核对输入与交付物，减少来回返工</p>
+          </div>
+          <div class="hdr-meta"><strong>03</strong> / 04</div>
+        </header>
+
+        <div class="body">
+          <table class="ed-tbl">
+            <thead>
+              <tr>
+                <th style="width: 15%;">阶段</th>
+                <th style="width: 25%;">关键输入</th>
+                <th style="width: 32%;">标准执行动作</th>
+                <th style="width: 28%;">验收门槛</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="font-family: var(--font-serif); font-size: 21px;" data-editable>1. 大纲收敛</strong></td>
+                <td data-editable>原始文档、调研报告或会议录音纪要</td>
+                <td data-editable>提炼逐页结论标题，剔除无依据修饰词，撰写每页口播提词</td>
+                <td data-editable>每页标题均为完整判断句，核心数字可回溯</td>
+              </tr>
+              <tr>
+                <td><strong style="font-family: var(--font-serif); font-size: 21px;" data-editable>2. 版式构建</strong></td>
+                <td data-editable>确认后的结构与品牌视觉约束</td>
+                <td data-editable>套用冷暖交替网格与对照表组件，使用本机高质量中文字体栈</td>
+                <td data-editable>离线秒开无外链阻塞，字号大于等于 13px</td>
+              </tr>
+              <tr>
+                <td><strong style="font-family: var(--font-serif); font-size: 21px;" data-editable>3. 几何质检</strong></td>
+                <td data-editable>完整 HTML 演示源码</td>
+                <td data-editable>运行 deck_qa.py --browser 逐页检测 1920×1080 视口边界</td>
+                <td data-editable>横纵向零滚动溢出、零断链、零脚本报错</td>
+              </tr>
+              <tr>
+                <td><strong style="font-family: var(--font-serif); font-size: 21px;" data-editable>4. 多端交付</strong></td>
+                <td data-editable>质检通过的母版与讲稿</td>
+                <td data-editable>调用 export_deck.py 生成单文件 HTML、PPTX、PDF 与宫格图</td>
+                <td data-editable>审阅 contact-sheet 确认排版无误后发群归档</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="ftr">
+          <span data-editable>执行建议：表格页可直接截图置顶到项目群作为日常核对单</span>
+          <strong data-editable>100% 可复现标准流程</strong>
+        </footer>
+      </section>
+
+      <!-- SLIDE 04: REDLINES & FINAL CHECKLIST (SLATE) -->
+      <section class="slide slide-slate" id="slide-4" data-tone="dark" data-layout="L11-redline-audit" data-title="红线与复盘：发前自检清单与结果指标" data-speak="最后一页守住底线：左边是绝不能碰的三条红线，右边是发前十秒必过的检查清单和每周复盘真指标。">
+        <header class="hdr">
+          <div>
+            <div class="kicker" data-editable>CHAPTER 03 · COMPLIANCE &amp; REVIEW</div>
+            <h2 class="h-serif" data-editable>3 条交付红线 · 发前 10 秒自检 · 复盘真结果</h2>
+            <p class="lead" data-editable>把自动化检查与人工业务验收分开，确保发出去的每一份材料经得起推敲</p>
+          </div>
+          <div class="hdr-meta"><strong>04</strong> / 04</div>
+        </header>
+
+        <div class="body">
+          <div class="redline-grid">
+            <div>
+              <h3 style="font-family: var(--font-serif); font-size: 30px; color: var(--crimson-hi); margin-bottom: 14px;" data-editable>一票否决红线</h3>
+              <div class="rl-item">
+                <span class="rl-n">01</span>
+                <div data-editable><strong>严禁虚构成果与背书：</strong>未核实的增长率、客户评价或合作案例一律不写，缺口明确标注待补。</div>
+              </div>
+              <div class="rl-item">
+                <span class="rl-n">02</span>
+                <div data-editable><strong>严禁生图硬画满屏中文：</strong>配图只放实拍证据或无字视觉元素，所有标题、价格与表格由 HTML 确定性排版。</div>
+              </div>
+              <div class="rl-item" style="border-bottom: none;">
+                <span class="rl-n">03</span>
+                <div data-editable><strong>严禁未经溢出检查直接外发：</strong>任何改字或增删行后必须重跑质检，杜绝底栏压字与表格截断。</div>
+              </div>
+            </div>
+
+            <div class="ed-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div class="kicker" data-editable>PRE-FLIGHT CHECKLIST</div>
+                <h3 style="font-family: var(--font-serif); font-size: 28px; margin-bottom: 16px;" data-editable>发前 10 秒四项自检</h3>
+                <p style="font-size: 18.5px; line-height: 1.9; color: var(--ivory-2);" data-editable>
+                  [✓] 每页标题读一遍就能看懂核心结论<br />
+                  [✓] 价格、年份与对外联系方式已核对最新口径<br />
+                  [✓] PPTX 演讲者备注已同步写入最新讲稿<br />
+                  [✓] 宫格总览图人工抽查无遮挡、无错别字
+                </p>
+              </div>
+              <div style="padding-top: 16px; border-top: 1px solid var(--line-dark); font-family: var(--font-mono); font-size: 13.5px; color: var(--bronze-hi);" data-editable>
+                READY FOR PRESENTATION &amp; ARCHIVAL DELIVERY
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="ftr">
+          <span data-editable>CS Editorial System · 支持浏览器演示与 PowerPoint / PDF 双栖归档</span>
+          <strong data-editable>把每一次汇报变成长期团队资产</strong>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <nav id="viewerBar" aria-label="演示控制栏">
+    <button class="vb-btn" id="vbPrev" type="button">←</button>
+    <span id="hudPage">01 / 04</span>
+    <button class="vb-btn" id="vbNext" type="button">→</button>
+    <button class="vb-btn" id="vbAuto" type="button">▶ 自动播放</button>
+    <button class="vb-btn" id="vbOver" type="button">总览 (O)</button>
+    <button class="vb-btn" id="vbNotes" type="button">提词 (N)</button>
+    <button class="vb-btn" id="vbEdit" type="button">改字 (E)</button>
+    <button class="vb-btn" id="vbFull" type="button">全屏 (F)</button>
+  </nav>
+
+  <aside id="notesDrawer" aria-label="演讲者提词器">
+    <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:12px; color:var(--bronze-hi);">
+      <span id="notesMeta">P01 / 04 · 00:00</span>
+      <div style="display:flex; gap:6px;">
+        <button class="vb-btn" id="notesDec" type="button">A-</button>
+        <button class="vb-btn" id="notesInc" type="button">A+</button>
+        <button class="vb-btn" id="dlHtmlBtn" type="button">下载 HTML</button>
+        <button class="vb-btn" id="notesClose" type="button">✕</button>
+      </div>
+    </div>
+    <div id="notesBody"></div>
+  </aside>
+
+  <section id="overviewModal" aria-label="幻灯片总览">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-family:var(--font-mono); font-size:14px; letter-spacing:0.15em; color:var(--bronze-hi);">EDITORIAL OVERVIEW · 点击跳页</span>
+      <button class="vb-btn" id="ovClose" type="button">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </section>
+
+  <div id="laserDot"></div>
+  <div id="blackout"></div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      if (params.get("export") === "1") document.body.classList.add("export-mode");
+      if (params.get("record") === "1") document.body.classList.add("rec-mode");
+
+      const stage = document.getElementById("stage");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      const hudPage = document.getElementById("hudPage");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesMeta = document.getElementById("notesMeta");
+      const notesBody = document.getElementById("notesBody");
+      const overviewModal = document.getElementById("overviewModal");
+      const ovGrid = document.getElementById("ovGrid");
+      const laserDot = document.getElementById("laserDot");
+      const blackout = document.getElementById("blackout");
+      const editables = Array.from(document.querySelectorAll("[data-editable]"));
+      const storageKey = "cs-ppt-edits:" + (document.title || "editorial-deck");
+
+      let cur = 0;
+      let editMode = false;
+      let autoTimer = null;
+      let notesFont = 17;
+      const startTs = Date.now();
+      const fmt2 = (n) => String(n).padStart(2, "0");
+
+      function fitStage() {
+        const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stage.style.transform = `scale(${s})`;
+      }
+      window.addEventListener("resize", fitStage);
+
+      function updateNotes() {
+        const sec = Math.floor((Date.now() - startTs) / 1000);
+        notesMeta.textContent = `P${fmt2(cur + 1)} / ${fmt2(total)} · ${fmt2(Math.floor(sec / 60))}:${fmt2(sec % 60)}`;
+        notesBody.textContent = slides[cur].dataset.speak || "（本页未设置 data-speak 演讲词）";
+      }
+      setInterval(() => { if (notesDrawer.classList.contains("open")) updateNotes(); }, 1000);
+
+      function goTo(idx) {
+        cur = Math.max(0, Math.min(total - 1, idx));
+        slides.forEach((s, i) => s.classList.toggle("active", i === cur));
+        hudPage.textContent = `${fmt2(cur + 1)} / ${fmt2(total)}`;
+        history.replaceState(null, "", `#slide-${cur + 1}`);
+        updateNotes();
+      }
+
+      function nextStep() {
+        if (cur < total - 1) { goTo(cur + 1); return true; }
+        return false;
+      }
+      function prevStep() {
+        if (cur > 0) { goTo(cur - 1); return true; }
+        return false;
+      }
+
+      function toggleOverview(force) {
+        const open = typeof force === "boolean" ? force : !overviewModal.classList.contains("open");
+        if (open) {
+          ovGrid.innerHTML = "";
+          slides.forEach((s, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ov-card";
+            if (i === cur) btn.setAttribute("aria-current", "true");
+            const title = s.dataset.title || s.querySelector("h1, h2")?.textContent?.trim() || `Slide ${i + 1}`;
+            btn.innerHTML = `<div style="font-family:var(--font-mono);font-size:12px;color:var(--bronze-hi);margin-bottom:6px;">P${fmt2(i + 1)}</div><div style="font-size:15px;font-weight:600;line-height:1.4;">${title}</div>`;
+            btn.addEventListener("click", () => { goTo(i); toggleOverview(false); });
+            ovGrid.appendChild(btn);
+          });
+        }
+        overviewModal.classList.toggle("open", open);
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (Array.isArray(saved) && saved.length === editables.length) {
+          editables.forEach((el, i) => { if (typeof saved[i] === "string") el.innerHTML = saved[i]; });
+        }
+      } catch (_) {}
+
+      function toggleEdit(force) {
+        editMode = typeof force === "boolean" ? force : !editMode;
+        document.body.classList.toggle("edit-mode", editMode);
+        document.getElementById("vbEdit").classList.toggle("active", editMode);
+        editables.forEach((el) => { el.contentEditable = editMode ? "true" : "false"; });
+      }
+
+      function downloadHtml() {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelector("body")?.classList.remove("edit-mode", "laser-on");
+        clone.querySelectorAll("[contenteditable]").forEach((el) => el.removeAttribute("contenteditable"));
+        const blob = new Blob(["<!doctype html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (document.title || "editorial-deck").replace(/\s+/g, "-") + ".html";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      const vbAuto = document.getElementById("vbAuto");
+      function setAutoPlay(on) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        vbAuto.classList.toggle("active", on);
+        vbAuto.textContent = on ? "❚❚ 暂停" : "▶ 自动播放";
+        if (on) autoTimer = setInterval(() => { if (!nextStep()) setAutoPlay(false); }, 3600);
+      }
+
+      window.addEventListener("mousemove", (e) => {
+        laserDot.style.left = `${e.clientX}px`;
+        laserDot.style.top = `${e.clientY}px`;
+      });
+
+      document.getElementById("vbPrev").addEventListener("click", (e) => { e.stopPropagation(); setAutoPlay(false); prevStep(); });
+      document.getElementById("vbNext").addEventListener("click", (e) => { e.stopPropagation(); setAutoPlay(false); nextStep(); });
+      vbAuto.addEventListener("click", (e) => { e.stopPropagation(); setAutoPlay(!autoTimer); });
+      document.getElementById("vbOver").addEventListener("click", (e) => { e.stopPropagation(); toggleOverview(); });
+      document.getElementById("ovClose").addEventListener("click", () => toggleOverview(false));
+      document.getElementById("vbNotes").addEventListener("click", (e) => { e.stopPropagation(); notesDrawer.classList.toggle("open"); updateNotes(); });
+      document.getElementById("notesClose").addEventListener("click", () => notesDrawer.classList.remove("open"));
+      document.getElementById("notesDec").addEventListener("click", () => { notesFont = Math.max(13, notesFont - 2); document.documentElement.style.setProperty("--notes-size", `${notesFont}px`); });
+      document.getElementById("notesInc").addEventListener("click", () => { notesFont = Math.min(30, notesFont + 2); document.documentElement.style.setProperty("--notes-size", `${notesFont}px`); });
+      document.getElementById("dlHtmlBtn").addEventListener("click", downloadHtml);
+      document.getElementById("vbEdit").addEventListener("click", (e) => { e.stopPropagation(); toggleEdit(); });
+      document.getElementById("vbFull").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      });
+      blackout.addEventListener("click", () => blackout.classList.remove("on"));
+
+      document.addEventListener("click", (e) => {
+        if (editMode) return;
+        if (e.target.closest("#viewerBar, #notesDrawer, #overviewModal, #blackout, a, button")) return;
+        nextStep();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          localStorage.setItem(storageKey, JSON.stringify(editables.map((el) => el.innerHTML)));
+          return;
+        }
+        if (e.target.getAttribute?.("contenteditable") === "true") {
+          if (e.key === "Escape") { e.target.blur(); toggleEdit(false); }
+          return;
+        }
+        const k = e.key;
+        if (k === "Escape") { blackout.classList.remove("on"); toggleOverview(false); document.body.classList.remove("laser-on"); return; }
+        if (k === "b" || k === "B") { e.preventDefault(); blackout.classList.toggle("on"); return; }
+        if (["ArrowRight", "ArrowDown", " ", "Enter", "PageDown"].includes(k)) { e.preventDefault(); setAutoPlay(false); nextStep(); }
+        else if (["ArrowLeft", "ArrowUp", "Backspace", "PageUp"].includes(k)) { e.preventDefault(); setAutoPlay(false); prevStep(); }
+        else if (k === "Home") { e.preventDefault(); goTo(0); }
+        else if (k === "End") { e.preventDefault(); goTo(total - 1); }
+        else if (k === "n" || k === "N") { e.preventDefault(); notesDrawer.classList.toggle("open"); updateNotes(); }
+        else if (k === "o" || k === "O" || k === "g" || k === "G") { e.preventDefault(); toggleOverview(); }
+        else if (k === "l" || k === "L") { e.preventDefault(); document.body.classList.toggle("laser-on"); }
+        else if (k === "e" || k === "E") { e.preventDefault(); toggleEdit(); }
+        else if (k === "f" || k === "F") {
+          e.preventDefault();
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+          else document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      window.__csDeck = {
+        version: "1.0",
+        count: total,
+        current: () => ({ slide: cur, beat: 0 }),
+        maxBeat: () => 0,
+        goTo: (idx) => goTo(idx),
+        nextStep: () => nextStep(),
+        getNotes: () => slides.map((s) => s.dataset.speak || ""),
+      };
+
+      fitStage();
+      const hm = location.hash.match(/slide-(\d+)/);
+      goTo(hm ? Math.max(0, Math.min(total - 1, parseInt(hm[1], 10) - 1)) : 0);
+    })();
+  </script>
+</body>
+</html>

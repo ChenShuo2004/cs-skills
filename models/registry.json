@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "verified_on": "2026-10-06",
+  "verified_on": "2026-12-09",
   "models": {
     "whisper-large-v3": {
       "repo_id": "Systran/faster-whisper-large-v3",
@@ -76,112 +76,7 @@
     ]
   },
   "skills": {
-    "cs-auto-videl": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [
-        "图像生成工具",
-        "Seedance / Ark（脚本默认 doubao-seedance-2-0-260128，可用 SEEDANCE_MODEL 或 --model 覆盖，需核对账号权限）",
-        "Gemini Omni / Google Flow：按当前任务选择"
-      ],
-      "configuration": [
-        "API 或网页端服务，不下载模型权重；用户自行配置密钥"
-      ]
-    },
-    "cs-chatcut-video-blueprint": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
-    "cs-code-story-video": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [
-        "whisperx-zh"
-      ],
-      "services": [],
-      "configuration": [
-        "需要词级对齐且选择 WhisperX 时复用对齐模型；Remotion 渲染本身不需要模型"
-      ]
-    },
-    "cs-checkpoint-version": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
-    "cs-clean-code": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
-    "cs-digital-human-product-video-pipeline": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [
-        "whisperx-zh"
-      ],
-      "services": [
-        "ChatCut（剪辑工具，不是模型）"
-      ],
-      "configuration": [
-        "ComfyUI 工作流与对应模型文件未固定，须读取 workflow JSON 核对，不能推测型号",
-        "本地 Fish/TTS 版本、checkpoint、声音授权或原声；没有通用可下载型号"
-      ]
-    },
-    "cs-ending-time": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
-    "cs-frontend-design": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
-    "cs-narration-phrase-timeline": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [
-        "whisperx-zh"
-      ],
-      "services": [],
-      "configuration": [
-        "目标项目的真实音频对齐器和短语构建器；WhisperX 是可选后端，VAD 与 Python/GPU 依赖需另查"
-      ]
-    },
-    "cs-personal-ip-script": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
-    "cs-ralph-runner": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
     "cs-run": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
-    "cs-search-skill": {
       "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
       "required_local_models": [],
       "optional_profiles": [],
@@ -195,29 +90,60 @@
       "services": [],
       "configuration": []
     },
-    "cs-xiaohuang-skill": {
+    "cs-ppt": {
+      "agent_model": "沿用宿主 Agent 模型，无本地模型权重依赖",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [],
+      "configuration": [
+        "离线静态质检与单文件 Base64 HTML 打包仅需 Python 3.10+ 标准库",
+        "真实视口溢出质检、PPTX/PDF/宫格图导出与自动演播录屏按需使用本机浏览器、playwright、python-pptx、Pillow 与 FFmpeg"
+      ]
+    },
+    "cs-guoshen": {
+      "agent_model": "沿用宿主 Agent 模型；脚本只准备证据，不产生平台裁决",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [],
+      "configuration": [
+        "稿件模式仅 Python 标准库",
+        "视频模式：FFmpeg/ffprobe、whisper-cli、多语言 whisper.cpp ggml 模型、macOS Vision/Swift；模型先复用现有缓存，安装不下载",
+        "其他系统可导入已有本地识别证据；CTranslate2/WhisperX 权重不能直接传入 whisper.cpp"
+      ]
+    },
+    "cs-video-download": {
+      "agent_model": "沿用宿主 Agent，无模型权重依赖",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [],
+      "configuration": [
+        "Python 3.10+、curl、FFmpeg/ffprobe；视频解析需要可用下载器或浏览器控制工具"
+      ]
+    },
+    "cs-codex-image": {
+      "agent_model": "沿用宿主 Agent；桥接默认使用 Codex 默认模型，可显式配置已知可用模型",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [
+        "Codex 内置图片生成，使用当前 ChatGPT/Codex 登录与账号额度"
+      ],
+      "configuration": [
+        "需要支持内置生图的 Codex CLI；Claude MCP 桥接需 Node 22+ / npm；无 API Key，无本地模型权重"
+      ]
+    },
+    "cs-poster": {
       "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
       "required_local_models": [],
       "optional_profiles": [],
       "services": [
-        "宿主图像生成/编辑工具，不固定型号"
+        "按任务使用宿主图像生成/编辑工具或设计软件"
       ],
       "configuration": [
-        "角色参考图随 Skill 提供"
+        "Skill 说明无运行依赖；已合并原 cs-push 宣传图文包模式（标题/正文/标签沿用宿主 Agent）",
+        "代码排版按项目配置导出工具（例如浏览器与 Playwright）；不自动下载模型或改用付费 API"
       ]
     },
-    "cs-kai-cover": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [
-        "宿主图像生成/编辑工具，不固定型号"
-      ],
-      "configuration": [
-        "KAI 角色参考与确定性标题排版"
-      ]
-    },
-    "cs-chatcut": {
+    "cs-chatcut-video-blueprint": {
       "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
       "required_local_models": [],
       "optional_profiles": [],
@@ -236,41 +162,29 @@
         "实际配音与生图脚本的依赖、服务和音色须按当前配置预检"
       ]
     },
-    "cs-github-push": {
+    "cs-code-story-video": {
       "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
       "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
-    "cs-knowledge-film": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [
-        "当前附带脚本使用 Edge TTS 云端配音，无本地权重"
+      "optional_profiles": [
+        "whisperx-zh"
       ],
+      "services": [],
       "configuration": [
-        "实际配音与生图脚本的依赖、服务和音色须按当前配置预检"
+        "需要词级对齐且选择 WhisperX 时复用对齐模型；Remotion 渲染本身不需要模型"
       ]
     },
-    "cs-pixel-explainer": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
+    "cs-talking-head-pack": {
+      "agent_model": "沿用宿主 Agent 模型，剪辑与包装本身无外部生成模型权重依赖",
       "required_local_models": [],
-      "optional_profiles": [],
-      "services": [
-        "当前附带脚本使用 Edge TTS 云端配音，无本地权重"
+      "optional_profiles": [
+        "whisperx-zh"
       ],
-      "configuration": [
-        "实际配音与生图脚本的依赖、服务和音色须按当前配置预检"
-      ]
-    },
-    "cs-recover-skill": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
       "services": [],
-      "configuration": []
+      "configuration": [
+        "Python 3.12+（numpy）、FFmpeg/ffprobe、Node 22+ 与 Remotion 4",
+        "macOS 原生 Vision/Swift 零权重执行人物前景分割与主讲人人脸圆窗跟踪；跨平台环境可导入已有词级对齐与人脸框 JSON",
+        "需要本地生成词级转写时可复用 whisperx-zh 或既有本地 whisper.cpp 缓存，安装不下载模型"
+      ]
     },
     "cs-web-promo-film": {
       "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
@@ -279,35 +193,40 @@
       "services": [],
       "configuration": []
     },
-    "cs-codex-image": {
-      "agent_model": "沿用宿主 Agent；桥接默认使用 Codex 默认模型，可显式配置已知可用模型",
+    "cs-checkpoint-version": {
+      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [],
+      "configuration": []
+    },
+    "cs-ending-time": {
+      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [],
+      "configuration": []
+    },
+    "cs-kai-cover": {
+      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
       "required_local_models": [],
       "optional_profiles": [],
       "services": [
-        "Codex 内置图片生成，使用当前 ChatGPT/Codex 登录与账号额度"
+        "宿主图像生成/编辑工具，不固定型号"
       ],
       "configuration": [
-        "需要支持内置生图的 Codex CLI；Claude MCP 桥接需 Node 22+ / npm；无 API Key，无本地模型权重"
+        "KAI 角色参考与确定性标题排版"
       ]
     },
-    "cs-video-download": {
-      "agent_model": "沿用宿主 Agent，无模型权重依赖",
+    "cs-xiaohuang-skill": {
+      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
       "required_local_models": [],
       "optional_profiles": [],
-      "services": [],
+      "services": [
+        "宿主图像生成/编辑工具，不固定型号"
+      ],
       "configuration": [
-        "Python 3.10+、curl、FFmpeg/ffprobe；视频解析需要可用下载器或浏览器控制工具"
-      ]
-    },
-    "cs-guoshen": {
-      "agent_model": "沿用宿主 Agent 模型；脚本只准备证据，不产生平台裁决",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": [
-        "稿件模式仅 Python 标准库",
-        "视频模式：FFmpeg/ffprobe、whisper-cli、多语言 whisper.cpp ggml 模型、macOS Vision/Swift；模型先复用现有缓存，安装不下载",
-        "其他系统可导入已有本地识别证据；CTranslate2/WhisperX 权重不能直接传入 whisper.cpp"
+        "角色参考图随 Skill 提供"
       ]
     },
     "huichang-skill": {
@@ -321,28 +240,31 @@
         "风格参考随 Skill 提供；提示词 CLI 使用 Python 3 标准库"
       ]
     },
-    "cs-poster": {
+    "cs-auto-videl": {
       "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
       "required_local_models": [],
       "optional_profiles": [],
       "services": [
-        "按任务使用宿主图像生成/编辑工具或设计软件"
+        "图像生成工具",
+        "Seedance / Ark（脚本默认 doubao-seedance-2-0-260128，可用 SEEDANCE_MODEL 或 --model 覆盖，需核对账号权限）",
+        "Gemini Omni / Google Flow：按当前任务选择"
       ],
       "configuration": [
-        "Skill 说明无运行依赖；代码排版按项目配置导出工具（例如浏览器与 Playwright）",
-        "不附带现成渲染器，不自动下载模型或改用付费 API"
+        "API 或网页端服务，不下载模型权重；用户自行配置密钥"
       ]
     },
-    "cs-push": {
+    "cs-digital-human-product-video-pipeline": {
       "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
       "required_local_models": [],
-      "optional_profiles": [],
+      "optional_profiles": [
+        "whisperx-zh"
+      ],
       "services": [
-        "宿主内置图像生成/编辑能力或用户指定设计工具"
+        "ChatCut（剪辑工具，不是模型）"
       ],
       "configuration": [
-        "标题、正文和标签使用宿主 Agent；图片制作需要当前环境实际可用的图像能力",
-        "代码排版时按目标项目配置导出工具；安装不下载模型，不默认改用付费插件或 API"
+        "ComfyUI 工作流与对应模型文件未固定，须读取 workflow JSON 核对，不能推测型号",
+        "本地 Fish/TTS 版本、checkpoint、声音授权或原声；没有通用可下载型号"
       ]
     }
   }

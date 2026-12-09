@@ -1,6 +1,6 @@
 ---
 name: cs-web-promo-film
-description: "把真实网页做成 30–60 秒产品演示宣传片：Playwright 采集页面长截图，Remotion 用虚拟浏览器窗口做推进、平移、滚动和点击，渲染可交付 mp4，并可附口播稿。触发词包括 $cs-web-promo-film、网页宣传片、产品演示片、把这个网页做成视频、产品功能演示。不用于网页幻灯片、静态海报、真人出镜、电商对标复刻（改用 $cs-auto-videl）、ChatCut 策划或时间线剪辑（改用 $cs-chatcut）。"
+description: "把真实网页做成 30–60 秒产品演示宣传片：Playwright 采集页面长截图，Remotion 用虚拟浏览器窗口做推进、平移、滚动和点击，渲染可交付 mp4，并可附口播稿。触发词包括 $cs-web-promo-film、网页宣传片、产品演示片、把这个网页做成视频、产品功能演示。不用于网页幻灯片、静态海报、真人出镜、电商对标复刻（改用 $cs-auto-videl）或自媒体/ChatCut 策划（改用 $cs-chatcut-video-blueprint）。"
 ---
 
 <!-- CS Skills · 陈硕 | portable skill entry | https://github.com/ChenShuo2004/cs-skills -->
@@ -17,7 +17,7 @@ description: "把真实网页做成 30–60 秒产品演示宣传片：Playwrigh
 - 只拍匿名访客能真实打开的公开页面。付费浮层、cookie 条、站方广告可以在采集时隐藏，产品功能区不得改动。
 - 调色（整体曝光）允许，改内容不允许。
 - 不部署、不上传、不发布。仅在用户明确要求后导出其他规格或分发。
-- 网页幻灯片不是本 skill。电商对标复刻交给 `$cs-auto-videl`。ChatCut 策划与剪辑交给 `$cs-chatcut`。
+- 网页幻灯片与多页演示 Deck 交给 `$cs-ppt`。电商对标复刻交给 `$cs-auto-videl`（extras 包）。自媒体剧本与 ChatCut 策划交给 `$cs-chatcut-video-blueprint`。
 
 ## 先读什么
 

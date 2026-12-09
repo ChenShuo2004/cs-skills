@@ -100,3 +100,48 @@ test('scaffold, draft stop, audio-locked shots, stale audio, and SRT contract', 
     if (path.dirname(temp) === os.tmpdir() && path.basename(temp).startsWith('cs-code-story-video-')) fs.rmSync(temp, {recursive: true, force: true});
   }
 });
+
+test('check-av-sync detects and losslessly fixes delayed audio track', () => {
+  const probeFfmpeg = spawnSync('ffmpeg', ['-version'], {stdio: 'ignore', windowsHide: true});
+  if (probeFfmpeg.error || probeFfmpeg.status !== 0) return;
+
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-code-story-avsync-'));
+  try {
+    const sampleRate = 16000;
+    const totalSamples = sampleRate * 4;
+    const pcm = Buffer.alloc(totalSamples * 2);
+    // Chirp burst envelope so cross-correlation has a sharp unique peak
+    for (let i = 0; i < totalSamples; i++) {
+      const t = i / sampleRate;
+      const pulse = Math.exp(-Math.pow((t - 0.8) * 12, 2)) + 0.8 * Math.exp(-Math.pow((t - 2.4) * 14, 2));
+      const carrier = Math.sin(2 * Math.PI * (220 + 180 * t) * t);
+      pcm.writeInt16LE(Math.round(pulse * carrier * 18000), i * 2);
+    }
+    const refWav = path.join(temp, 'ref.wav');
+    const wav = Buffer.alloc(44 + pcm.length);
+    wav.write('RIFF', 0); wav.writeUInt32LE(wav.length - 8, 4); wav.write('WAVEfmt ', 8);
+    wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+    wav.writeUInt32LE(sampleRate, 24); wav.writeUInt32LE(sampleRate * 2, 28);
+    wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36);
+    wav.writeUInt32LE(pcm.length, 40); pcm.copy(wav, 44);
+    fs.writeFileSync(refWav, wav);
+
+    const delayedMp4 = path.join(temp, 'delayed.mp4');
+    const mk = spawnSync(
+      'ffmpeg',
+      ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=black:s=320x180:r=30:d=4', '-i', refWav, '-af', 'adelay=50:all=1,apad', '-t', '4', '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', delayedMp4],
+      {encoding: 'utf8', windowsHide: true}
+    );
+    assert.equal(mk.status, 0, mk.stderr);
+
+    const detected = run('check-av-sync.mjs', [delayedMp4, refWav, '--threshold-ms', '15'], temp);
+    assert.notEqual(detected.status, 0, '40-50ms delayed audio must be flagged out_of_sync');
+    assert.match(detected.stdout, /"status": "out_of_sync"/);
+
+    const fixed = run('check-av-sync.mjs', [delayedMp4, refWav, '--threshold-ms', '15', '--fix'], temp);
+    assert.equal(fixed.status, 0, fixed.stderr);
+    assert.match(fixed.stdout, /"status": "fixed"/);
+  } finally {
+    fs.rmSync(temp, {recursive: true, force: true});
+  }
+});

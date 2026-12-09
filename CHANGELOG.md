@@ -11,23 +11,21 @@
 
 ## 未发布
 
-### 2026-12-08：参考风格驱动的宣传图文包
+### 2026-12-09：仓库全面精简与分组安装重构（`30+1` → `14 core + 3 ip + 2 extras = 19`）
 
-- 新增 `cs-push`：按用户提供的参考风格与真实推广内容制作宣传图，并配套标题、正文和标签。
-- 保留系列角色与视觉一致性、真实素材和事实边界、手机可读性检查、提示词与文案交付；不默认发帖或执行 Git push。
-- 同步中英文 README、路由、清单、模型依赖与行为案例，main 更新为 28 个任务技能与 1 个辅助技能。既有 v0.7.0 Release 包不变；静态检查不等于新会话图文生成验收。
+- 整合远端 `origin/main` 的 `$huichang-skill`、`$cs-poster` 与 `$cs-push`，并将全库从 31 个顶层入口收拢为 **19 个注册技能**，默认安装从 30 个降至 **14 个硬核通用 `core` 技能（-53%）**。
+- **合并吸收（6）**：`cs-github-push` → `$cs-ending-time`；`cs-chatcut`（含 `zero-to-one-guide.html` 与 `planning-templates.md`）→ `$cs-chatcut-video-blueprint`；`cs-push`（含 `promo-delivery-template.md`）→ `$cs-poster`；`cs-personal-ip-script`（含 `opening-and-retention.md`）→ `$cs-writer`；`cs-knowledge-film` 与 `cs-pixel-explainer` → `$cs-code-video/presets/`（完整保留引擎、脚本、参考与素材）。
+- **降级为共享文档 / 规则（2）**：`cs-narration-phrase-timeline` → `docs/phrase-timeline-schema.md`；`cs-recover-skill` → 精简为 `$cs-run` 与 `AGENTS.md` 执行复位准则。
+- **移出主库（4）**：移除小众 CLI 封装 `cs-ralph-runner` 及 3 个 <40 行无脚本薄提示词（`cs-search-skill`、`cs-clean-code`、`cs-frontend-design`）；常规调研、前端与重构直接由宿主 Agent 执行。
+- **新增 `--pack` 分组安装**：`scripts/install-skills.mjs` 与 `scripts/install.sh` 均支持默认 `core`（14）、`--pack ip`（3：`cs-kai-cover` / `cs-xiaohuang-skill` / `huichang-skill`）、`--pack extras`（2：`cs-auto-videl` / `cs-digital-human-product-video-pipeline`）、逗号组合（如 `--pack core,ip`）及 `--pack all`（19），同步支持非 `cs-` 前缀技能名与校验器 `pack` 字段校验。
+- 重绘 README 全景封面图 [chenshuo-skills-cover.png](assets/chenshuo-skills-cover.png) 为 `14 core + 3 ip + 2 extras` 架构视图。
 
-### 2026-12-07：通用海报设计
+### 2026-12-07：真人口播气口精剪与竖屏包装、四轨开头与视频 QA 同步增强
 
-- 新增 `cs-poster`，从文案、素材与参考图制作通用海报、社媒组图和封面。
-- 加入限色印刷、社媒排版与来源模块；保留准确文字、主体身份、手机可读性和源文件交付边界。
-- 同步中英文 README、路由、注册表、模型依赖和行为案例。main 为 27 个任务技能与 1 个辅助技能；真实成图视觉验收待完成。
-
-### 2026-12-07：会长皮克斯角色设计
-
-- 新增 `huichang-skill`，支持横版肖像与三视图、双装对比及场景生图。
-- 将主剪影、2–3 个标志特征和性格表情加入设计与目检；附院长案例，已有角色沿用固定身份。
-- 提示词 CLI 支持 `--character-features`；同步安装器、路由、清单与依赖说明，main 为 26 个任务技能与 1 个辅助技能。
+- 新增 `$cs-talking-head-pack`（MIT 纯自研）：支持四符号声明式断句稿能量波谷切刀（输出帧精确 EDL、`-13 LUFS` 音频与 Schema v2 `phrase-timeline.json`）、macOS Vision 人物分割头顶 5% 分位遮挡排版（`behind-keyword`）、主讲人人脸防抖圆窗+对焦关系图（`pip-graph`）、演讲信息层（`stage-overlay`）及本地合成微音效。
+- 新增五阶段防偷懒质量闸门与同步自愈工具：为 `$cs-talking-head-pack` 与 `$cs-code-video` 接入抽帧右上角 4 位随机视觉校验码、HLG/PQ HDR→BT.709 SDR 色彩预检，以及多窗口 FFT 互相关音画偏移无损修正（同步覆盖 `$cs-code-story-video`）。
+- 升级 `$cs-personal-ip-script` 与 `$cs-chatcut-video-blueprint`：新增短视频四轨开头包、标题/封面 4 字分工、「换号专属性」五问过筛与中段完播四点诊断。
+- 同步路由、技能与模型注册表、两份 README、行为案例及全量回归套件；main 更新为 27 个任务技能与 1 个辅助技能。
 
 ### 2026-10-08：过审预检
 

@@ -2,13 +2,37 @@
 
 ## 当前状态
 
-CS Skills 当前 main 包含 28 个任务 skill 与 1 个执行辅助 skill，并采用单入口架构：
+CS Skills 当前共 **19 个注册技能**（从 `30 + 1` 精简重构而来），采用单入口 + 三分组架构（默认安装 `core` 14 个，可选 `--pack ip` 3 个与 `--pack extras` 2 个）：
 
 ```text
-用户目标 → cs-run → 按阶段选择所需 skill → 验证结果
+用户目标 → cs-run → 按 pack 与阶段选择所需 skill → 验证结果
 ```
 
-主入口 `$cs-run` 采用显式优先：用户明确调用、需要选择 Skill、需要规划跨域任务或目标无法归类时使用；明确的写作、调研和执行请求直接进入对应 Skill。
+主入口 `$cs-run` 采用显式优先：用户明确调用、需要选择 Skill、需要规划跨域任务或目标无法归类时使用；明确的专项请求直接进入对应 Skill。
+
+## Active Skills（19）
+
+### 核心包 `core`（默认安装 · 14）
+
+- 总入口：`cs-run`（已吸收原 `cs-recover-skill` 执行复位准则）
+- 内容、演示与审查：`cs-writer`（已吸收 `cs-personal-ip-script`）、`cs-ppt`、`cs-guoshen`、`cs-video-download`
+- 图像与海报：`cs-codex-image`、`cs-poster`（已吸收 `cs-push` 宣传图文包模式）
+- 剧本与视频渲染：`cs-chatcut-video-blueprint`（已吸收 `cs-chatcut`）、`cs-code-video`（已吸收 `cs-knowledge-film` / `cs-pixel-explainer` 为 `presets/`）、`cs-code-story-video`、`cs-talking-head-pack`、`cs-web-promo-film`
+- 快照与交付收尾：`cs-checkpoint-version`、`cs-ending-time`（已吸收 `cs-github-push`）
+
+### 可选包 `ip`（`--pack ip` · 3）
+
+- `cs-kai-cover`、`cs-xiaohuang-skill`、`huichang-skill`
+
+### 可选包 `extras`（`--pack extras` · 2）
+
+- `cs-auto-videl`、`cs-digital-human-product-video-pipeline`
+
+### 2026-12-09 精简重构说明
+
+- 合并吸收 6 个：`cs-github-push` → `cs-ending-time`；`cs-chatcut` → `cs-chatcut-video-blueprint`；`cs-push` → `cs-poster`；`cs-personal-ip-script` → `cs-writer`；`cs-knowledge-film` / `cs-pixel-explainer` → `cs-code-video/presets/`。
+- 降级 2 个：`cs-narration-phrase-timeline` → `docs/phrase-timeline-schema.md`；`cs-recover-skill` → `cs-run/SKILL.md` 与 `AGENTS.md`。
+- 移出主库 4 个：`cs-ralph-runner`、`cs-search-skill`、`cs-clean-code`、`cs-frontend-design`（由宿主 Agent 直接按证据与最小验证原则执行）。
 
 ## 仓库定位
 
@@ -30,22 +54,17 @@ CS Skills 当前 main 包含 28 个任务 skill 与 1 个执行辅助 skill，�
 
 负责读取必要上下文、按需澄清目标、选择每阶段的能力并连续完成已授权任务。
 
-### 写作、调研与发布审查
+### 写作、调研、演示与发布审查
 
 - `cs-writer`
 - `cs-search-skill`
+- `cs-ppt`
 - `cs-guoshen`
 - `cs-video-download`
 
-覆盖陈硕风格写作与语料方法、有来源的深度研究与决策简报、多平台发布风险预检与复查，以及在线视频下载与归档。
+覆盖陈硕风格写作与语料方法、有来源的深度研究与决策简报、舞台级互动 PPT 与双栖 `.pptx`/`.pdf`/`.mp4` 交付、多平台发布风险预检与复查，以及在线视频下载与归档。
 
 ### 图像与品牌 IP
-
-- `cs-poster`：通用海报、社媒组图与封面；按文案、素材和参考图选择限色印刷、杂志或网格方向，交付实际成图与对应源文件。
-
-- `cs-push`：按本次风格参考制作宣传图文包，完整交付图片、发布标题、正文、标签与提示词；区分设计、写作与实际发布，不固定年会案例的视觉风格。
-
-- `huichang-skill`：皮克斯 3D 角色与场景；先确定主剪影、标志特征、性格表情，锁定跨视角身份，提供提示词组装 CLI。
 
 - `cs-codex-image`：复用 Codex 内置生图，生成 / 编辑图片并接入 Claude 本地 MCP；不绑定聊天模型、不下载权重、不切换 API。
 - `cs-kai-cover`
@@ -60,6 +79,7 @@ CS Skills 当前 main 包含 28 个任务 skill 与 1 个执行辅助 skill，�
 - `cs-chatcut`
 - `cs-auto-videl`
 - `cs-code-story-video`
+- `cs-talking-head-pack`
 - `cs-code-video`
 - `cs-web-promo-film`
 - `cs-knowledge-film`
@@ -99,7 +119,7 @@ CS Skills 当前 main 包含 28 个任务 skill 与 1 个执行辅助 skill，�
 
 以下方向已经移出 active library：
 
-- 任意素材的自动剪辑与通用时间线编排；数字人产品视频和口播驱动的代码叙事视频有明确的窄范围例外。
+- 无口播任意素材的自动混剪与通用时间线编排；数字人产品视频、口播驱动的 16:9 代码叙事视频以及有明确主讲人口播轨的 9:16 真人精剪包装有明确的窄范围例外。
 - 理想车主信息图。
 - Open Design 设计产物。
 
@@ -217,12 +237,12 @@ CS Skills 当前 main 包含 28 个任务 skill 与 1 个执行辅助 skill，�
 
 ## main 新增：发布前风险预检
 
-`cs-guoshen` 保留 guoshen 的证据提取与规则框架，新增稿件/视频/已有证据统一编排和修改后复查。原作者 MIT 版权及规则日期保留；只生成候选的脚本不充当审核裁决，不默认公开案例。main 为25个任务技能与1个辅助技能；旧 Release 保持原发布内容。
+`cs-guoshen` 保留 guoshen 的证据提取与规则框架，新增稿件/视频/已有证据统一编排和修改后复查。原作者 MIT 版权及规则日期保留；只生成候选的脚本不充当审核裁决，不默认公开案例。
 
-## main 新增：会长皮克斯人物设计
+## main 新增：演示文稿与互动舞台系统（cs-ppt）
 
-`huichang-skill` 将造型剪影、标志特征与性格表情加入角色设计、提示词和成图检查；同一角色的三视图、换装和场景沿用固定身份。main 当前为 26 个任务技能与 1 个辅助技能。
+`cs-ppt` 提供舞台互动版（`stage-template.html`）与博物馆档案手册版（`editorial-template.html`）双母版，内置演讲者提词器、缩略总览、激光笔、即改即存与离线字体栈，配套 `deck_qa.py`（静态契约 + 1920×1080 真实视口几何溢出检查）、`export_deck.py`（单文件 Base64 HTML、Retina 视觉锁定或背景+原生可编辑文本混合层 `.pptx`、零边距 PDF、宫格审阅图）与 `record_deck.py`（1080p 自动演播录屏 MP4）。
 
-## main 新增：通用海报设计
+## main 新增：真人口播气口精剪与竖屏包装（cs-talking-head-pack）及视频 QA 增强
 
-`cs-poster` 支持准确文案、素材身份、按需设计模块与多尺寸重排。结构与资源检查通过，真实海报视觉验收待完成；不把提示词称为可编辑图层。main 当前为 28 个任务技能与 1 个辅助技能，旧 Release 保持原发布内容。
+`cs-talking-head-pack` 以 MIT 纯自研实现声明式四符号断句稿能量波谷精剪（输出帧精确 EDL、`-13 LUFS` 音频与 Schema v2 `phrase-timeline.json`）、macOS Vision 人物前景分割头顶高度测量人后大字排版、主讲人人脸防抖圆窗 + 对焦关系图，以及五阶段证据闸门（抽帧 4 位视觉校验码、HDR→SDR 预检、FFT 互相关音画偏移自愈与合成微音效）。同步升级 `cs-personal-ip-script` / `cs-chatcut-video-blueprint` 四轨开头包与完播四诊，以及 `cs-code-video` / `cs-code-story-video` 视觉校验码与音画同步校准。main 更新为 27 个任务技能与 1 个辅助技能；旧 Release 包保持原发布内容。

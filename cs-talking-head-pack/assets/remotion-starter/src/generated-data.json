@@ -1,0 +1,25 @@
+{
+  "edl": {
+    "fps": 30,
+    "sourceDurationSec": 12.0,
+    "outputDurationFrames": 360,
+    "outputDurationSec": 12.0,
+    "segments": [
+      {
+        "index": 0,
+        "atFrame": 0,
+        "fromFrame": 0,
+        "toFrame": 360,
+        "durationFrames": 360
+      }
+    ]
+  },
+  "subtitles": [
+    {
+      "start": 0.2,
+      "end": 3.2,
+      "zh": "先锁真实证据再做包装",
+      "en": "lock real evidence before visual packaging"
+    }
+  ]
+}
