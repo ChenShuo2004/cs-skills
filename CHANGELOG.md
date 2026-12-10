@@ -11,6 +11,12 @@
 
 ## 未发布
 
+### 2026-12-10：收录企业年会视频提示词生产系统（`cs-nh-skill`）
+
+- 将本机孵化的 `$cs-nh-skill` 正式纳入主仓可选分组 `--pack extras`（`14 core + 3 ip + 3 extras = 20` 个注册技能），覆盖公域热点获客短视频提示词包（方案 A）、私域逼单 15s 预告 Demo（方案 B1）与 60s/90s/135s 全流程定制成交 Seedance 2.0 `OUTPUT` 制作手册（方案 B2）。
+- 保留按需生图铁律（默认零积分消耗，仅在用户明确要求出图时调用宿主图像工具或联动 `$huichang-skill`）及 S1–S5 五套视觉画风矩阵、6 大行业角色母版与样例文档。
+- 纳入零依赖 Python 3 工具链（`gala_prompt_builder.py`、`validate_gala_sop.py`、`export_docx.py`）并接入 `selftest.py` 到 `scripts/run-regression.mjs`；同步技能注册表、`$cs-run` 路由、模型依赖、中英文 README、技能清单、路线图与安装分组测试。
+
 ### 2026-12-09：宣传图文包增加封面构图方法
 
 - 在 `cs-poster` 的宣传图文包模式（原 `cs-push`）中整合 Oh My Cover Design 的 10 种构图方法、人物与道具互动描述、前中后景和参考图用途映射，按需加载。

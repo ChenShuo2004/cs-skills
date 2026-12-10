@@ -77,6 +77,7 @@ try {
   run(python.command, [...python.prefix, "-m", "unittest", "discover", "-s", "cs-ppt/tests", "-p", "test_*.py", "-v"]);
   run(python.command, [...python.prefix, "-m", "unittest", "discover", "-s", "cs-code-video/tests", "-p", "test_*.py", "-v"]);
   run(python.command, [...python.prefix, "-m", "unittest", "discover", "-s", "cs-talking-head-pack/tests", "-p", "test_*.py", "-v"]);
+  run(python.command, [...python.prefix, "cs-nh-skill/scripts/selftest.py"]);
   run(python.command, [...python.prefix, "-m", "unittest", "discover", "-s", "cs-video-download/tests", "-p", "test_*.py", "-v"]);
   run(python.command, [...python.prefix, "-m", "unittest", "discover", "-s", "tests", "-p", "test_models.py", "-v"]);
   run(

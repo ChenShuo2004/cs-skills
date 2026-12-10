@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "verified_on": "2026-12-09",
+  "verified_on": "2026-12-10",
   "models": {
     "whisper-large-v3": {
       "repo_id": "Systran/faster-whisper-large-v3",
@@ -265,6 +265,19 @@
       "configuration": [
         "ComfyUI 工作流与对应模型文件未固定，须读取 workflow JSON 核对，不能推测型号",
         "本地 Fish/TTS 版本、checkpoint、声音授权或原声；没有通用可下载型号"
+      ]
+    },
+    "cs-nh-skill": {
+      "agent_model": "沿用宿主 Agent 模型，默认仅输出提示词与 OUTPUT 制作手册，不自动生图或生视频",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [
+        "仅在用户明确下达出图指令时按需使用宿主图像生成工具（可联动 huichang-skill）",
+        "视频 OUTPUT 指令面向 Seedance 2.0 全能参考模式，由用户自行提交，脚本不调用云端 API"
+      ],
+      "configuration": [
+        "资产建档、提示词编译、SOP 校验与自检脚本仅需 Python 3 标准库",
+        ".docx 导出在 macOS 上优先调用系统 textutil，其他环境自动回退纯 Python 标准库 OOXML 写入"
       ]
     }
   }

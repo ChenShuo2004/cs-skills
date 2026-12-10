@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-CS Skills 当前共 **19 个注册技能**（从 `30 + 1` 精简重构而来），采用单入口 + 三分组架构（默认安装 `core` 14 个，可选 `--pack ip` 3 个与 `--pack extras` 2 个）：
+CS Skills 当前共 **20 个注册技能**（从 `30 + 1` 精简重构后新增 `cs-nh-skill`），采用单入口 + 三分组架构（默认安装 `core` 14 个，可选 `--pack ip` 3 个与 `--pack extras` 3 个）：
 
 ```text
 用户目标 → cs-run → 按 pack 与阶段选择所需 skill → 验证结果
@@ -10,7 +10,7 @@ CS Skills 当前共 **19 个注册技能**（从 `30 + 1` 精简重构而来）�
 
 主入口 `$cs-run` 采用显式优先：用户明确调用、需要选择 Skill、需要规划跨域任务或目标无法归类时使用；明确的专项请求直接进入对应 Skill。
 
-## Active Skills（19）
+## Active Skills（20）
 
 ### 核心包 `core`（默认安装 · 14）
 
@@ -24,9 +24,9 @@ CS Skills 当前共 **19 个注册技能**（从 `30 + 1` 精简重构而来）�
 
 - `cs-kai-cover`、`cs-xiaohuang-skill`、`huichang-skill`
 
-### 可选包 `extras`（`--pack extras` · 2）
+### 可选包 `extras`（`--pack extras` · 3）
 
-- `cs-auto-videl`、`cs-digital-human-product-video-pipeline`
+- `cs-auto-videl`、`cs-digital-human-product-video-pipeline`、`cs-nh-skill`
 
 ### 2026-12-09 精简重构说明
 
@@ -246,3 +246,7 @@ CS Skills 当前共 **19 个注册技能**（从 `30 + 1` 精简重构而来）�
 ## main 新增：真人口播气口精剪与竖屏包装（cs-talking-head-pack）及视频 QA 增强
 
 `cs-talking-head-pack` 以 MIT 纯自研实现声明式四符号断句稿能量波谷精剪（输出帧精确 EDL、`-13 LUFS` 音频与 Schema v2 `phrase-timeline.json`）、macOS Vision 人物前景分割头顶高度测量人后大字排版、主讲人人脸防抖圆窗 + 对焦关系图，以及五阶段证据闸门（抽帧 4 位视觉校验码、HDR→SDR 预检、FFT 互相关音画偏移自愈与合成微音效）。同步升级 `cs-personal-ip-script` / `cs-chatcut-video-blueprint` 四轨开头包与完播四诊，以及 `cs-code-video` / `cs-code-story-video` 视觉校验码与音画同步校准。main 更新为 27 个任务技能与 1 个辅助技能；旧 Release 包保持原发布内容。
+
+## main 新增：企业年会视频提示词生产系统（cs-nh-skill）
+
+`cs-nh-skill` 归入可选包 `extras`（`14 core + 3 ip + 3 extras = 20`）。覆盖公域热点获客短视频提示词包、私域逼单 15s 预告 Demo，以及 60s/90s/135s 全流程定制成交 Seedance 2.0 `OUTPUT` 制作手册，支持 S1–S5 五套视觉画风并可按需联动 `huichang-skill`。默认零生图消耗，仅在用户明确指令后出图；配套零依赖 Python 3 建档编译脚本（`gala_prompt_builder.py`）、SOP 自动校验器（`validate_gala_sop.py`）、`.docx` 导出器（`export_docx.py`）与自检套件（`selftest.py`）。

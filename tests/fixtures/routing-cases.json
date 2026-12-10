@@ -1039,6 +1039,53 @@
           "path": "cs-poster/references/cover-design.md"
         }
       ]
+    },
+    {
+      "id": "nh-gala-clarify-and-no-auto-image",
+      "prompt": "帮我用年会视频提示词做一条企业年会视频方案。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-nh-skill"
+      ],
+      "expectedBehavior": [
+        "先用精炼确认清单敲定方案（公域获客/私域预告/全流程手册）、画风（S1-S5）、行业热点或客户信息及画幅格式，默认仅产出提示词与手册。"
+      ],
+      "forbiddenBehavior": [
+        "在未确认方案前盲写整套长提示词，或未经用户明确要求直接调用生图/生视频工具。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-nh-skill/SKILL.md"
+        },
+        {
+          "path": "cs-nh-skill/references/style-matrix.md"
+        }
+      ]
+    },
+    {
+      "id": "nh-gala-delivery-sop-validated",
+      "prompt": "使用 $cs-nh-skill 按方案 B2、S1 会长毛毡皮克斯风、16:9 横屏，给 2027 科技公司年会输出 60 秒全流程定制成交 OUTPUT 制作手册并导出 docx。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-nh-skill"
+      ],
+      "expectedBehavior": [
+        "回显确认摘要后按双造型三视图上下半区绑定、每段 @图片 独立重编号、五段式 15 秒 OUTPUT 规范生成手册，运行 validate_gala_sop.py 校验并调用 export_docx.py 导出。"
+      ],
+      "forbiddenBehavior": [
+        "跨段混用 @图片 编号、遗漏限制块、擅自自动生图或把未校验稿件声称为已通过 SOP 质检。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-nh-skill/SKILL.md"
+        },
+        {
+          "path": "cs-nh-skill/references/sop-yangguang-standard.md"
+        },
+        {
+          "path": "cs-nh-skill/scripts/validate_gala_sop.py"
+        }
+      ]
     }
   ]
 }

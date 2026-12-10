@@ -4,7 +4,7 @@
 
 **把做过的事留成方法，让 AI 接着把事情做完。**
 
-把陈硕（KAI）在真实项目中沉淀的 **内容写作与口播、舞台级互动 PPT、过审预检、生图与海报、代码视频、真人口播精剪与安全交付** 经验，精简收拢为 **19 个高含金量技能**：默认安装 **14 个通用核心（`core`）**，按需选用 **3 个品牌 IP（`ip`）** 与 **2 个垂直视频管线（`extras`）**。<br/>
+把陈硕（KAI）在真实项目中沉淀的 **内容写作与口播、舞台级互动 PPT、过审预检、生图与海报、代码视频、真人口播精剪与安全交付** 经验，精简收拢为 **20 个高含金量技能**：默认安装 **14 个通用核心（`core`）**，按需选用 **3 个品牌 IP（`ip`）** 与 **3 个垂直视频管线（`extras`）**。<br/>
 带着目标、仓库或素材来，一条命令安装到 **Codex / Claude Code / Antigravity** 或其他支持 `SKILL.md` 的 Agent，直接复用可验证的交付工作流。
 
 [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-111111?style=for-the-badge)](README.md)
@@ -28,7 +28,7 @@
   <img src="assets/chenshuo-skills-cover.png" alt="CS Skills 精简全景架构（14 core + 3 ip + 2 extras）" width="100%" />
   <p>
     <sub>
-      🧭 <b>CS Skills 精简全景</b>：当前共 <b>19 个注册技能</b>（默认 <code>core</code> <b>14</b> + <code>--pack ip</code> <b>3</b> + <code>--pack extras</code> <b>2</b>，从 30+1 合并去重而来）；最新历史 Release 包为 <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a>
+      🧭 <b>CS Skills 精简全景</b>：当前共 <b>20 个注册技能</b>（默认 <code>core</code> <b>14</b> + <code>--pack ip</code> <b>3</b> + <code>--pack extras</code> <b>3</b>，新增 <code>cs-nh-skill</code>，封面图待重绘更新）；最新历史 Release 包为 <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a>
     </sub>
   </p>
 </div>
@@ -63,9 +63,9 @@ node scripts/install-skills.mjs --check
 ```powershell
 # 查看或同步可选分组（支持逗号组合）
 node scripts/install-skills.mjs --pack ip --update          # 仅装 3 个品牌角色 IP
-node scripts/install-skills.mjs --pack extras --update      # 仅装 2 个重度垂直视频管线
+node scripts/install-skills.mjs --pack extras --update      # 仅装 3 个重度垂直视频管线
 node scripts/install-skills.mjs --pack core,ip --update     # 核心 + 品牌 IP（17 个）
-node scripts/install-skills.mjs --pack all --update         # 全部 19 个技能
+node scripts/install-skills.mjs --pack all --update         # 全部 20 个技能
 
 # 只安装指定几个技能（先 --dry-run 预览）
 node scripts/install-skills.mjs --dry-run cs-run cs-ppt cs-writer cs-poster
@@ -116,12 +116,13 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 | 延展小黄 IP、给中文文章配图 | [$cs-xiaohuang-skill](cs-xiaohuang-skill/SKILL.md) | 角色资产、配图规划与正文插画 |
 | 设计有记忆点的会长皮克斯 3D 角色、三视图与场景 | [$huichang-skill](huichang-skill/SKILL.md) | 主剪影设定图、三视图与统一风格图片 |
 
-### 可选包 `extras`（`--pack extras` · 2 个 · 重度垂直视频管线）
+### 可选包 `extras`（`--pack extras` · 3 个 · 重度垂直视频管线）
 
 | 你想完成什么 | 使用哪个 Skill | 交付什么 |
 | --- | --- | --- |
 | 做电商视频对标、九宫格和生成包 | [$cs-auto-videl](cs-auto-videl/SKILL.md) | 分镜图、首帧与平台生成提示词 |
 | 做数字人产品介绍视频 | [$cs-digital-human-product-video-pipeline](cs-digital-human-product-video-pipeline/SKILL.md) | 环境预检、可审批样片与成片 QA |
+| 做企业年会获客/定制视频提示词与 Seedance 2.0 OUTPUT 手册 | [$cs-nh-skill](cs-nh-skill/SKILL.md) | `gala-pack.json`、五风格生图提示词、SOP 质检报告与 `.md`/`.docx` 手册（默认零生图消耗） |
 
 > **共享时间表规范**：原 `cs-narration-phrase-timeline` 已降级为仓库共享契约 [docs/phrase-timeline-schema.md](docs/phrase-timeline-schema.md)。完整合并与精简记录见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -223,14 +224,14 @@ python3 scripts/package-release.py
 <details>
 <summary><b>2. 为什么默认只装 14 个技能？以前的技能去哪了？</b></summary>
 
-为了避免日常对话上下文臃肿，默认只安装 14 个通用硬核 `core` 技能。个人角色（`cs-kai-cover` / `cs-xiaohuang-skill` / `huichang-skill`）通过 `--pack ip` 安装，重度垂直视频管线（`cs-auto-videl` / `cs-digital-human-product-video-pipeline`）通过 `--pack extras` 安装；其余重复入口（如 `cs-github-push`、`cs-chatcut`、`cs-push`、`cs-personal-ip-script`、`cs-knowledge-film`、`cs-pixel-explainer`）均已合并进对应核心技能。
+为了避免日常对话上下文臃肿，默认只安装 14 个通用硬核 `core` 技能。个人角色（`cs-kai-cover` / `cs-xiaohuang-skill` / `huichang-skill`）通过 `--pack ip` 安装，重度垂直视频管线（`cs-auto-videl` / `cs-digital-human-product-video-pipeline` / `cs-nh-skill`）通过 `--pack extras` 安装；其余重复入口（如 `cs-github-push`、`cs-chatcut`、`cs-push`、`cs-personal-ip-script`、`cs-knowledge-film`、`cs-pixel-explainer`）均已合并进对应核心技能。
 
 </details>
 
 <details>
 <summary><b>3. Claude Code 或 Antigravity 可以使用吗？</b></summary>
 
-可以。运行 `node scripts/install-skills.mjs --all-hosts --update` 或 `--target "$HOME/.claude/skills"` 即可同步；配合 `--pack all` 可一次安装全部 19 个技能。
+可以。运行 `node scripts/install-skills.mjs --all-hosts --update` 或 `--target "$HOME/.claude/skills"` 即可同步；配合 `--pack all` 可一次安装全部 20 个技能。
 
 </details>
 

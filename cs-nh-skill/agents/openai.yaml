@@ -1,0 +1,6 @@
+interface:
+  display_name: "CS 企业年会视频提示词系统"
+  short_description: "双方案（公域追热点多风格获客样片 + 私域逼单预告与《羊光之下》全流程成交 SOP 手册）提示词生产引擎。"
+  default_prompt: "使用 $cs-nh-skill，先与我明确本次要制作【方案A：公域热点获客视频】还是【方案B：私域逼单Demo / 全流程定制成交SOP手册】、选定视觉画风（S1会长毛毡皮克斯/S2好莱坞黑金实拍/S3东方国潮神话/S4硬核科幻/S5复古港风贺岁）及行业/热点/公司信息，严格遵循按需生图原则输出完整可复制的生图提示词与 Seedance 2.0 分段 OUTPUT 制作手册并完成自动校验。"
+policy:
+  allow_implicit_invocation: true

@@ -1,6 +1,6 @@
 # CS Skills 技能清单
 
-盘点日期：2026-12-09。当前仓库经精简与分组重构后共 **19 个注册技能**（来源：`tests/fixtures/skill-registry.json`）：**默认安装 `core` 核心包（14 个）**，按需安装 **`--pack ip`（3 个）** 与 **`--pack extras`（2 个）**。历史完整发布包 `v0.7.0` 仍保持 22 个任务技能。
+盘点日期：2026-12-10。当前仓库经精简与分组重构后共 **20 个注册技能**（来源：`tests/fixtures/skill-registry.json`）：**默认安装 `core` 核心包（14 个）**，按需安装 **`--pack ip`（3 个）** 与 **`--pack extras`（3 个）**。历史完整发布包 `v0.7.0` 仍保持 22 个任务技能。
 
 ## 核心包 `core`（默认安装 · 14 个）
 
@@ -29,12 +29,13 @@
 | 延展小黄 IP、给中文文章配图 | [$cs-xiaohuang-skill](../cs-xiaohuang-skill/SKILL.md) | 角色资产、配图规划与正文插画 |
 | 设计会长皮克斯 3D 触感角色设定、三视图与场景 | [$huichang-skill](../huichang-skill/SKILL.md) | 主剪影设定图、三视图与统一风格档案 |
 
-## 可选包 `extras`（`--pack extras` · 2 个）
+## 可选包 `extras`（`--pack extras` · 3 个）
 
 | 目标 | Skill | 产物 |
 | --- | --- | --- |
 | 做电商视频对标、九宫格和生成包 | [$cs-auto-videl](../cs-auto-videl/SKILL.md) | 分镜图、首帧与平台生成提示词 |
 | 做数字人产品介绍视频 | [$cs-digital-human-product-video-pipeline](../cs-digital-human-product-video-pipeline/SKILL.md) | 环境预检、可审批样片与成片 QA |
+| 做企业年会获客/定制视频提示词与 Seedance 2.0 OUTPUT 手册 | [$cs-nh-skill](../cs-nh-skill/SKILL.md) | `gala-pack.json`、五风格生图提示词、SOP 质检报告与 `.md`/`.docx` 手册 |
 
 ## 已合并 / 降级 / 移除的旧入口（共 12 个）
 

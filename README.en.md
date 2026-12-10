@@ -5,7 +5,7 @@
 **Keep the method. Let your agent carry it forward.**
 
 Reusable, script-backed agent workflows distilled from real **writing, interactive slide decks, compliance preflight, image/poster design, code-driven video, talking-head editing, and verified delivery** projects by Chen Shuo (KAI).<br/>
-Consolidated into **19 registered skills** organized in three install packs: **14 `core` (default)** + **3 `ip`** + **2 `extras`**.
+Consolidated into **20 registered skills** organized in three install packs: **14 `core` (default)** + **3 `ip`** + **3 `extras`**.
 
 [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-27272a?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-111111?style=for-the-badge&logo=readme&logoColor=white)](README.en.md)
@@ -28,7 +28,7 @@ Consolidated into **19 registered skills** organized in three install packs: **1
   <img src="assets/chenshuo-skills-cover.png" alt="CS Skills workflow overview (14 core + 3 ip + 2 extras)" width="100%" />
   <p>
     <sub>
-      🧭 <b>CS Skills Architecture</b>: <b>19 skills total</b> — default <code>core</code> (<b>14</b>) + optional <code>--pack ip</code> (<b>3</b>) + optional <code>--pack extras</code> (<b>2</b>), consolidated from 30+1; latest tagged archive: <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a>
+      🧭 <b>CS Skills Architecture</b>: <b>20 skills total</b> — default <code>core</code> (<b>14</b>) + optional <code>--pack ip</code> (<b>3</b>) + optional <code>--pack extras</code> (<b>3</b>, with <code>cs-nh-skill</code> added; cover graphic pending refresh); latest tagged archive: <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a>
     </sub>
   </p>
 </div>
@@ -63,9 +63,9 @@ node scripts/install-skills.mjs --check
 ```bash
 # Optional packs (comma-separated supported)
 node scripts/install-skills.mjs --pack ip --update          # 3 brand IP character skills
-node scripts/install-skills.mjs --pack extras --update      # 2 specialized video pipelines
+node scripts/install-skills.mjs --pack extras --update      # 3 specialized video pipelines
 node scripts/install-skills.mjs --pack core,ip --update     # core + ip (17 skills)
-node scripts/install-skills.mjs --pack all --update         # all 19 skills
+node scripts/install-skills.mjs --pack all --update         # all 20 skills
 
 # Sync all detected hosts (Codex / Claude Code / Antigravity)
 node scripts/install-skills.mjs --all-hosts --update
@@ -108,12 +108,13 @@ See [skill-registry.json](tests/fixtures/skill-registry.json) for canonical meta
 | Xiaohuang brand IP & 16:9 inline article illustrations | [$cs-xiaohuang-skill](cs-xiaohuang-skill/SKILL.md) | Character DNA assets, shot list & illustrations |
 | Huichang Pixar 3D tactile character sheets & scenes | [$huichang-skill](huichang-skill/SKILL.md) | Silhouette-driven sheets, turnarounds & style archive |
 
-### `extras` Pack (`--pack extras` · 2 skills)
+### `extras` Pack (`--pack extras` · 3 skills)
 
 | Goal | Skill | Primary Output |
 | --- | --- | --- |
 | Douyin/TikTok e-commerce video replication & 9-grid pack | [$cs-auto-videl](cs-auto-videl/SKILL.md) | Storyboards, first frames & Seedance/Veo prompts |
 | Digital-human product video pipeline (plan/sample/batch) | [$cs-digital-human-product-video-pipeline](cs-digital-human-product-video-pipeline/SKILL.md) | Preflight report, sample approval & batch QA |
+| Corporate annual gala video prompt packs & Seedance 2.0 SOP manuals | [$cs-nh-skill](cs-nh-skill/SKILL.md) | `gala-pack.json`, 5-style image prompts, SOP QA & `.md`/`.docx` manual (zero auto-generation by default) |
 
 > Shared phrase-alignment contract (formerly `cs-narration-phrase-timeline`): [docs/phrase-timeline-schema.md](docs/phrase-timeline-schema.md).
 

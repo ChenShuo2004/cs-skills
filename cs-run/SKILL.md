@@ -9,7 +9,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 
 识别用户要的产物和验收条件，选择匹配的能力并完成请求。已明确的领域直接进入下游 Skill；不用为普通任务额外生成 Goal Card。
 
-仓库按三个安装分组维护：**`core`（14 个，默认安装）**、**`ip`（3 个，`--pack ip`）**、**`extras`（2 个，`--pack extras`）**，共 19 个注册技能。
+仓库按三个安装分组维护：**`core`（14 个，默认安装）**、**`ip`（3 个，`--pack ip`）**、**`extras`（3 个，`--pack extras`）**，共 20 个注册技能。
 
 ## Active Routes
 
@@ -63,6 +63,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | --- | --- | --- |
 | 抖音/TikTok 电商视频对标复刻、九宫格分镜、Seedance / Flow / Veo 生成包 | `$cs-auto-videl` | 分镜图、首帧、平台提示词、可选 API 提交与 QC |
 | 用已确认产品包编排数字人产品介绍视频（预检、样片审批与最终 QA） | `$cs-digital-human-product-video-pipeline` | 预检结论、样片审批、ChatCut/Remotion 包装与成片 QA |
+| 企业年会视频提示词与全流程交付（公域热点获客样片、私域 15s 预告 Demo 与 60s/90s/135s Seedance 2.0 OUTPUT 手册） | `$cs-nh-skill` | `gala-pack.json`、生图提示词、通过质检的分段 OUTPUT 手册（`.md` / `.docx`），默认零生图消耗 |
 
 ## Retired Routes
 
@@ -112,4 +113,4 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 - 真实网页产品演示宣传片：`$cs-web-promo-film`。
 - 代码动画、KAI 教程、Vibe 科普，以及暗夜星空/像素固定系列预设：`$cs-code-video`（含 `presets/`）。
 - 最终原声 + 角色 A/B-roll 的 16:9 Remotion 叙事片：`$cs-code-story-video`。
-- 电商复刻与数字人产品视频：`$cs-auto-videl` / `$cs-digital-human-product-video-pipeline`（`--pack extras`）。
+- 电商复刻、数字人产品视频与企业年会 Seedance 2.0 提示词/手册：`$cs-auto-videl` / `$cs-digital-human-product-video-pipeline` / `$cs-nh-skill`（`--pack extras`）。
