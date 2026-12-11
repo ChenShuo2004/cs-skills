@@ -9,7 +9,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 
 识别用户要的产物和验收条件，选择匹配的能力并完成请求。已明确的领域直接进入下游 Skill；不用为普通任务额外生成 Goal Card。
 
-仓库按三个安装分组维护：**`core`（14 个，默认安装）**、**`ip`（3 个，`--pack ip`）**、**`extras`（3 个，`--pack extras`）**，共 20 个注册技能。
+仓库按三个安装分组维护：**`core`（14 个，默认安装）**、**`ip`（3 个，`--pack ip`）**、**`extras`（4 个，`--pack extras`）**，共 21 个注册技能。
 
 ## Active Routes
 
@@ -57,13 +57,14 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | 延展小黄 / “有温度”品牌 IP 资产，或给中文文章配图 | `$cs-xiaohuang-skill` | 2D/3D 角色资产、身份 QA、正文配图 shot list 与插画 |
 | 设计有记忆点的会长皮克斯 3D 触感角色设定、三视图、换装与场景 | `$huichang-skill` | 主剪影设定图、三视图与统一风格档案 |
 
-### 可选包 · 重度垂直管线（`--pack extras`）
+### 可选包 · 重度垂直管线与人物思维顾问（`--pack extras`）
 
 | 用户目标 | 主路由 | 典型交付 |
 | --- | --- | --- |
 | 抖音/TikTok 电商视频对标复刻、九宫格分镜、Seedance / Flow / Veo 生成包 | `$cs-auto-videl` | 分镜图、首帧、平台提示词、可选 API 提交与 QC |
 | 用已确认产品包编排数字人产品介绍视频（预检、样片审批与最终 QA） | `$cs-digital-human-product-video-pipeline` | 预检结论、样片审批、ChatCut/Remotion 包装与成片 QA |
-| 企业年会视频提示词与全流程交付（公域热点获客样片、私域 15s 预告 Demo 与 60s/90s/135s Seedance 2.0 OUTPUT 手册） | `$cs-nh-skill` | `gala-pack.json`、生图提示词、通过质检的分段 OUTPUT 手册（`.md` / `.docx`），默认零生图消耗 |
+| 企业年会视频提示词与全流程交付（公域热点获客样片、私域 15s 预告 Demo 与 60s/90s/135s Seedance 2.0 OUTPUT 审校手册） | `$cs-nh-skill` | `gala-pack.json`、生图提示词、通过质检的 A4 PDF 三件套（`.md` / `.html` / `.pdf`）与可选 `.docx`，严禁自动生产视频 |
+| 用徐霄羽（硅谷徐博士）公开材料蒸馏视角讨论创业、数据壁垒、团队、融资、全球化与职业选择 | `$cs-sue-xu` | 区分本人公开观点、机构策略与框架推断的判断结论、证据归因及下一步行动 |
 
 ## Retired Routes
 

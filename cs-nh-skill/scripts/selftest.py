@@ -34,6 +34,8 @@ def main() -> int:
         BASE_DIR / "references" / "industry-archetypes.md",
         BASE_DIR / "references" / "leadgen-hot-playbooks.md",
         BASE_DIR / "references" / "sop-yangguang-standard.md",
+        BASE_DIR / "references" / "pdf-delivery-standard.md",
+        SCRIPTS_DIR / "export_pdf_bible.py",
         EXAMPLES_DIR / "leadgen-hot-sample.md",
         EXAMPLES_DIR / "delivery-sop-sample.md",
     ]
@@ -117,6 +119,61 @@ def main() -> int:
         with zipfile.ZipFile(out_docx, "r") as zf:
             xml_text = zf.read("word/document.xml").decode("utf-8", errors="ignore")
             assert "羊光之下" in xml_text and "OUTPUT" in xml_text
+
+        print("6. 测试 A4 客户审校与制作手册 PDF 三件套导出、双主题与防漏改负样本拦截...")
+        for theme in ["editorial-warm", "luxury-noir"]:
+            bible_json = tmp_path / f"bible_{theme}.json"
+            out_md = tmp_path / f"bible_{theme}.md"
+            out_html = tmp_path / f"bible_{theme}.html"
+            out_pdf = tmp_path / f"bible_{theme}.pdf"
+            out_sheet = tmp_path / f"bible_{theme}_sheet.jpg"
+            run_cmd(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "export_pdf_bible.py"),
+                    "init",
+                    "--title",
+                    "智启新程，共赴华章",
+                    "--org",
+                    "星辰科技 · 2027 迎春年会",
+                    "--theme",
+                    theme,
+                    "--version",
+                    "v1.0",
+                    "--out",
+                    str(bible_json),
+                ]
+            )
+            cmd = [
+                sys.executable,
+                str(SCRIPTS_DIR / "export_pdf_bible.py"),
+                "build",
+                str(bible_json),
+                "--out-md",
+                str(out_md),
+                "--out-html",
+                str(out_html),
+            ]
+            if theme == "editorial-warm":
+                cmd += ["--out-pdf", str(out_pdf), "--contact-sheet", str(out_sheet), "--cols", "4"]
+            else:
+                cmd += ["--skip-pdf"]
+            run_cmd(cmd)
+            assert out_md.exists() and "智启新程，共赴华章" in out_md.read_text(encoding="utf-8")
+            assert out_html.exists() and "img-placeholder" in out_html.read_text(encoding="utf-8")
+            if theme == "editorial-warm":
+                assert out_pdf.exists() and out_pdf.read_bytes().startswith(b"%PDF-") and out_pdf.stat().st_size > 10000
+                assert out_sheet.exists() and out_sheet.stat().st_size > 5000
+
+        bad_json = tmp_path / "bad_bible.json"
+        bad_payload = json.loads((tmp_path / "bible_editorial-warm.json").read_text(encoding="utf-8"))
+        bad_payload["meta"]["brief"] += " 残留旧词TODO_REPLACE_ME"
+        bad_json.write_text(json.dumps(bad_payload, ensure_ascii=False), encoding="utf-8")
+        bad_proc = run_cmd(
+            [sys.executable, str(SCRIPTS_DIR / "export_pdf_bible.py"), "build", str(bad_json), "--skip-pdf"],
+            expect_code=1,
+        )
+        assert "命中禁止残留规则" in bad_proc.stderr
 
     print("[ALL PASS] cs-nh-skill 全部自测回归通过！")
     return 0

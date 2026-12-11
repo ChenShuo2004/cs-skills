@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-CS Skills 当前共 **20 个注册技能**（从 `30 + 1` 精简重构后新增 `cs-nh-skill`），采用单入口 + 三分组架构（默认安装 `core` 14 个，可选 `--pack ip` 3 个与 `--pack extras` 3 个）：
+CS Skills 当前共 **21 个注册技能**（从 `30 + 1` 精简重构后新增 `cs-nh-skill` 与 `cs-sue-xu`），采用单入口 + 三分组架构（默认安装 `core` 14 个，可选 `--pack ip` 3 个与 `--pack extras` 4 个）：
 
 ```text
 用户目标 → cs-run → 按 pack 与阶段选择所需 skill → 验证结果
@@ -10,7 +10,7 @@ CS Skills 当前共 **20 个注册技能**（从 `30 + 1` 精简重构后新增 
 
 主入口 `$cs-run` 采用显式优先：用户明确调用、需要选择 Skill、需要规划跨域任务或目标无法归类时使用；明确的专项请求直接进入对应 Skill。
 
-## Active Skills（20）
+## Active Skills（21）
 
 ### 核心包 `core`（默认安装 · 14）
 
@@ -24,9 +24,9 @@ CS Skills 当前共 **20 个注册技能**（从 `30 + 1` 精简重构后新增 
 
 - `cs-kai-cover`、`cs-xiaohuang-skill`、`huichang-skill`
 
-### 可选包 `extras`（`--pack extras` · 3）
+### 可选包 `extras`（`--pack extras` · 4）
 
-- `cs-auto-videl`、`cs-digital-human-product-video-pipeline`、`cs-nh-skill`
+- `cs-auto-videl`、`cs-digital-human-product-video-pipeline`、`cs-nh-skill`、`cs-sue-xu`
 
 ### 2026-12-09 精简重构说明
 
@@ -249,4 +249,8 @@ CS Skills 当前共 **20 个注册技能**（从 `30 + 1` 精简重构后新增 
 
 ## main 新增：企业年会视频提示词生产系统（cs-nh-skill）
 
-`cs-nh-skill` 归入可选包 `extras`（`14 core + 3 ip + 3 extras = 20`）。覆盖公域热点获客短视频提示词包、私域逼单 15s 预告 Demo，以及 60s/90s/135s 全流程定制成交 Seedance 2.0 `OUTPUT` 制作手册，支持 S1–S5 五套视觉画风并可按需联动 `huichang-skill`。默认零生图消耗，仅在用户明确指令后出图；配套零依赖 Python 3 建档编译脚本（`gala_prompt_builder.py`）、SOP 自动校验器（`validate_gala_sop.py`）、`.docx` 导出器（`export_docx.py`）与自检套件（`selftest.py`）。
+`cs-nh-skill` 归入可选包 `extras`。覆盖公域热点获客短视频提示词包、私域逼单 15s 预告 Demo，以及 60s/90s/135s 全流程定制成交 Seedance 2.0 `OUTPUT` 制作手册，支持 S1–S5 五套视觉画风并可按需联动 `huichang-skill`。默认输出版本对齐的 A4 审校与制作手册 PDF 三件套（`export_pdf_bible.py`：`.md` + 内联离线 `.html` + 双主题 A4 `.pdf` 与整本缩略验收图），全程人工逐关确认、严禁自动生图或自动生产视频；配套 `gala_prompt_builder.py`、`validate_gala_sop.py`、`export_docx.py` 与 `selftest.py`。
+
+## main 新增：徐霄羽公开材料人物思维顾问（cs-sue-xu）
+
+`cs-sue-xu` 归入可选包 `extras`（`14 core + 3 ip + 4 extras = 21`）。基于徐霄羽（Sue Xu / 硅谷徐博士）公开访谈与发文蒸馏出 C1–C4 核心机制（可积累优势、需求与交付、人与信任网络、动机与匹配）与 H1–H8 情境启发式，附完整证据账本、决策备忘录模板与防漂移评估集，严格区分本人公开观点、基金策略、采访摘要与框架推断。

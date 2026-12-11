@@ -3,7 +3,7 @@
   "packs": {
     "core": "默认安装的 14 个硬核通用交付工作流（含脚本、语料或完整制作模板）",
     "ip": "可选的 3 个个人品牌角色与固定画风技能（--pack ip）",
-    "extras": "可选的 3 个重度垂直视频管线（--pack extras）"
+    "extras": "可选的 4 个重度垂直视频管线与人物思维顾问技能（--pack extras）"
   },
   "skills": [
     {
@@ -125,6 +125,12 @@
       "displayName": "CS 企业年会视频提示词系统",
       "pack": "extras",
       "releaseLevel": "script-regression"
+    },
+    {
+      "name": "cs-sue-xu",
+      "displayName": "徐霄羽 · 人物思维顾问",
+      "pack": "extras",
+      "releaseLevel": "contract"
     }
   ]
 }

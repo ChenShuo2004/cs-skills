@@ -1,0 +1,4 @@
+interface:
+  display_name: "徐霄羽 · 人物思维顾问"
+  short_description: "依据公开材料蒸馏认知、决策、表达与职业视角，保留来源和适用边界"
+  default_prompt: "使用 $cs-sue-xu 与我讨论这个问题，运用她公开材料中的判断机制，并区分本人观点与框架推断。"

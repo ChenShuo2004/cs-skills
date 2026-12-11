@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "verified_on": "2026-12-10",
+  "verified_on": "2026-12-11",
   "models": {
     "whisper-large-v3": {
       "repo_id": "Systran/faster-whisper-large-v3",
@@ -268,16 +268,26 @@
       ]
     },
     "cs-nh-skill": {
-      "agent_model": "沿用宿主 Agent 模型，默认仅输出提示词与 OUTPUT 制作手册，不自动生图或生视频",
+      "agent_model": "沿用宿主 Agent 模型，默认仅输出提示词与 A4 PDF 三件套 / OUTPUT 制作手册，严禁自动生图或生视频",
       "required_local_models": [],
       "optional_profiles": [],
       "services": [
         "仅在用户明确下达出图指令时按需使用宿主图像生成工具（可联动 huichang-skill）",
-        "视频 OUTPUT 指令面向 Seedance 2.0 全能参考模式，由用户自行提交，脚本不调用云端 API"
+        "视频 OUTPUT 指令面向 Seedance 2.0 全能参考模式，审稿定稿后按需摆放入画布待人工确认，脚本绝不自动触发视频生成"
       ],
       "configuration": [
         "资产建档、提示词编译、SOP 校验与自检脚本仅需 Python 3 标准库",
+        "A4 审校手册 PDF 与整本缩略验收图按需复用本机 Chrome/Chromium、macOS Swift PDFKit 及可选 Pillow；无浏览器环境支持 --skip-pdf 输出 MD + 离线 HTML",
         ".docx 导出在 macOS 上优先调用系统 textutil，其他环境自动回退纯 Python 标准库 OOXML 写入"
+      ]
+    },
+    "cs-sue-xu": {
+      "agent_model": "沿用宿主 Agent 模型，随包附带公开材料蒸馏档案与证据账本，无本地模型权重依赖",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [],
+      "configuration": [
+        "离线对话与框架分析无外部依赖；涉及最新职务、市场、估值或融资核验时按需使用宿主联网搜索工具"
       ]
     }
   }

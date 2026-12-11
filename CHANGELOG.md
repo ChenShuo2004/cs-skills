@@ -11,6 +11,12 @@
 
 ## 未发布
 
+### 2026-12-11：收录徐霄羽人物思维顾问（`cs-sue-xu`）与升级年会 A4 PDF 审校手册三件套
+
+- 将 `$cs-sue-xu`（徐霄羽 / 硅谷徐博士公开材料人物思维顾问，v2.0.0）纳入主仓可选分组 `--pack extras`（`14 core + 3 ip + 4 extras = 21` 个注册技能），随包提供 C1–C4 核心机制、H1–H8 情境启发式、公开证据账本、决策模板与防漂移评估集，严格区分本人公开观点、机构策略与框架推断。
+- 升级 `$cs-nh-skill`：新增双方案通用 A4 审校与制作手册 PDF 三件套规范（`references/pdf-delivery-standard.md`）与生成器（`scripts/export_pdf_bible.py`），支持 `editorial-warm` / `luxury-noir` 双主题、正则防漏改自检、离线内联图片 HTML、A4 PDF 与全页缩略验收图，强化全程人工逐关确认与严禁自动生产视频铁律，并扩展 `selftest.py` 回归覆盖。
+- 同步技能注册表、`$cs-run` 路由、模型注册表与依赖说明、中英文 README、技能清单、路线图、路由行为案例与安装分组测试。
+
 ### 2026-12-10：收录企业年会视频提示词生产系统（`cs-nh-skill`）
 
 - 将本机孵化的 `$cs-nh-skill` 正式纳入主仓可选分组 `--pack extras`（`14 core + 3 ip + 3 extras = 20` 个注册技能），覆盖公域热点获客短视频提示词包（方案 A）、私域逼单 15s 预告 Demo（方案 B1）与 60s/90s/135s 全流程定制成交 Seedance 2.0 `OUTPUT` 制作手册（方案 B2）。
