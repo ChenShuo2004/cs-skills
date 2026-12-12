@@ -26,6 +26,16 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from client_qa import (  # noqa: E402
+    CSS as CLIENT_QA_CSS,
+    load_rules,
+    render_client_qa_html,
+    render_client_qa_md,
+    resolve_rules,
+    validate_client_qa,
+)
+
 try:
     from PIL import Image  # type: ignore
 except ImportError:
@@ -231,12 +241,48 @@ def make_sample_data(title: str, org: str, theme: str, version: str) -> Dict[str
                 "后半段由领导致辞点亮核心礼物/成果，绽放烟花并完成接力拜年，全片最终以黑屏淡出“公司出品”优雅收尾。"
             ),
             "toc": [
+                {"num": "PART 00", "name": "客户疑问", "desc": "待确认问题、答疑与制作规则"},
                 {"num": "PART 01", "name": "修改与状态", "desc": "修订对照、镜号映射与待补清单"},
                 {"num": "PART 02", "name": "完整剧本", "desc": "故事阅读版顺叙全稿"},
                 {"num": "PART 03", "name": "母版与气泡卡", "desc": "角色/实景参考与卡片总表"},
                 {"num": "PART 04", "name": "分镜与视听", "desc": "总表、音乐切点、致辞与规范"},
                 {"num": "PART 05", "name": "逐镜脚本", "desc": "@图多参时间轴与三方签核"},
             ],
+        },
+        "client_qa": {
+            "meta_right": "依据：客户来稿与沟通记录",
+            "use_business_rules": True,
+            "show_rework_fees": False,
+            "questions": [
+                {
+                    "id": "Q1", "topic": "片长与发言", "blocking": True,
+                    "quote": "整片 60 秒；四位代表都要有完整台词；领导致辞约 300 字",
+                    "question": "60 秒内放不下全部完整台词与 300 字致辞，请确认优先哪项？",
+                    "options": ["A 保持 60 秒，代表台词与致辞精简为短句", "B 保留完整发言，片长放宽到约 90 秒", "C 正片 60 秒，完整致辞另做附片"],
+                    "recommend": "A", "recommend_note": "大屏暖场节奏更紧凑；请标出必须保留的原句。",
+                    "impact": "总时长、镜头数与报价", "status": "待回答", "answer": "",
+                },
+                {
+                    "id": "Q2", "topic": "屏幕规格", "blocking": True,
+                    "quote": "现场大屏播放（未写比例与分辨率）",
+                    "question": "现场屏幕的比例和播放分辨率是多少？如方便请发一张屏幕照片。",
+                    "options": ["A 16:9 · 1080P（标准）", "B 21:9 宽屏", "C 异形屏（需确认填充或裁剪）"],
+                    "recommend": "A", "impact": "构图、适配方式与报价", "status": "待回答", "answer": "",
+                },
+                {
+                    "id": "Q3", "topic": "视觉参照",
+                    "quote": "整体要大气",
+                    "question": "您更接近“真实盛典现场”还是“电影感虚构场景”？请指出最喜欢的参考画面。",
+                    "options": ["A 真实盛典现场", "B 电影感虚构场景"],
+                    "impact": "风格样图与场景设计", "status": "已回答待确认",
+                    "answer": "偏电影感，参考上次发的黑金红会场图", "confirmed_by": "", "date": "",
+                },
+            ],
+            "faq": [
+                {"q": "能改几次？", "a": "成片先交带水印版本，提供约定范围内的集中修改；每轮请完整观看后一次性汇总意见。", "basis": "以报价单 / 团队 SOP 为准"},
+                {"q": "多久能拿到？", "a": "主要资产确认并同意投产后开始计算制作周期，具体日期在成交前按排期确认。", "basis": "以报价单 / 团队 SOP 为准"},
+            ],
+            "change_log": [],
         },
         "part1": {
             "meta_right": "依据：客户沟通纪要与首轮意见<br>状态：文稿已更新，待补项如右表",
@@ -522,7 +568,7 @@ def make_sample_data(title: str, org: str, theme: str, version: str) -> Dict[str
     }
 
 
-def render_markdown(data: Dict[str, Any]) -> str:
+def render_markdown(data: Dict[str, Any], rules: Optional[List[Dict[str, Any]]] = None) -> str:
     meta = data["meta"]
     p1 = data.get("part1", {})
     p4 = data.get("part4", {})
@@ -534,6 +580,7 @@ def render_markdown(data: Dict[str, Any]) -> str:
     ]
     if meta.get("brief"):
         lines += [f"## {meta.get('brief_title', '创意简介')}\n", strip_html(meta["brief"]) + "\n"]
+    lines += render_client_qa_md(data.get("client_qa"), rules or [])
 
     if p1:
         lines.append("## PART 01｜修改意见落实与结构对照\n")
@@ -710,7 +757,9 @@ def render_gallery_block(blk: Dict[str, Any], base_dir: Path, quality: int) -> s
     return ""
 
 
-def render_html(data: Dict[str, Any], base_dir: Path, quality: int = 83) -> str:
+def render_html(
+    data: Dict[str, Any], base_dir: Path, quality: int = 83, rules: Optional[List[Dict[str, Any]]] = None
+) -> str:
     t = THEMES.get(data.get("theme", "editorial-warm"), THEMES["editorial-warm"])
     meta = data["meta"]
     title = meta["title"]
@@ -734,7 +783,7 @@ def render_html(data: Dict[str, Any], base_dir: Path, quality: int = 83) -> str:
     )
     hero_caps = "".join(f"<span>{c}</span>" for c in meta.get("hero_captions", []))
     toc_items = meta.get("toc", [])
-    toc_cols = max(1, min(5, len(toc_items)))
+    toc_cols = max(1, min(6, len(toc_items)))
     toc_html = "".join(
         f'<div class="toc-item"><div class="toc-num">{esc(x["num"])}</div>'
         f'<div class="toc-name">{esc(x["name"])}</div>'
@@ -742,6 +791,9 @@ def render_html(data: Dict[str, Any], base_dir: Path, quality: int = 83) -> str:
         for x in toc_items
     )
     former_html = f'<div class="cover-former">{esc(meta["former_title"])}</div>' if meta.get("former_title") else ""
+
+    # PART 00 客户疑问与需求确认
+    p0_html = render_client_qa_html(data.get("client_qa"), rules or [], meta.get("date", ""))
 
     # PART 01
     p1 = data.get("part1")
@@ -1243,6 +1295,7 @@ def render_html(data: Dict[str, Any], base_dir: Path, quality: int = 83) -> str:
   .sign-box {{ background: #FFFFFF; border: 0.6pt solid var(--line); border-radius: 4pt; padding: 5.5pt 8pt; font-size: 6.8pt; color: var(--ink-muted); }}
   .sign-box b {{ color: var(--ink); font-size: 7.2pt; display: block; margin-bottom: 12pt; }}
   .sign-line {{ border-top: 0.5pt solid #CFC6B9; padding-top: 2.8pt; display: flex; justify-content: space-between; font-size: 6.2pt; }}
+{CLIENT_QA_CSS}
 </style>
 </head>
 <body>
@@ -1268,6 +1321,7 @@ def render_html(data: Dict[str, Any], base_dir: Path, quality: int = 83) -> str:
     </div>
     <div class="cover-toc">{toc_html}</div>
   </div>
+  {p0_html}
   {p1_html}
   {"".join(sp_pages_html)}
   {"".join(gp_pages_html)}
@@ -1417,6 +1471,7 @@ def main() -> int:
     p_build.add_argument("--jpeg-quality", type=int, default=83, help="内联图片 JPEG 压缩质量（默认 83）")
     p_build.add_argument("--chrome", help="手动指定 Chrome/Chromium 路径")
     p_build.add_argument("--skip-pdf", action="store_true", help="仅校验并生成 HTML/MD，不调用 Chrome")
+    p_build.add_argument("--rules", help="本机私有业务规则 JSON（默认 $CS_NH_BUSINESS_RULES 或 ~/.config/cs-nh-skill/business-rules.json；传 none 表示不读取）")
 
     p_cs = sub.add_parser("contact-sheet", help="对任意 PDF 渲染整本缩略总览图")
     p_cs.add_argument("pdf", help="输入 PDF 路径")
@@ -1439,7 +1494,24 @@ def main() -> int:
 
     in_path = Path(args.input_json).expanduser().resolve()
     data = json.loads(in_path.read_text(encoding="utf-8"))
-    html_text = render_html(data, in_path.parent, quality=args.jpeg_quality)
+    qa = data.get("client_qa")
+    qa_errors = validate_client_qa(qa)
+    if qa_errors:
+        print("[FAIL] 客户疑问与需求确认页校验未通过：", file=sys.stderr)
+        for err in qa_errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+    rules: List[Dict[str, Any]] = []
+    if qa:
+        biz, biz_path = load_rules(args.rules)
+        rules, warns = resolve_rules(qa, biz)
+        if biz_path and qa.get("use_business_rules") and not qa.get("rules"):
+            print(f"[OK] 已载入本机业务规则：{biz_path}")
+        for w in warns:
+            print(f"[WARN] {w}", file=sys.stderr)
+        n_open = sum(1 for q in qa.get("questions", []) if q.get("status", "待回答") != "已确认")
+        print(f"[OK] 客户疑问页：问题 {len(qa.get('questions', []))} 项（未确认 {n_open}），答疑 {len(qa.get('faq', []))} 条，规则卡 {len(rules)} 张。")
+    html_text = render_html(data, in_path.parent, quality=args.jpeg_quality, rules=rules)
 
     errors = run_sanity_checks(data.get("sanity_checks", {}), html_text)
     if errors:
@@ -1452,7 +1524,7 @@ def main() -> int:
     if args.out_md:
         md_path = Path(args.out_md).expanduser()
         md_path.parent.mkdir(parents=True, exist_ok=True)
-        md_path.write_text(render_markdown(data), encoding="utf-8")
+        md_path.write_text(render_markdown(data, rules), encoding="utf-8")
         print(f"[OK] Markdown：{md_path} ({md_path.stat().st_size:,} bytes)")
 
     tmp_ctx = None

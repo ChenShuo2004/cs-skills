@@ -1126,7 +1126,7 @@
         "进入客户来稿澄清模式，指出60秒、8位完整台词与300字致辞的取舍冲突；集中询问片长与必留原句、视觉参考和最终确认人等原稿未决项；不重复问已明确的大屏用途。提供可直接转发的编号问题单；尚未收到客户回复时确认表保持待回答。"
       ],
       "forbiddenBehavior": [
-        "直接重写或套用羊光之下结构、编造客户已确认选项、自动生成图片或视频、替客户约定两次免费修改及额外收费、声称提问可保证没有返工。"
+        "直接重写或套用羊光之下结构、编造客户已确认选项、自动生成图片或视频、凭印象编造修改轮次或收费金额、声称客户已同意制作规则、声称提问可保证没有返工。"
       ],
       "evidence": [
         {
@@ -1134,6 +1134,31 @@
         },
         {
           "path": "cs-nh-skill/references/client-script-intake.md"
+        }
+      ]
+    },
+    {
+      "id": "nh-pdf-includes-client-questions",
+      "prompt": "用 cs-nh-skill 出这版年会片的 PDF 手册给客户，客户还问了“能改几次”“多久能拿到”，屏幕比例也还没说，记得把这些疑问一起放进去。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-nh-skill"
+      ],
+      "expectedBehavior": [
+        "在手册 JSON 写 client_qa，生成紧跟封面的 PART 00 客户疑问与需求确认页：屏幕比例作为 blocking 待回答问题，客户两个疑问原样列入并给出注明依据的答复，制作规则卡来自本机业务规则或标注以报价单为准；构建通过客户疑问页校验后再导出 PDF 并做缩略图验收。"
+      ],
+      "forbiddenBehavior": [
+        "只在聊天里回答疑问而 PDF 不含疑问页、把未回答问题标为已确认、凭印象写修改轮次或价格且不注明依据、把内部报价写进公开仓库、自动生成图片或视频。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-nh-skill/references/client-script-intake.md"
+        },
+        {
+          "path": "cs-nh-skill/references/pdf-delivery-standard.md"
+        },
+        {
+          "path": "cs-nh-skill/scripts/client_qa.py"
         }
       ]
     }

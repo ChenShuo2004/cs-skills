@@ -36,6 +36,13 @@
 
 ## 三、标准 5 大板块结构（按需精简或扩展）
 
+0. **PART 00｜客户疑问与需求确认（有疑点或客户提问时必配，紧跟封面）**
+   - 顶部状态条：待回答 / 已回答待确认 / 已确认数量；有 `blocking` 未确认项时显示红色提示“确认前不报最终价、不进入正式制作”
+   - 问题表：编号与主题、客户原稿意思、需要确认的问题与可选方案（推荐项高亮）、影响范围、状态与客户答复留白
+   - 客户疑问答复表：疑问原话、答复、依据（价格/轮次/周期类必填）
+   - 制作规则确认卡：交付周期、修改规则、变更与额外费用、屏幕适配（来自本机私有规则文件或 `rules`）；可选返工价目
+   - 需求变更记录表与客户确认签字栏
+   - 字段见 [client-script-intake.md](client-script-intake.md)；内部诊断与优先级不进 PDF
 1. **封面（P1）**
    - 顶栏：组织/年份 + 版本徽标
    - 主视觉标题：衬线大字标题（如含更名可附小字原暂定名）+ 副标题 + 单行 4 枚规格标签
@@ -96,12 +103,15 @@ python3 {baseDir}/scripts/export_pdf_bible.py build project-bible.json \
   --out-md "05_制作资料/片名_完整剧本与分镜脚本_v1.0.md" \
   --contact-sheet "/tmp/pdf_v1_0_contact_sheet.jpg" --cols 4
 
+# 2b. 指定私有业务规则文件（默认读取 $CS_NH_BUSINESS_RULES 或 ~/.config/cs-nh-skill/business-rules.json）
+python3 {baseDir}/scripts/export_pdf_bible.py build project-bible.json --rules /path/to/business-rules.json --out-pdf "..."
+
 # 3. 对任意已有 PDF 单独渲染整本缩略总览图
 python3 {baseDir}/scripts/export_pdf_bible.py contact-sheet "任意手册.pdf" \
   --out "/tmp/preview_sheet.jpg" --cols 4
 ```
 
-**交付前必过 4 道闸门**：
+**交付前必过 4 道闸门**（含 `client_qa` 时先过客户疑问页校验：状态合法、有答复不得标待回答、已确认需答复与确认人、价格/轮次/周期类答复需注明依据；`[WARN]` 规则口径未统一时外发前请用户确认）：
 1. **防旧稿残留正则自检**：在 JSON `sanity_checks` 填入本轮 `must_contain`（如新片名、领导名条、片尾黑屏落版词、新着装规则）与 `must_not_match`（如旧片名、`(?<!不)戴口罩`、被否决的旧风格词 `国潮` 等）；脚本不通过直接退出非 0 码，阻止漏改流出。
 2. **文件可读性与体积检查**：确认 Chrome 使用 `Path.as_uri()` 编码路径（兼容中文与全角标点），导出 PDF 无报错；建议将总大小控制在 **≤ 10 MB**（通过图片 `max_w` 与 `jpeg_quality` 自动控制），便于微信/飞书/网页端直接作为附件发送。
 3. **整本缩略图视觉验收**：生成 `--contact-sheet` 后用读图工具逐页扫查——确认**无仅剩几行的孤页**、封面芯片未折行、页码交叉引用与实际页码一致、图片主体未被误裁切、明文单元格无残留 Markdown 反引号。

@@ -36,6 +36,9 @@ def main() -> int:
         BASE_DIR / "references" / "leadgen-hot-playbooks.md",
         BASE_DIR / "references" / "sop-yangguang-standard.md",
         BASE_DIR / "references" / "pdf-delivery-standard.md",
+        BASE_DIR / "references" / "client-script-intake.md",
+        BASE_DIR / "references" / "business-flow.md",
+        SCRIPTS_DIR / "client_qa.py",
         SCRIPTS_DIR / "export_pdf_bible.py",
         EXAMPLES_DIR / "leadgen-hot-sample.md",
         EXAMPLES_DIR / "delivery-sop-sample.md",
@@ -194,6 +197,51 @@ def main() -> int:
             expect_code=1,
         )
         assert "命中禁止残留规则" in bad_proc.stderr
+
+        print("7. 测试 PDF 客户疑问与需求确认页（私有规则载入、缺失降级与负样本拦截）...")
+        exporter = str(SCRIPTS_DIR / "export_pdf_bible.py")
+        base_payload = json.loads((tmp_path / "bible_editorial-warm.json").read_text(encoding="utf-8"))
+        assert base_payload.get("client_qa", {}).get("questions"), "init 模板应包含 client_qa 示例"
+        rules_json = tmp_path / "rules.json"
+        rules_json.write_text(json.dumps({
+            "delivery": {"external": "整体交付周期预计 5—14 天", "production": "资产确认后 3—7 天出初稿"},
+            "revision_policy": {"summary": "两轮约定范围内修改", "batch_rule": "每轮集中提交", "open_issue": "轮次口径待统一"},
+            "customer_notice": ["如需变更已确认内容，额外费用及交付时间另行沟通。"],
+            "screen_adapt_options": [{"name": "画面填充", "desc": "两侧补充"}, {"name": "画面裁剪", "desc": "确认损失"}],
+            "rework_fees": {"note": "建议定价", "rows": [["人物重新制作", "更换照片", "按人核价"]]},
+        }, ensure_ascii=False), encoding="utf-8")
+        qa_payload = json.loads(json.dumps(base_payload))
+        qa_payload["client_qa"]["show_rework_fees"] = True
+        qa_json = tmp_path / "qa.json"
+        qa_json.write_text(json.dumps(qa_payload, ensure_ascii=False), encoding="utf-8")
+        qa_html = tmp_path / "qa.html"
+        qa_md = tmp_path / "qa.md"
+        proc = run_cmd([sys.executable, exporter, "build", str(qa_json), "--rules", str(rules_json),
+                        "--skip-pdf", "--out-html", str(qa_html), "--out-md", str(qa_md)])
+        html_txt = qa_html.read_text(encoding="utf-8")
+        for needle in ("客户疑问与需求确认", "★ Q1", "确认前我们不报最终价", "返工收费参考", "两轮约定范围内修改", "客户确认人"):
+            assert needle in html_txt, f"客户疑问页缺少：{needle}"
+        assert "轮次口径待统一" in proc.stderr, "规则口径未统一时应输出 WARN"
+        assert "PART 00｜客户疑问与需求确认" in qa_md.read_text(encoding="utf-8")
+
+        proc = run_cmd([sys.executable, exporter, "build", str(qa_json), "--rules", "none",
+                        "--skip-pdf", "--out-html", str(qa_html)])
+        assert "以报价单/合同为准（待补）" in qa_html.read_text(encoding="utf-8")
+        assert "未找到业务规则文件" in proc.stderr
+
+        negatives = [
+            ("已确认缺确认人", lambda d: d["client_qa"]["questions"][0].update(status="已确认", answer="选A")),
+            ("有答复仍标待回答", lambda d: d["client_qa"]["questions"][0].update(answer="选A")),
+            ("非法状态", lambda d: d["client_qa"]["questions"][0].update(status="差不多")),
+            ("价格答复无依据", lambda d: d["client_qa"]["faq"].append({"q": "加人多少钱？", "a": "每人加 99 元"})),
+        ]
+        for label, mutate in negatives:
+            neg = json.loads(json.dumps(base_payload))
+            mutate(neg)
+            neg_json = tmp_path / "qa_neg.json"
+            neg_json.write_text(json.dumps(neg, ensure_ascii=False), encoding="utf-8")
+            neg_proc = run_cmd([sys.executable, exporter, "build", str(neg_json), "--rules", "none", "--skip-pdf"], expect_code=1)
+            assert "客户疑问与需求确认页校验未通过" in neg_proc.stderr, f"负样本未拦截：{label}"
 
     print("[ALL PASS] cs-nh-skill 全部自测回归通过！")
     return 0
