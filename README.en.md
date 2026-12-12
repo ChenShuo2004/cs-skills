@@ -114,7 +114,7 @@ See [skill-registry.json](tests/fixtures/skill-registry.json) for canonical meta
 | --- | --- | --- |
 | Douyin/TikTok e-commerce video replication & 9-grid pack | [$cs-auto-videl](cs-auto-videl/SKILL.md) | Storyboards, first frames & Seedance/Veo prompts |
 | Digital-human product video pipeline (plan/sample/batch) | [$cs-digital-human-product-video-pipeline](cs-digital-human-product-video-pipeline/SKILL.md) | Preflight report, sample approval & batch QA |
-| Corporate annual gala video prompt packs & Seedance 2.0 A4 manuals | [$cs-nh-skill](cs-nh-skill/SKILL.md) | `gala-pack.json`, character/empty-scene/populated-shot production and review, multimodal references with natural continuity, SOP QA & A4 PDF trio + `.docx` ([workflow](cs-nh-skill/assets/production-workflow-v2.png)) |
+| Corporate annual gala video prompt packs & Seedance 2.0 A4 manuals | [$cs-nh-skill](cs-nh-skill/SKILL.md) | Client-script review, focused questions and scope confirmation; `gala-pack.json`, character/empty-scene/populated-shot production and review, multimodal references with natural continuity, SOP QA & A4 PDF trio + `.docx` ([workflow](cs-nh-skill/assets/production-workflow-v2.png)) |
 | Dr. Sue Xu public-source startup, data-moat & career thinking advisor | [$cs-sue-xu](cs-sue-xu/SKILL.md) | Source-attributed reasoning separating personal views, fund strategy, and framework inference |
 
 > Shared phrase-alignment contract (formerly `cs-narration-phrase-timeline`): [docs/phrase-timeline-schema.md](docs/phrase-timeline-schema.md).

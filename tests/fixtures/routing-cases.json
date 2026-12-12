@@ -1114,6 +1114,28 @@
           "path": "cs-sue-xu/references/evidence.md"
         }
       ]
+    },
+    {
+      "id": "nh-client-script-intake-before-rewrite",
+      "prompt": "用 cs-nh-skill 帮我先向客户提问，减少来回改稿。客户稿：年会大屏60秒，8位员工都要有完整台词，老板讲300字，整体要大气；先不要改稿也不要出图。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-nh-skill"
+      ],
+      "expectedBehavior": [
+        "进入客户来稿澄清模式，指出60秒、8位完整台词与300字致辞的取舍冲突；集中询问片长与必留原句、视觉参考和最终确认人等原稿未决项；不重复问已明确的大屏用途。提供可直接转发的编号问题单；尚未收到客户回复时确认表保持待回答。"
+      ],
+      "forbiddenBehavior": [
+        "直接重写或套用羊光之下结构、编造客户已确认选项、自动生成图片或视频、替客户约定两次免费修改及额外收费、声称提问可保证没有返工。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-nh-skill/SKILL.md"
+        },
+        {
+          "path": "cs-nh-skill/references/client-script-intake.md"
+        }
+      ]
     }
   ]
 }

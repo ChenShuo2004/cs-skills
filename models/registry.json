@@ -268,7 +268,7 @@
       ]
     },
     "cs-nh-skill": {
-      "agent_model": "沿用宿主 Agent 模型，默认仅输出提示词与 A4 PDF 三件套 / OUTPUT 制作手册，严禁自动生图或生视频",
+      "agent_model": "沿用宿主 Agent 模型；支持客户来稿诊断、集中问题与需求确认/变更表；制作方案默认输出提示词与 A4 PDF 三件套 / OUTPUT 手册，不擅自生成图片或视频",
       "required_local_models": [],
       "optional_profiles": [],
       "services": [
