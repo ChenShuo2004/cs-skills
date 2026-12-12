@@ -31,6 +31,7 @@ def main() -> int:
         BASE_DIR / "SKILL.md",
         BASE_DIR / "agents" / "openai.yaml",
         BASE_DIR / "references" / "style-matrix.md",
+        BASE_DIR / "references" / "scene-production.md",
         BASE_DIR / "references" / "industry-archetypes.md",
         BASE_DIR / "references" / "leadgen-hot-playbooks.md",
         BASE_DIR / "references" / "sop-yangguang-standard.md",
@@ -77,15 +78,34 @@ def main() -> int:
                     str(md_file),
                 ]
             )
+            data["shots"] = [{"id":"SH01", "scene_id": data["scenes"][0]["id"],
+                              "character_ids":[data["characters"][0]["id"]], "costume":"work",
+                              "blocking":"老板居左看向右侧门口", "action":"放下文件起身", "camera":"平视中景", "file":"sh01_v1.png"}]
+            pack_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            run_cmd([sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"), "render-prompts", str(pack_file), "--out", str(md_file)])
             rendered = md_file.read_text(encoding="utf-8")
             assert "3:4 竖版上下双栏角色换装三视图" in rendered
             assert "后期三行定格文案" in rendered
+            assert "老板居左看向右侧门口" in rendered and "sh01_v1.png" in rendered
+            assert data["video_mode"] == "multimodal_reference"
+            # 缺少真实依赖必须报错，不能静默编译悬空人物图。
+            data["shots"][0]["scene_id"] = "missing_scene"
+            pack_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            run_cmd([sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"), "render-prompts", str(pack_file), "--out", str(md_file)], expect_code=1)
 
         print("3. 测试方案 A 与方案 B 基准样例的 SOP 自动校验（正样本必须 0 Error）...")
         for sample in [EXAMPLES_DIR / "leadgen-hot-sample.md", EXAMPLES_DIR / "delivery-sop-sample.md"]:
             res = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(sample), "--json"])
             report = json.loads(res.stdout)
             assert report["status"] == "PASS" and report["error_count"] == 0, f"正样本未通过校验：{report}"
+
+        print("3b. 验证首尾帧接力拦截与自然衔接完整性...")
+        from validate_gala_sop import validate_markdown
+        sample_text = (EXAMPLES_DIR / "delivery-sop-sample.md").read_text(encoding="utf-8")
+        errors, _, _ = validate_markdown(sample_text.replace("办公室金光氛围与站位参考图", "上一幕实际尾帧截图"))
+        assert any("截图接力" in e for e in errors), errors
+        errors, _, _ = validate_markdown(sample_text.replace("【衔接设计】", "【其他说明】"))
+        assert any("缺少【衔接设计】" in e for e in errors), errors
 
         print("4. 测试负样本拦截能力（跳号、悬空引用、双造型漏写上下半区、超时、违禁导流词）...")
         bad_md = tmp_path / "bad_sop.md"

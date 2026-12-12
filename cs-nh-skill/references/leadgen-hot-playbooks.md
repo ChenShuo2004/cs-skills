@@ -87,4 +87,9 @@
 
 ## 五、方案 A 统一交付格式（A4 审校 PDF 三件套）
 
-方案 A 的获客剧本与分镜同样**默认使用 `scripts/export_pdf_bible.py` 输出版本对齐三件套**（`<片名>_获客剧本与分镜脚本_vX.Y.pdf` + 离线 `.html` + 可复制 `.md`，附全页缩略验收图且不覆盖旧版），板块映射与防导流词 `sanity_checks` 规则见 [references/pdf-delivery-standard.md](pdf-delivery-standard.md)。审稿锁稿后再按 `SKILL.md` 第五步通过连接画布或操作电脑摆放入画布，**严禁自动生产视频**。
+方案 A 的获客剧本与分镜同样**默认使用 `scripts/export_pdf_bible.py` 输出版本对齐三件套**（`<片名>_获客剧本与分镜脚本_vX.Y.pdf` + 离线 `.html` + 可复制 `.md`，附全页缩略验收图且不覆盖旧版），板块映射与防导流词 `sanity_checks` 规则见 [references/pdf-delivery-standard.md](pdf-delivery-standard.md)。审稿锁稿后再按 `SKILL.md` 第六步通过连接画布或操作电脑摆放入画布，**严禁自动生产视频**。
+
+
+## 统一图片生产与衔接规则
+
+按 [scene-production.md](scene-production.md) 先审空景母版再生产人物入景分镜图。上述光带/胶片等特效是创意示例，可按情节替换为动作接切、视线反打、同向运镜与声音桥，不要求段段糊镜。视频使用全能参考，不锁首尾帧、不导出尾帧接力。每段 OUTPUT 写出具体的【衔接设计】。

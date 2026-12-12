@@ -342,7 +342,9 @@ def build_default_pack(args: argparse.Namespace) -> Dict[str, Any]:
     ]
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
+        "video_mode": "multimodal_reference",
+        "shots": [],
         "project": args.project,
         "company": args.company,
         "year": args.year,
@@ -426,6 +428,32 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
                 "",
             ]
         )
+
+    lines.extend(["---", "", "## 人物入景分镜图生产（按锁稿镜头填写 shots 后编译）", "",
+                  "先审角色与空景母版，再按镜号生成人物入景图；参考图不绑定首尾帧，不依赖上一段视频。",
+                  "shots 字段：id、scene_id、character_ids、costume（work/gala）、blocking、action、camera、file。",
+                  "每张生成后将真实路径、版本、依赖和审核状态写入 asset-manifest.json。", ""])
+    chars = {c["id"]: c for c in pack.get("characters", [])}
+    scenes = {sc["id"]: sc for sc in pack.get("scenes", [])}
+    for shot in pack.get("shots", []):
+        scene = scenes[shot["scene_id"]]
+        costume = shot["costume"]
+        if costume not in ("work", "gala"):
+            raise ValueError(f"{shot['id']}: costume 必须为 work 或 gala")
+        cast = [chars[cid] for cid in shot["character_ids"]]
+        if not cast:
+            raise ValueError(f"{shot['id']}: 人物入景图必须指定 character_ids")
+        cast_desc = "；".join(f"{c['id']} {c['role']}，穿{c[costume + '_outfit']}" for c in cast)
+        lines.extend([
+            f"### {shot['id']}（建议文件名：`{shot['file']}`）",
+            f"- 依赖：{scene['id']} + {', '.join(shot['character_ids'])}；审核状态：planned",
+            "```text",
+            f"{pack['aspect']} 人物入景分镜场景图。以已审空景 {scene['file']} 锁定空间结构与光向；"
+            f"以已审角色双造型图锁定身份与体型：{cast_desc}。共{len(cast)}人。",
+            f"站位与视线：{shot['blocking']}。当前动作：{shot['action']}。景别与机位：{shot['camera']}。",
+            "保持人物透视、接触阴影与光照一致，为后续动作和运镜留白；禁止三视图拼贴、额外人物、文字、水印。这是表演参考，不是指定起止帧。",
+            style_meta['scene_lock_zh'], "```", "",
+        ])
 
     lines.extend(["---", "", "## 三、核心道具三视图与首尾主视觉海报提示词", ""])
     for pr in pack.get("props", []):

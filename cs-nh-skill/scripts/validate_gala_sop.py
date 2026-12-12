@@ -95,6 +95,17 @@ def validate_markdown(md_text: str) -> Tuple[List[str], List[str], Dict[str, Any
         ref_text = seg["ref_text"]
         out_text = seg["out_text"]
 
+        # 禁止把旧尾帧接力重新混入参考表或实际执行指令。
+        if re.search(r"尾帧|首帧截图|起止帧截图", ref_text):
+            errors.append(f"{tag} 参考素材不得使用首尾帧截图接力，请改用已审场景/角色参考。")
+        for line in out_text.splitlines():
+            if any(neg in line for neg in ["不使用", "不采用", "禁止", "不绑定", "不依赖", "无需", "不导出"]):
+                continue
+            if re.search(r"(?:导出|截取|承接|上传|作为).{0,25}尾帧|尾帧.{0,25}(?:接力|作为|上传)|(?:采用|使用|启用)首尾帧", line):
+                errors.append(f"{tag} 检测到首尾帧模式或尾帧接力依赖，请使用自然衔接。")
+        if "【衔接设计】" not in out_text:
+            errors.append(f"{tag} 缺少【衔接设计】：需说明动作、方向、机位与声音的自然接续。")
+
         # 1. 解析声明的 @图片
         decls = [(int(m.group(1)), m.group(2).strip()) for m in REF_DECL_RE.finditer(ref_text)]
         if not decls:
@@ -160,7 +171,7 @@ def validate_markdown(md_text: str) -> Tuple[List[str], List[str], Dict[str, Any
         limit_match = re.search(r"【限制】([^\n【]+)", out_text)
         if limit_match:
             lim = limit_match.group(1)
-            for kw in ["真实运动", "静态轮播", "硬切", "瞬移", "水印"]:
+            for kw in ["真实运动", "静态轮播", "瞬移", "水印"]:
                 if kw not in lim:
                     warnings.append(f"{tag} 【限制】模块建议补齐防崩约束词：『{kw}』。")
 

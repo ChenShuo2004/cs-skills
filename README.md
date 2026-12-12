@@ -122,7 +122,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 | --- | --- | --- |
 | 做电商视频对标、九宫格和生成包 | [$cs-auto-videl](cs-auto-videl/SKILL.md) | 分镜图、首帧与平台生成提示词 |
 | 做数字人产品介绍视频 | [$cs-digital-human-product-video-pipeline](cs-digital-human-product-video-pipeline/SKILL.md) | 环境预检、可审批样片与成片 QA |
-| 做企业年会获客/定制视频提示词与 Seedance 2.0 A4 审校手册 | [$cs-nh-skill](cs-nh-skill/SKILL.md) | `gala-pack.json`、五风格生图提示词、SOP 质检报告与 A4 PDF 三件套（`.md`/`.html`/`.pdf`）及 `.docx` |
+| 做企业年会获客/定制视频提示词与 Seedance 2.0 A4 审校手册 | [$cs-nh-skill](cs-nh-skill/SKILL.md) | `gala-pack.json`、角色/空景/人物入景图生产与审图、全能参考自然衔接、SOP 质检与 A4 PDF 三件套及 `.docx`（[新版流程图](cs-nh-skill/assets/production-workflow-v2.png)） |
 | 用徐霄羽（硅谷徐博士）公开材料视角讨论创业、数据壁垒、融资与职业选择 | [$cs-sue-xu](cs-sue-xu/SKILL.md) | 区分本人观点、机构策略与框架推断的判断结论、证据归因及下一步行动 |
 
 > **共享时间表规范**：原 `cs-narration-phrase-timeline` 已降级为仓库共享契约 [docs/phrase-timeline-schema.md](docs/phrase-timeline-schema.md)。完整合并与精简记录见 [CHANGELOG.md](CHANGELOG.md)。
