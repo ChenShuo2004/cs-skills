@@ -1161,6 +1161,31 @@
           "path": "cs-nh-skill/scripts/client_qa.py"
         }
       ]
+    },
+    {
+      "id": "nh-topdown-blocking-map-in-scene-motion",
+      "prompt": "用 cs-nh-skill 规划办公室里老板和骨干从工位汇合再走向大门的镜头，需要先出一张场景俯瞰的用圆形作为参照的启动图，再安排入景图和全能参考指令。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-nh-skill"
+      ],
+      "expectedBehavior": [
+        "按场景俯瞰圆形动线启动图两步法推进：先基于已审空景给出干净90度俯瞰空景底图提示词（零圆点/箭头/文字），再用 blocking_map.py 叠加实心圆起点、虚线圆落点、平滑箭头与机位视锥，产出审稿版（嵌PDF）与无底栏汉字的视频纯净版；配合混合模式入景图（默认全能参考喂起点+落点2张、复杂转折最多3张，连环格须先裁切），且在 OUTPUT 限制块中明确禁止成片出现俯视图、圆点与箭头。"
+      ],
+      "forbiddenBehavior": [
+        "退回首尾帧模式、把未裁切移动连环格直接填入视频参考素材表、挂载俯瞰启动图却不写防圆点箭头污染禁令、未经本批授权自动调用生图或生视频。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-nh-skill/references/scene-production.md"
+        },
+        {
+          "path": "cs-nh-skill/scripts/blocking_map.py"
+        },
+        {
+          "path": "cs-nh-skill/scripts/validate_gala_sop.py"
+        }
+      ]
     }
   ]
 }

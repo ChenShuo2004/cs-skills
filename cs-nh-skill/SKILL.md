@@ -58,12 +58,12 @@ C 是制作前的接稿模式，**不是 `gala_prompt_builder.py --plan` 的新�
 
 ## 第三步：实际图片生产与审图（独立必经环节）
 
-审定剧本后执行 [references/scene-production.md](references/scene-production.md)：**角色定妆 → 空景空间母版 → 人物入景分镜场景图 → 逐图审核 → 定稿素材入画布**。空景用于锁空间；人物入景图用于锁人物、服装、站位和动作关系，两者不可互相替代。每个实际镜头均需映射到已审图片；同场景可复用通过审核的母版，不强制每镜重抽。只要用户已明确要求本批出图，就按该批范围执行，不重复索要授权；仅修改 Skill 或查看流程不代表授权生成素材。
+审定剧本后执行 [references/scene-production.md](references/scene-production.md)：**角色定妆 → 空景空间母版 → 场景俯瞰圆形动线启动图（同场景移动/多人调度时）→ 人物入景分镜场景图（混合模式）→ 逐图审核 → 定稿素材入画布**。空景用于锁空间；俯瞰圆形启动图用于锁同一空间内起点实心圆、途经/落点虚线圆、路线箭头与机位轨迹（默认采用「AI 干净俯瞰底图 + `scripts/blocking_map.py` 本地精准叠标」两步法，改走位零积分且同步产审稿版与无汉字视频参考版）；人物入景图用于锁人物、服装、站位和动作关系（常规直线移动可出 `1×3`/`2×2` 连环格审过后裁切去缝，大纵深转角用串行强参考点位图，单段全能参考默认喂起点+落点 2 张、复杂转折补至 3 张）。每个实际镜头均需映射到已审图片；同场景可复用通过审核的母版，不强制每镜重抽。只要用户已明确要求本批出图，就按该批范围执行，不重复索要授权；仅修改 Skill 或查看流程不代表授权生成素材。
 
-- 提示词阶段：列清 `C角色 / S空景 / P道具 / SH分镜图` 的生成顺序、依赖与审图标准。
+- 提示词阶段：列清 `C角色 / S空景 / D俯瞰圆形启动图 / P道具 / SH分镜图与移动关键帧` 的生成顺序、依赖与审图标准。
 - 实际出图阶段：先出少量母版校准，再按通过的参考分批生成，保存真实图片与 `asset-manifest.json`（版本、文件、依赖、状态、镜号、人工审核意见）。用户只要求角色图时不扩展到全部场景。
 - 审图阶段：检查空间、角色、服装、人数、道具、画幅、光向和可运动余量；失败只返修相关图。将已审真实图嵌入新版手册，不能将提示词、空槽或画布节点称为已出图。
-- 视频方案：默认**全能参考 / 多图参考**，图片用作身份、空间和表演参考；不绑定首帧/尾帧，不导出前段尾帧接力，不预设必须复制某帧。每段独立可准备，只通过动作方向、视线、运镜、空间关系与声音延续接起来。
+- 视频方案：默认**全能参考 / 多图参考**，图片用作身份、空间和表演参考；不绑定首帧/尾帧，不导出前段尾帧接力，不预设必须复制某帧。每段独立可准备，只通过动作方向、视线、运镜、空间关系与声音延续接起来。公开默认对齐 Seedance 2.0，若本机配置 `~/.config/cs-nh-skill/local-prefs.json` 或传入 `--video-model magi-2` / `$CS_NH_VIDEO_MODEL=magi-2`，则自动切换为 **MAGI-2**（4–30 秒、原生 1080p 自带同步声音、单段 `refImages ≤ 10`、支持 `21:9` 等画幅、排除项全写入 `【限制】`）。
 
 ## 第四步：全局必须遵守的 6 条《羊光之下》SOP 铁律
 
@@ -95,7 +95,12 @@ C 是制作前的接稿模式，**不是 `gala_prompt_builder.py --plan` 的新�
 python3 {baseDir}/scripts/gala_prompt_builder.py init --project "2027羊光之下" --plan B2 --style S1 --aspect 16:9 --out gala-pack.json
 python3 {baseDir}/scripts/gala_prompt_builder.py render-prompts gala-pack.json --out 01-资产与生图提示词清单.md
 
-# 2. 写完 OUTPUT 手册后，必跑 SOP 自动质检（检查15s分段、@图片独立连续编号、上下半区绑定、自然衔接、限制块与禁用首尾帧依赖；不代表查验实际扣费记录）
+# 1b. （同场景移动/多人调度）生成场景俯瞰圆形动线启动图（审稿带图例版 + 画布纯净视频版）及裁切已审移动连环格
+python3 {baseDir}/scripts/blocking_map.py init --id D01 --scene-id s01_office --aspect 16:9 --out d01_blocking.json
+python3 {baseDir}/scripts/blocking_map.py render d01_blocking.json --out-svg d01.svg --out-png d01_review.png --out-video-png d01_video_ref.png
+python3 {baseDir}/scripts/blocking_map.py split-grid sh01_move_sheet.png --cols 3 --rows 1 --keep 1,3 --prefix SH01 --out-dir shots/
+
+# 2. 写完 OUTPUT 手册后，必跑 SOP 自动质检（检查15s分段、@图片独立连续编号、上下半区绑定、自然衔接、俯瞰启动图防污染禁令、未裁切连环格拦截与禁用首尾帧依赖；不代表查验实际扣费记录）
 python3 {baseDir}/scripts/validate_gala_sop.py <生成的完整提示词或手册.md>
 
 # 3. （方案 A 获客 & 方案 B 成交 / 每轮改稿统一默认）生成版本对齐的 A4 审校与制作手册 PDF 三件套 + 全页缩略验收图

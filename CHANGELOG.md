@@ -11,6 +11,14 @@
 
 ## 未发布
 
+### 2026-12-13：年会 Skill 新增场景俯瞰圆形动线启动图与混合移动流程
+
+- 新增 `cs-nh-skill/scripts/blocking_map.py`：支持 `init / render / split-grid`，采用“AI 生成干净 90° 俯瞰空景底图 + 本机脚本精准叠加实心圆起点、虚线圆途经/落点、平滑路线箭头与机位视锥”两步法，一次产出审稿版（带图例嵌 PDF）与画布纯净视频参考版（无底栏汉字），并支持审过后将 `1×3`/`2×2` 连环移动格裁切去缝。
+- 升级 `gala_prompt_builder.py`：支持 `blocking_maps` 编译（含两步法与一步生图备选）及 `shots` 的混合移动模式（`static / sheet / sequence`）。
+- 升级 `validate_gala_sop.py`：自动拦截挂载俯瞰圆形动线启动图却漏写防俯视图/圆点/箭头污染禁令的脚本，拦截直接上传未裁切移动连环格，并提醒单段默认移动参考张数（起+落 2 张，复杂转折最多 3 张）。
+- 支持通过 `--video-model` / `$CS_NH_VIDEO_MODEL` / 本机私有配置 `~/.config/cs-nh-skill/local-prefs.json` 覆盖视频模型（支持 `MAGI-2`：4–30s、21:9 等画幅、单段 `refImages ≤ 10` 硬校验，公开仓库默认保持通用 Seedance 2.0 兼容）。
+- 同步更新 `scene-production.md`、`pdf-delivery-standard.md`、`SKILL.md`、`selftest.py`（新增第 8 组回归测试）与路由案例。
+
 ### 2026-12-12：年会 Skill 的 PDF 增加客户疑问与需求确认页
 
 - `export_pdf_bible.py` 新增 PART 00（紧跟封面）：待确认问题（★ 阻塞项）、客户疑问与答复、制作规则确认卡、需求变更记录与客户签字栏；同步输出到 Markdown。

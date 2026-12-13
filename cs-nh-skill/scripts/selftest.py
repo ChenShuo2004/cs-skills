@@ -39,6 +39,7 @@ def main() -> int:
         BASE_DIR / "references" / "client-script-intake.md",
         BASE_DIR / "references" / "business-flow.md",
         SCRIPTS_DIR / "client_qa.py",
+        SCRIPTS_DIR / "blocking_map.py",
         SCRIPTS_DIR / "export_pdf_bible.py",
         EXAMPLES_DIR / "leadgen-hot-sample.md",
         EXAMPLES_DIR / "delivery-sop-sample.md",
@@ -242,6 +243,160 @@ def main() -> int:
             neg_json.write_text(json.dumps(neg, ensure_ascii=False), encoding="utf-8")
             neg_proc = run_cmd([sys.executable, exporter, "build", str(neg_json), "--rules", "none", "--skip-pdf"], expect_code=1)
             assert "客户疑问与需求确认页校验未通过" in neg_proc.stderr, f"负样本未拦截：{label}"
+
+        print("8. 测试场景俯瞰圆形动线启动图、混合移动编译、连环格裁切与 SOP 防污染拦截...")
+        bmap_script = str(SCRIPTS_DIR / "blocking_map.py")
+        d01_cfg = tmp_path / "d01_blocking.json"
+        d01_svg = tmp_path / "d01_review.svg"
+        d01_png = tmp_path / "d01_review.png"
+        d01_vid_png = tmp_path / "d01_video_ref.png"
+        run_cmd([sys.executable, bmap_script, "init", "--id", "D01", "--scene-id", "s01_office", "--out", str(d01_cfg)])
+        run_cmd([
+            sys.executable, bmap_script, "render", str(d01_cfg),
+            "--out-svg", str(d01_svg), "--out-png", str(d01_png), "--out-video-png", str(d01_vid_png),
+        ])
+        svg_txt = d01_svg.read_text(encoding="utf-8")
+        assert "实心圆 = 起点" in svg_txt and "Cam C" in svg_txt
+        assert d01_png.read_bytes().startswith(b"\x89PNG") and d01_png.stat().st_size > 20000
+        assert d01_vid_png.read_bytes().startswith(b"\x89PNG") and d01_vid_png.stat().st_size > 20000
+
+        # 测试叠加真实底图与坐标越界拦截 + 连环格裁切
+        from PIL import Image
+        fake_bg = tmp_path / "s01_topdown_clean.png"
+        Image.new("RGB", (800, 450), (36, 44, 58)).save(fake_bg)
+        cfg_data = json.loads(d01_cfg.read_text(encoding="utf-8"))
+        cfg_data["base_image"] = str(fake_bg)
+        d01_with_bg = tmp_path / "d01_bg.json"
+        d01_with_bg.write_text(json.dumps(cfg_data, ensure_ascii=False), encoding="utf-8")
+        d01_bg_svg = tmp_path / "d01_bg.svg"
+        run_cmd([sys.executable, bmap_script, "render", str(d01_with_bg), "--out-svg", str(d01_bg_svg)])
+        assert "data:image/png;base64," in d01_bg_svg.read_text(encoding="utf-8")
+
+        bad_cfg = json.loads(d01_cfg.read_text(encoding="utf-8"))
+        bad_cfg["actors"][0]["points"][0]["x"] = 1.5
+        bad_cfg_path = tmp_path / "d01_bad.json"
+        bad_cfg_path.write_text(json.dumps(bad_cfg, ensure_ascii=False), encoding="utf-8")
+        bad_bm_proc = run_cmd([sys.executable, bmap_script, "render", str(bad_cfg_path), "--out-svg", str(tmp_path / "x.svg")], expect_code=1)
+        assert "0.0~1.0" in bad_bm_proc.stderr
+
+        grid_src = tmp_path / "sh02_sheet.png"
+        Image.new("RGB", (900, 300), (200, 180, 150)).save(grid_src)
+        split_dir = tmp_path / "tiles"
+        run_cmd([
+            sys.executable, bmap_script, "split-grid", str(grid_src),
+            "--cols", "3", "--rows", "1", "--keep", "1,3", "--prefix", "SH02", "--out-dir", str(split_dir),
+        ])
+        assert (split_dir / "SH02_m1.png").exists() and (split_dir / "SH02_m3.png").exists()
+        assert not (split_dir / "SH02_m2.png").exists()
+
+        # 测试 gala_prompt_builder 支持 blocking_maps 与 sheet/sequence 混合移动
+        pack_path = tmp_path / "pack_motion.json"
+        run_cmd([
+            sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"),
+            "init", "--project", "俯瞰动线自测", "--plan", "B2", "--style", "S1", "--out", str(pack_path),
+        ])
+        pack_obj = json.loads(pack_path.read_text(encoding="utf-8"))
+        pack_obj["blocking_maps"] = [{
+            "id": "D01", "scene_id": "s01_office", "title": "办公室俯瞰圆形动线启动图",
+            "routes": "金色实心圆C1(A)走向落点圆C", "camera_move": "Cam A平滑跟拍至Cam B",
+        }]
+        pack_obj["shots"] = [
+            {
+                "id": "SH01", "scene_id": "s01_office", "blocking_map_id": "D01",
+                "motion_mode": "sheet", "grid": "1x3", "character_ids": ["c01"], "costume": "work",
+                "blocking": "按D01从A走到C", "action": "起身→过道→推门", "camera": "中景横移", "file": "sh01_sheet.png",
+            },
+            {
+                "id": "SH02", "scene_id": "s01_office", "blocking_map_id": "D01",
+                "motion_mode": "sequence", "character_ids": ["c01", "c02"], "costume": "work",
+                "blocking": "双人会合", "action": "共同前行", "camera": "跟拍", "file": "sh02.png",
+                "keyframes": [
+                    {"point": "A", "blocking": "各自工位起点", "action": "起身", "file": "sh02_m1.png"},
+                    {"point": "C", "blocking": "门前并肩落点", "action": "推门", "file": "sh02_m2.png"},
+                ],
+            },
+        ]
+        pack_path.write_text(json.dumps(pack_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+        motion_md = tmp_path / "motion_prompts.md"
+        run_cmd([sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"), "render-prompts", str(pack_path), "--out", str(motion_md)])
+        m_txt = motion_md.read_text(encoding="utf-8")
+        for needle in ("严格 90° 正俯瞰剖顶视角", "scripts/blocking_map.py render", "一步生图备选", "split-grid", "sh02_m1.png"):
+            assert needle in m_txt, f"移动提示词编译缺少：{needle}"
+
+        # 测试 SOP 校验器对俯瞰圆形启动图防污染禁令及未裁切连环格的拦截
+        ok_blocking_md = tmp_path / "ok_blocking.md"
+        ok_blocking_md.write_text(
+            "### 第一幕｜办公室走位\n"
+            "## 参考素材｜按本段编号上传\n"
+            "@图片1：办公室空景母版\n"
+            "@图片2：老板双造型三视图\n"
+            "@图片3：办公室俯瞰圆形动线启动图（仅作空间布局与点位参照，不直接入成片）\n"
+            "## OUTPUT\n"
+            "【基础规格】严格15秒，16:9横屏。@图片2上半部分穿工装。\n"
+            "【0—8秒】平视中景跟拍，参照@图片3点位从实心圆A走向虚线圆B，背景锁@图片1。\n"
+            "【8—15秒】走向虚线圆C停步转头。\n"
+            "【衔接设计】动作向右推进，脚步声跨剪接点延续。\n"
+            "【声音】轻快配乐与脚步拟音。\n"
+            "【限制】真实运动，禁止静态轮播、瞬移、水印；严格平视跟拍，禁止成片出现俯视图、平面图、彩色圆点、箭头或标注文字。\n"
+            "【执行注意】按自然衔接审片。\n",
+            encoding="utf-8",
+        )
+        run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(ok_blocking_md)], expect_code=0)
+
+        bad_pollute_md = tmp_path / "bad_pollute.md"
+        bad_pollute_md.write_text(
+            ok_blocking_md.read_text(encoding="utf-8").replace(
+                "严格平视跟拍，禁止成片出现俯视图、平面图、彩色圆点、箭头或标注文字。", "无额外文字。"
+            ),
+            encoding="utf-8",
+        )
+        pollute_proc = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(bad_pollute_md)], expect_code=1)
+        assert "俯瞰圆形动线启动图" in pollute_proc.stdout
+
+        bad_sheet_md = tmp_path / "bad_sheet.md"
+        bad_sheet_md.write_text(
+            ok_blocking_md.read_text(encoding="utf-8").replace(
+                "@图片3：办公室俯瞰圆形动线启动图（仅作空间布局与点位参照，不直接入成片）",
+                "@图片3：办公室移动连环格（未裁切1x3）",
+            ),
+            encoding="utf-8",
+        )
+        sheet_proc = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(bad_sheet_md)], expect_code=1)
+        assert "未裁切的移动连环格" in sheet_proc.stdout
+
+        # 测试 MAGI-2 模式（4-30s 通过 + 超过 10 张参考图拦截 + builder 传 --video-model）
+        magi_pack = tmp_path / "pack_magi.json"
+        run_cmd([
+            sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"),
+            "init", "--project", "MAGI自测", "--plan", "B2", "--style", "S1", "--aspect", "21:9",
+            "--video-model", "magi-2", "--out", str(magi_pack),
+        ])
+        assert json.loads(magi_pack.read_text(encoding="utf-8"))["video_model"] == "MAGI-2"
+        magi_ok_md = tmp_path / "magi_ok.md"
+        magi_ok_md.write_text(
+            "### 第一幕｜MAGI-2 10秒示例\n"
+            "执行版 | MAGI-2 · 10秒 · 21:9宽屏\n"
+            "## 参考素材｜按本段编号上传\n"
+            + "\n".join(f"@图片{i}：参考图{i}" for i in range(1, 11)) + "\n"
+            "## OUTPUT\n"
+            "【基础规格】严格10秒，21:9宽屏。参考@图片1至@图片10。\n"
+            "【0—5秒】开场推进。\n"
+            "【5—10秒】收束落幅。\n"
+            "【衔接设计】动作向右推进，声音自然延续。\n"
+            "【声音】原生同步环境音与配乐。\n"
+            "【限制】真实运动，禁止静态轮播、瞬移、水印。\n"
+            "【执行注意】人工审片。\n",
+            encoding="utf-8",
+        )
+        run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), "--video-model", "magi-2", str(magi_ok_md)], expect_code=0)
+
+        magi_too_many_md = tmp_path / "magi_11refs.md"
+        magi_too_many_md.write_text(
+            magi_ok_md.read_text(encoding="utf-8").replace("@图片10：参考图10", "@图片10：参考图10\n@图片11：超出上限图").replace("@图片10。", "@图片11。"),
+            encoding="utf-8",
+        )
+        magi_err = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), "--video-model", "magi-2", str(magi_too_many_md)], expect_code=1)
+        assert "硬上限为 10 张" in magi_err.stdout
 
     print("[ALL PASS] cs-nh-skill 全部自测回归通过！")
     return 0

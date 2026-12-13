@@ -120,4 +120,4 @@ python3 {baseDir}/scripts/export_pdf_bible.py contact-sheet "任意手册.pdf" \
 
 ## 场景图生产记录
 
-按 [scene-production.md](scene-production.md) 在资料包中加入空景母版、人物入景分镜图、版本/镜号/依赖/审核状态和自然衔接表。首稿无图片时标待生产；出图审核后更新真实嵌图。视频默认全能参考，不以首尾帧模式或尾帧截图接力组织生产。
+按 [scene-production.md](scene-production.md) 在资料包中加入空景母版、**场景俯瞰圆形动线启动图（`Dxx` 审稿版，与主视角空景在 PART 03 通过 `wide` 或 `two_col` 并排对照，先锁走位再做下游入景图）**、人物入景分镜图/移动关键帧、版本/镜号/依赖/审核状态和自然衔接表。首稿无真实俯瞰底图时，可用 `blocking_map.py render` 先生成白模结构版嵌入 PDF 确认动线；出图审核后替换为真实俯瞰叠标图与真实入景嵌图。视频默认全能参考（俯瞰图传纯净视频版、连环格先裁切去缝），不以首尾帧模式或尾帧截图接力组织生产。

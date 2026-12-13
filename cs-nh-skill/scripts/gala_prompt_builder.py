@@ -8,9 +8,56 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
+LOCAL_PREFS_PATH = Path("~/.config/cs-nh-skill/local-prefs.json")
+VIDEO_MODEL_ENV = "CS_NH_VIDEO_MODEL"
+
+VIDEO_MODELS: Dict[str, Dict[str, Any]] = {
+    "seedance-2.0": {
+        "id": "seedance-2.0",
+        "label": "Seedance 2.0",
+        "max_ref_images": 14,
+        "duration_range": [15, 15],
+        "note": "全能参考单段标准 15 秒；多角色群像单段可编至 @图片1–@图片14",
+    },
+    "magi-2": {
+        "id": "magi-2",
+        "label": "MAGI-2",
+        "max_ref_images": 10,
+        "duration_range": [4, 30],
+        "note": "Sand AI MAGI-2（model: magi-2）：4–30 秒整数时长、原生 1080p 25fps 自带同步声音；全能参考单段最多 10 张 refImages，不用首尾帧，所有排除项写入【限制】",
+    },
+}
+
+
+def resolve_video_model(explicit: Optional[str] = None) -> Dict[str, Any]:
+    raw = (explicit or "").strip()
+    if not raw:
+        raw = os.environ.get(VIDEO_MODEL_ENV, "").strip()
+    if not raw:
+        p = LOCAL_PREFS_PATH.expanduser()
+        if p.is_file():
+            try:
+                prefs = json.loads(p.read_text(encoding="utf-8"))
+                raw = str(prefs.get("video_model") or prefs.get("video_model_label") or "").strip()
+            except Exception:
+                raw = ""
+    low = raw.lower()
+    if not low or "seedance" in low:
+        return dict(VIDEO_MODELS["seedance-2.0"])
+    if "magi" in low:
+        return dict(VIDEO_MODELS["magi-2"])
+    return {
+        "id": low,
+        "label": raw,
+        "max_ref_images": 10,
+        "duration_range": [4, 30],
+        "note": f"自定义视频模型 {raw}（全能参考、不用首尾帧）",
+    }
 
 STYLES: Dict[str, Dict[str, str]] = {
     "S1": {
@@ -341,9 +388,13 @@ def build_default_pack(args: argparse.Namespace) -> Dict[str, Any]:
         },
     ]
 
+    vmodel = resolve_video_model(getattr(args, "video_model", None))
     return {
         "schema_version": 2,
         "video_mode": "multimodal_reference",
+        "video_model": vmodel["label"],
+        "video_model_meta": vmodel,
+        "blocking_maps": [],
         "shots": [],
         "project": args.project,
         "company": args.company,
@@ -378,10 +429,12 @@ def compile_character_dual_prompt(char: Dict[str, Any], style_meta: Dict[str, st
 
 def render_prompts_markdown(pack: Dict[str, Any]) -> str:
     style_meta = pack["style_meta"]
+    vmeta = pack.get("video_model_meta") or resolve_video_model(pack.get("video_model"))
     lines: List[str] = [
         f"# {pack['project']} · 全套生图资产提示词清单（零积分预编译版）",
         "",
-        f"- **所属方案**：`{pack['plan']}` ｜ **视觉画风**：`{pack['style']} {style_meta['name']}` ｜ **目标画幅**：`{pack['aspect']}`",
+        f"- **所属方案**：`{pack['plan']}` ｜ **视觉画风**：`{pack['style']} {style_meta['name']}` ｜ **目标画幅**：`{pack['aspect']}` ｜ **目标视频模型**：`{vmeta['label']}`（单段参考图上限 `{vmeta['max_ref_images']}` 张）",
+        f"- **模型说明**：{vmeta['note']}",
         f"- **企业与主题**：`{pack['company']}` — 《{pack['year']} · {pack['theme']}》",
     ]
     if pack.get("hot_topic"):
@@ -429,12 +482,62 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
             ]
         )
 
-    lines.extend(["---", "", "## 人物入景分镜图生产（按锁稿镜头填写 shots 后编译）", "",
-                  "先审角色与空景母版，再按镜号生成人物入景图；参考图不绑定首尾帧，不依赖上一段视频。",
-                  "shots 字段：id、scene_id、character_ids、costume（work/gala）、blocking、action、camera、file。",
-                  "每张生成后将真实路径、版本、依赖和审核状态写入 asset-manifest.json。", ""])
+    lines.extend([
+        "---",
+        "",
+        "## 二点五、场景俯瞰圆形动线启动图（同场景移动/多人调度时填写 blocking_maps）",
+        "",
+        "采用**两步解耦（推荐）**：先以已审主视角空景生成干净 90° 俯瞰空景底图（零人物/零圆点/零箭头/零文字），再用 `scripts/blocking_map.py render` 精准叠加彩色实心圆（起点）、虚线圆（途经/落点）、平滑箭头与机位视锥，同步产出审稿版（嵌 PDF）与纯净视频参考版（入画布）。同时附一步直出备选提示词。",
+        "`blocking_maps` 字段：`id`（如 `D01`）、`scene_id`、`title`、`routes`（角色点位与路线描述）、`camera_move`、`topdown_file`、`config_file`、`review_file`、`video_ref_file`。",
+        "",
+    ])
     chars = {c["id"]: c for c in pack.get("characters", [])}
     scenes = {sc["id"]: sc for sc in pack.get("scenes", [])}
+    bmaps: Dict[str, Dict[str, Any]] = {}
+    for bm in pack.get("blocking_maps", []):
+        if bm["scene_id"] not in scenes:
+            raise ValueError(f"{bm['id']}: 未知 scene_id={bm['scene_id']!r}")
+        bmaps[bm["id"]] = bm
+        scene = scenes[bm["scene_id"]]
+        anchors = "；".join(scene.get("anchors", []))
+        topdown_file = bm.get("topdown_file", f"{bm['id'].lower()}_{scene['id']}_topdown_clean.png")
+        cfg_file = bm.get("config_file", f"{bm['id'].lower()}_blocking.json")
+        review_file = bm.get("review_file", f"{bm['id'].lower()}_blocking_review.png")
+        video_ref_file = bm.get("video_ref_file", f"{bm['id'].lower()}_blocking_video_ref.png")
+        routes = bm.get("routes", "按锁定剧本从起点圆 A 沿过道移动至落点圆 B")
+        cam_move = bm.get("camera_move", "摄影机沿过道同向平滑跟拍")
+        lines.extend([
+            f"### {bm['id']}｜{bm.get('title', scene['name'] + '俯瞰圆形启动图')}",
+            f"- 依赖主视角空景：`{scene['id']}`（`{scene['file']}`）；审核状态：planned",
+            f"- 走位摘要：{routes} ｜ 机位调度：{cam_move}",
+            "",
+            f"**步骤 1（推荐）｜干净 90° 俯瞰空景底图（建议文件名：`{topdown_file}`）**",
+            "```text",
+            f"{pack['aspect']} 构图，严格 90° 正俯瞰剖顶视角（Top-down architectural cutaway view）无人空景：{scene['name']}。",
+            f"基于已审主视角空景 {scene['file']} 移除屋顶与天花板遮挡，1:1 严格锁定各区域相对位置：{anchors}；光影方向与材质延续 {scene['lighting']}。",
+            "构图水平端正、空间结构与过道边界清晰可辨，整体略降饱和度便于后续叠加调度圆点；严禁出现任何人物、圆点、箭头、网格线、文字标签或水印。",
+            style_meta["scene_lock_zh"],
+            "```",
+            "",
+            f"**步骤 2（推荐 · 零积分）｜本机脚本叠圆形参照与动线（产出 `{review_file}` + `{video_ref_file}`）**",
+            "```bash",
+            f"python3 scripts/blocking_map.py init --id {bm['id']} --scene-id {scene['id']} --aspect {pack['aspect']} --out {cfg_file}",
+            f"# 将 {topdown_file} 填入 {cfg_file} 的 base_image 并核对 actors 圆形点位坐标后执行：",
+            f"python3 scripts/blocking_map.py render {cfg_file} --out-png {review_file} --out-video-png {video_ref_file}",
+            "```",
+            "",
+            "**一步生图备选（仅在不跑本地叠标脚本时使用）**",
+            "```text",
+            f"{pack['aspect']} 90° 正俯瞰空间调度启动图：{scene['name']}（参照已审空景 {scene['file']} 移除屋顶，锁定布局：{anchors}）。",
+            f"地面清晰叠加极简几何调度符号：{routes}；{cam_move}。用不同高饱和纯色实心正圆表示起点（圆内仅写简洁字母/数字如 C1、A），同色虚线空心圆表示落点（B/C），用平滑虚线箭头连接路径；不画手绘小人、不写汉字说明、无乱码文字与水印。",
+            "```",
+            "",
+        ])
+
+    lines.extend(["---", "", "## 人物入景分镜图生产（按锁稿镜头填写 shots 后编译）", "",
+                  "先审角色、空景母版与（需要时的）俯瞰圆形动线启动图，再按镜号生成人物入景图；参考图不绑定首尾帧，不依赖上一段视频。",
+                  "shots 字段：id、scene_id、character_ids、costume（work/gala）、blocking、action、camera、file；可选：blocking_map_id、motion_mode（static/sheet/sequence）、grid（如 1x3/2x2）、keyframes（sequence 串行点位列表）。",
+                  "每张生成后将真实路径、版本、依赖和审核状态写入 asset-manifest.json。", ""])
     for shot in pack.get("shots", []):
         scene = scenes[shot["scene_id"]]
         costume = shot["costume"]
@@ -443,17 +546,60 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
         cast = [chars[cid] for cid in shot["character_ids"]]
         if not cast:
             raise ValueError(f"{shot['id']}: 人物入景图必须指定 character_ids")
+        bmap_id = shot.get("blocking_map_id", "")
+        if bmap_id and bmap_id not in bmaps:
+            raise ValueError(f"{shot['id']}: 未知 blocking_map_id={bmap_id!r}")
+        mode = shot.get("motion_mode", "static")
+        if mode not in ("static", "sheet", "sequence"):
+            raise ValueError(f"{shot['id']}: motion_mode 必须为 static、sheet 或 sequence")
         cast_desc = "；".join(f"{c['id']} {c['role']}，穿{c[costume + '_outfit']}" for c in cast)
-        lines.extend([
-            f"### {shot['id']}（建议文件名：`{shot['file']}`）",
-            f"- 依赖：{scene['id']} + {', '.join(shot['character_ids'])}；审核状态：planned",
-            "```text",
-            f"{pack['aspect']} 人物入景分镜场景图。以已审空景 {scene['file']} 锁定空间结构与光向；"
-            f"以已审角色双造型图锁定身份与体型：{cast_desc}。共{len(cast)}人。",
-            f"站位与视线：{shot['blocking']}。当前动作：{shot['action']}。景别与机位：{shot['camera']}。",
-            "保持人物透视、接触阴影与光照一致，为后续动作和运镜留白；禁止三视图拼贴、额外人物、文字、水印。这是表演参考，不是指定起止帧。",
-            style_meta['scene_lock_zh'], "```", "",
-        ])
+        dep_list = [scene["id"]] + ([bmap_id] if bmap_id else []) + list(shot["character_ids"])
+        bmap_hint = f"严格对照俯瞰圆形启动图 {bmap_id}（{bmaps[bmap_id].get('review_file', bmap_id)}）中的点位与路线关系；" if bmap_id else ""
+
+        if mode == "sheet":
+            grid = shot.get("grid", "1x3")
+            lines.extend([
+                f"### {shot['id']}｜同场景移动连环格 {grid}（建议文件名：`{shot['file']}`）",
+                f"- 依赖：{', '.join(dep_list)}；模式：sheet（审过后须用 `blocking_map.py split-grid` 裁切去缝再进画布）；审核状态：planned",
+                "```text",
+                f"{pack['aspect']} 无文字同场景连续移动分镜图（{grid} 等分连环格，细微无框平铺）。以已审空景 {scene['file']} 锁定同一空间与光向；{bmap_hint}"
+                f"以已审角色双造型图锁定身份与体型：{cast_desc}。共{len(cast)}人。",
+                f"站位与路线：{shot['blocking']}。各格连续动作：{shot['action']}。景别与机位：{shot['camera']}。",
+                "所有格子必须保持同一人物面容、体型、服装与空间透视连续变化；禁止文字、编号框、粗边框、水印与额外人物。审图通过后裁切为无边框单张图再入画布，严禁带格线直接喂视频模型。",
+                style_meta["scene_lock_zh"], "```", "",
+            ])
+        elif mode == "sequence":
+            kfs = shot.get("keyframes", [])
+            if len(kfs) < 2:
+                raise ValueError(f"{shot['id']}: motion_mode=sequence 时 keyframes 至少需要 2 个点位（起点与落点）")
+            lines.append(f"### {shot['id']}｜串行关键点位入景图（共 {len(kfs)} 帧，默认优先喂起+落 2 帧）")
+            lines.append(f"- 依赖：{', '.join(dep_list)}；模式：sequence（后一帧必须参考前一帧与空景串行图生图）；审核状态：planned")
+            prev_file = ""
+            for k_idx, kf in enumerate(kfs, 1):
+                kfile = kf.get("file", f"{shot['id'].lower()}_m{k_idx}.png")
+                ktag = kf.get("point", f"M{k_idx}")
+                chain_hint = f"以已审上一节点图 {prev_file} 与空景 {scene['file']} 共同锁定背景材质、家具位置与光向，仅推进人物位置与机位；" if prev_file else f"以已审空景 {scene['file']} 锁定空间结构与光向；"
+                lines.extend([
+                    f"#### {shot['id']}_m{k_idx}｜点位 {ktag}（建议文件名：`{kfile}`）",
+                    "```text",
+                    f"{pack['aspect']} 同场景移动关键点位入景图（节点 {ktag}）。{chain_hint}{bmap_hint}"
+                    f"以已审角色双造型图锁定身份与体型：{cast_desc}。共{len(cast)}人。",
+                    f"本节点站位与视线：{kf.get('blocking', shot['blocking'])}。本节点动作：{kf.get('action', shot['action'])}。机位：{kf.get('camera', shot['camera'])}。",
+                    "保持人物透视、脚底接触阴影与材质一致；禁止三视图拼贴、圆点箭头覆盖、文字或水印。用于全能参考空间与姿态锚定，不绑定首尾帧模式。",
+                    style_meta["scene_lock_zh"], "```", "",
+                ])
+                prev_file = kfile
+        else:
+            lines.extend([
+                f"### {shot['id']}（建议文件名：`{shot['file']}`）",
+                f"- 依赖：{', '.join(dep_list)}；审核状态：planned",
+                "```text",
+                f"{pack['aspect']} 人物入景分镜场景图。以已审空景 {scene['file']} 锁定空间结构与光向；{bmap_hint}"
+                f"以已审角色双造型图锁定身份与体型：{cast_desc}。共{len(cast)}人。",
+                f"站位与视线：{shot['blocking']}。当前动作：{shot['action']}。景别与机位：{shot['camera']}。",
+                "保持人物透视、接触阴影与光照一致，为后续动作和运镜留白；禁止三视图拼贴、额外人物、文字、水印。这是表演参考，不是指定起止帧。",
+                style_meta["scene_lock_zh"], "```", "",
+            ])
 
     lines.extend(["---", "", "## 三、核心道具三视图与首尾主视觉海报提示词", ""])
     for pr in pack.get("props", []):
@@ -498,7 +644,8 @@ def main() -> int:
     p_init.add_argument("--style", default="S1", help="视觉风格 S1-S5")
     p_init.add_argument("--industry", choices=["tech", "trade"], default="tech", help="预设行业原型（可在生成 JSON 后自由增改）")
     p_init.add_argument("--cast-count", type=int, default=0, help="截取角色数量（0为使用该行业默认全员）")
-    p_init.add_argument("--aspect", choices=["16:9", "9:16"], default="16:9", help="目标画幅")
+    p_init.add_argument("--aspect", choices=["16:9", "9:16", "21:9"], default="16:9", help="目标画幅")
+    p_init.add_argument("--video-model", default="", help="目标视频模型（如 magi-2 / seedance-2.0；不传时优先读 $CS_NH_VIDEO_MODEL 或 ~/.config/cs-nh-skill/local-prefs.json，默认 Seedance 2.0）")
     p_init.add_argument("--hot-topic", default="", help="方案A嫁接的当下热点/热梗")
     p_init.add_argument("--out", required=True, help="输出 JSON 文件路径")
 
@@ -525,7 +672,7 @@ def main() -> int:
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"[OK] 已初始化资产档案：{out_path}（风格={pack['style']}，角色数={len(pack['characters'])}）")
+        print(f"[OK] 已初始化资产档案：{out_path}（风格={pack['style']}，视频模型={pack['video_model']}，角色数={len(pack['characters'])}）")
         return 0
 
     if args.cmd == "render-prompts":
