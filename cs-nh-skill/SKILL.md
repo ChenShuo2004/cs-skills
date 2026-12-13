@@ -50,12 +50,17 @@ C 是制作前的接稿模式，**不是 `gala_prompt_builder.py --plan` 的新�
 
 - **查 MAGI-2（`0–45s`）动态节点样式矩阵 `S0–S5`、语速反推公式、长节点防漂移与 9+1 模块提示词详解**：必读 [references/magi2-dynamic-nodes.md](references/magi2-dynamic-nodes.md) 与可直接复制的模板 [templates/magi2-node-prompt.md](templates/magi2-node-prompt.md)
 - **查视觉画风 `S1–S5` 词块、双造型变装材质与 `$huichang-skill` 衔接规则**：必读 [references/style-matrix.md](references/style-matrix.md)
+- **写剧本、拆镜或修改台词**：必读 [references/speech-production.md](references/speech-production.md)。先保留连续剧本与独立全文清单，再分配节点；每句写全，不得用“领导致辞 / 接上句 / 同上”概括或为凑时长静默删改。
 - **查 6 大行业角色体型剪影反差、职业道具与「三行定格人设梗」母版**：读 [references/industry-archetypes.md](references/industry-archetypes.md)
 - **执行【方案 A：公域热点获客视频】**：必读 [references/leadgen-hot-playbooks.md](references/leadgen-hot-playbooks.md)，参考样例 [examples/leadgen-hot-sample.md](examples/leadgen-hot-sample.md)
 - **执行【方案 B1 / B2：私域逼单 15s 预告 & 60s/90s/135s 定制成交手册】**：必读 [references/sop-yangguang-standard.md](references/sop-yangguang-standard.md)，参考样例 [examples/delivery-sop-sample.md](examples/delivery-sop-sample.md)
 - **全方案统一导出【A4 审校与制作手册 PDF 三件套】（获客 A & 成交 B 均必读）**：必读 [references/pdf-delivery-standard.md](references/pdf-delivery-standard.md)
 
 ---
+
+### 台词完整性关口（拆镜和出图前必经）
+
+将客户来稿或连续剧本逐句录入 `speech-ledger.json`（原稿全文、角色、对白/旁白、节点内时码与分段全文）；拆镜后逐句核对，每句须完整落入具体节点，跨段拼接还原全文。一行只写一位说话者，接力分别标时。先按自然语速分配讲话时间，放不下则拆段或给精简候选确认，不擅自截掉续句。交付前必须带 `--speech-ledger` 校验；未给清单的结构 PASS 不能称为台词完整。首稿标待审，自动校验不替代朗读审稿和用户确认。详见 [台词生产规范](references/speech-production.md)。
 
 ## 第三步：实际图片生产与审图（独立必经环节）
 
@@ -137,11 +142,11 @@ python3 {baseDir}/scripts/blocking_map.py render d01_blocking.json --out-svg d01
 python3 {baseDir}/scripts/blocking_map.py split-grid sh01_move_sheet.png --cols 3 --rows 1 --keep 1,3 --prefix SH01 --out-dir shots/
 
 # 2. 写完手册后必跑 SOP 自动质检（校验 0<T<=45 整数秒、总片长严格闭合、禁全片机械 15s 平分、S0-S5 样式匹配、纯空景禁挂人物、T>20s 时间轴分段锚点密度、refImages<=10 连续编号、台词/旁白折叠与错开、置顶本镜专属禁忌与 @场景地图 防污染禁令）
-python3 {baseDir}/scripts/validate_gala_sop.py <生成的完整提示词或手册.md> --target-duration 60
+python3 {baseDir}/scripts/validate_gala_sop.py <生成的完整提示词或手册.md> --speech-ledger speech-ledger.json --target-duration 60
 
 # 3. （方案 A 获客 & 方案 B 成交 / 每轮改稿统一默认）校验节点时长闭合、生成版本对齐的 A4 审校与制作手册 PDF 三件套 + 全页缩略验收图
 python3 {baseDir}/scripts/export_pdf_bible.py init --title "<片名>" --org "<客户名> · 2027 迎春年会" --theme editorial-warm --version v1.0 --target-duration 60 --out project-bible.json
-python3 {baseDir}/scripts/export_pdf_bible.py build project-bible.json \
+python3 {baseDir}/scripts/export_pdf_bible.py build project-bible.json --speech-ledger speech-ledger.json \
   --out-pdf "<片名>_完整剧本与分镜脚本_v1.0.pdf" \
   --out-html "05_制作资料/<片名>_完整剧本与分镜脚本_v1.0.html" \
   --out-md "05_制作资料/<片名>_完整剧本与分镜脚本_v1.0.md" \
@@ -152,6 +157,7 @@ python3 {baseDir}/scripts/export_docx.py <生成的完整提示词或手册.md> 
 ```
 
 ### 交付验收标准
+- **台词全文覆盖**：交付同版本连续剧本与 `speech-ledger.json`；带清单校验须 `speech_coverage: verified`、0 Error，核对来稿全文无漏句、串角色、错序、重复与未确认删改。台词质量仍须朗读与人工内容审定。
 - **`validate_gala_sop.py` 必须 0 Error 通过**（确认各节点 `0 < T <= 45` 整数秒、无机械 15s 一刀切、`∑T_i == 目标片长` 严格闭合、`T > 20s` 满足 `K >= max(4, ceil(T/8))`）；若有 Warning 需核对合理性并在回复中说明。
 - **方案 A / B 手册 PDF 均必过 4 道闸门**：① `sanity_checks` 正负正则校验与分镜总表节点时长闭合校验通过（改稿无旧片名、旧着装、被否决风格词残留；方案 A 须同步拦截硬导流违禁词）；② `export_pdf_bible.py` 导出无报错且文件体积建议 **≤ 10 MB**；③ 通过 `--contact-sheet` 生成整本缩略图并读图核验，确认**无孤页、无芯片折行、无误裁切、页码交叉引用一致**；④ **非破坏性迭代**（`v1.0 → v2.0 → v2.1` 保留全部旧稿）。
 - **文件落盘规范**：在当前工作区建立独立项目子目录（如 `年会获客-<热点或行业>-<画风>/` 或 `年会定制-<公司名>-<画风>/`），保存 `gala-pack.json` / `project-bible.json`、完整手册 `.md`、内联离线 `.html` 与外发 `.pdf`（及按需 `.docx`）。
@@ -168,7 +174,8 @@ python3 {baseDir}/scripts/export_docx.py <生成的完整提示词或手册.md> 
    - **方式 A｜连接画布（优先）**：若宿主已接入目标画布的 MCP / API / 插件，直接按结构化分幕创建画布分区，填入角色/场景/道具提示词（或已审定图片）及每个 MAGI-2 视频节点（按该节点 `2–45s` 动态整数时长与画幅设置参数）的 9+1 模块提示词卡片，并建立对应参考连接关系。
    - **方式 B｜操作电脑（浏览器 / 桌面自动化）**：若目标画布无直连接口，在用户指定的已打开、已登录画布窗口中，逐区摆放资产与分镜视频节点、配置 MAGI-2 对应时长与画幅、按本节点 `【参考素材】` 顺序上传 `@图1…@图N`（`N <= 10`，未出场角色与纯空景人物图绝不挂载，`@场景地图` 上传纯净视频版）并粘贴对应节点提示词。
 3. **按已审场景图建立全能参考关系**：将角色、空景、道具、`@场景地图` 纯净版与人物入景图按本节点参考表接入多图全能参考槽位；缺少实际图片时标注资产 ID 与待补原因，不伪造文件或状态。回读确认**未启用首尾帧模式、未接尾帧接力边**，并逐节点核对 `起幅承接` 与 `结束画面`。
-4. **严格停机红线（只摆放，不生产）**：
+4. **台词独立回读**：按 `speech-ledger.json` 核对实际提示词及平台剧本/分镜对白字段（若平台提供），防止文本卡有词而实际对白字段为空。发现漏句或截断就修复并重读；无法回读时列为未完成项，详见 [台词生产规范](references/speech-production.md)。
+5. **严格停机红线（只摆放，不生产）**：
    - **严禁自动点击「生成视频 / 批量运行 / 提交渲染 / 扣费确认」按钮**；
    - 遇登录校验、验证码、权限弹窗或画布结构与预期不符时，立即停手并汇报当前进度，交由用户接管；
    - 上墙完成后，截图或逐项列出「已入画布分区与视频节点清单（含每节点 S0–S5 样式与秒数）/ 对应定稿版本号 / 待补素材与审图状态」，**正式交回人工在画布中确认并自行触发视频生成**。

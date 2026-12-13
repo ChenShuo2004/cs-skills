@@ -143,7 +143,8 @@ def estimate_node_duration(
     nar_sec = narration_chars / NARRATION_RATE if narration_chars > 0 else 0.0
     raw_sec = dlg_sec + nar_sec + max(0.0, float(action_sec)) + max(0.0, float(buffer_sec))
     overflow = raw_sec > 45.0
-    recommended_sec = max(2, min(45, int(math.ceil(raw_sec - 1e-9))))
+    required_sec = max(2, int(math.ceil(raw_sec - 1e-9)))
+    recommended_sec = min(45, required_sec)
     if empty_scene and recommended_sec < 4:
         recommended_sec = 4
     min_stages = max(4, int(math.ceil(recommended_sec / 8.0))) if recommended_sec > 20 else (1 if recommended_sec <= 5 else 3)
@@ -158,11 +159,13 @@ def estimate_node_duration(
         "action_sec": round(float(action_sec), 2),
         "buffer_sec": round(float(buffer_sec), 2),
         "raw_total_sec": round(raw_sec, 2),
-        "recommended_duration_sec": recommended_sec,
+        "required_duration_sec": required_sec,
+        "recommended_duration_sec": None if overflow else recommended_sec,
+        "single_node_feasible": not overflow,
         "overflow_45s": overflow,
-        "recommended_shot_styles": styles,
-        "primary_shot_style": f"{styles[0]}｜{SHOT_STYLES[styles[0]]['name']}",
-        "min_timeline_stages": min_stages,
+        "recommended_shot_styles": [] if overflow else styles,
+        "primary_shot_style": "需拆分节点" if overflow else f"{styles[0]}｜{SHOT_STYLES[styles[0]]['name']}",
+        "min_timeline_stages": None if overflow else min_stages,
         "requires_blocking_map": recommended_sec > 20,
     }
 
@@ -931,14 +934,14 @@ def main() -> int:
         )
         if args.json:
             print(json.dumps(res, ensure_ascii=False, indent=2))
+        elif res["overflow_45s"]:
+            print(f"[ERROR] 完整台词与动作至少需要 {res['required_duration_sec']} 秒，超过单节点上限；请拆分相邻节点，不能截词或强行压成 45 秒。")
         else:
             print(
                 f"定量反推结果：推荐节点时长 = {res['recommended_duration_sec']} 秒（原始核算 {res['raw_total_sec']}s）｜"
                 f"推荐镜头样式 = {res['primary_shot_style']}｜最少时间轴段数 K >= {res['min_timeline_stages']}"
             )
-            if res["overflow_45s"]:
-                print("  [WARN] 原始核算超过 MAGI-2 单节点 45 秒上限，请拆分为 2 个相邻视频节点！")
-        return 0
+        return 1 if res["overflow_45s"] else 0
 
     if args.cmd == "init":
         pack = build_default_pack(args)

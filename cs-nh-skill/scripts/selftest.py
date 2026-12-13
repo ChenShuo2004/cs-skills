@@ -31,6 +31,8 @@ def main() -> int:
         BASE_DIR / "SKILL.md",
         BASE_DIR / "agents" / "openai.yaml",
         BASE_DIR / "references" / "magi2-dynamic-nodes.md",
+        BASE_DIR / "references" / "speech-production.md",
+        SCRIPTS_DIR / "speech_integrity.py",
         BASE_DIR / "templates" / "magi2-node-prompt.md",
         BASE_DIR / "references" / "style-matrix.md",
         BASE_DIR / "references" / "scene-production.md",
@@ -48,6 +50,8 @@ def main() -> int:
         SCRIPTS_DIR / "export_docx.py",
         EXAMPLES_DIR / "leadgen-hot-sample.md",
         EXAMPLES_DIR / "delivery-sop-sample.md",
+        EXAMPLES_DIR / "leadgen-hot-speech-ledger.json",
+        EXAMPLES_DIR / "delivery-sop-speech-ledger.json",
     ]
     for rf in required_files:
         assert rf.exists() and rf.stat().st_size > 100, f"缺失或空文件：{rf}"
@@ -163,13 +167,18 @@ def main() -> int:
         }
         for fname, (exp_tot, exp_durs) in expected_totals.items():
             sample = EXAMPLES_DIR / fname
-            res = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(sample), "--json"])
+            ledger_file = EXAMPLES_DIR / fname.replace("-sample.md", "-speech-ledger.json")
+            res = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(sample), "--speech-ledger", str(ledger_file), "--json"])
             report = json.loads(res.stdout)
             assert report["status"] == "PASS" and report["error_count"] == 0, f"正样本未通过校验：{report}"
             assert report["warning_count"] == 0, f"基准正样本不应存在 Warning：{report}"
             assert report["video_model"] == "magi-2", report
             assert report["total_duration_sec"] == exp_tot and report["node_durations_sec"] == exp_durs, report
             assert report["duration_closed"] is True, report
+            assert report["speech_coverage"] == "verified", report
+
+        print("3a. 台词全文与原稿覆盖正负样本回归...")
+        run_cmd([sys.executable, str(SCRIPTS_DIR / "test_speech_integrity.py")])
 
         print("3b. 验证 S5（45 秒上限 · 6 段锚点）正样本通过与各项 9+1 模块负样本精准拦截...")
         sys.path.insert(0, str(SCRIPTS_DIR))

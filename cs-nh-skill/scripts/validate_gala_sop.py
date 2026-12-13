@@ -23,6 +23,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from speech_integrity import parse_speech, validate_ledger
+
 LOCAL_PREFS_PATH = Path("~/.config/cs-nh-skill/local-prefs.json")
 VIDEO_MODEL_ENV = "CS_NH_VIDEO_MODEL"
 
@@ -504,65 +506,39 @@ def _validate_magi9_segment(
                     f"{tag} 长节点（{int(round(target_dur))}秒 > 20秒）必须挂载 @场景地图（俯视布局点位与机位动线图）锁死空间防跳轴。"
                 )
 
-    # 4. 【角色台词】与【旁白】条件折叠、语速与错开校验
-    dlg_folded = bool(re.match(r"^\s*无(?:\b|[（(。，])", dlg_text))
-    dlg_intervals: List[Tuple[float, float]] = []
-    if dlg_folded:
-        if re.search(r"口型.{0,10}同步", dlg_text):
-            errors.append(f"{tag} 无对白节点【角色台词】已折叠为『无』，严禁残留『口型同步』引导词（易诱发人物无故乱动嘴）。")
-    elif dlg_text:
-        for m in LINE_TIMECODE_RE.finditer(dlg_text):
-            d0, d1, dbody = float(m.group(1)), float(m.group(2)), m.group(3)
-            dlg_intervals.append((d0, d1))
-            if d0 >= d1 or (target_dur is not None and d1 > target_dur + 0.05):
-                errors.append(f"{tag} 【角色台词】时间区间 {d0}–{d1}秒 越界（节点时长 {target_dur}秒）。")
-            speech_part = re.split(r"/\s*语气", dbody)[0]
-            quotes = re.findall(r"[“\"]([^”\"]+)[”\"]", speech_part)
-            if quotes and (d1 - d0) > 0:
-                chars_cnt = sum(count_spoken_chars(q) for q in quotes)
+    # 4. 发声全文、区间、容量和同声/跨声道重叠检查。
+    speech_records = []
+    for channel, speech_text, label, max_rate in (
+        ("dialogue", dlg_text, "角色台词", 5.2),
+        ("narration", nar_text, "旁白", 5.0),
+    ):
+        records, speech_errors = parse_speech(speech_text, channel)
+        errors.extend(f"{tag} {err}" for err in speech_errors)
+        if re.match(r"^\s*无(?:\b|[（(。，])", speech_text) and re.search(r"口型.{0,10}同步", speech_text):
+            errors.append(f"{tag} 无声节点【{label}】残留『口型同步』引导词。")
+        for record in records:
+            d0, d1 = record["start"], record["end"]
+            if d0 < 0 or d0 >= d1 or (target_dur is not None and d1 > target_dur + 0.001):
+                errors.append(f"{tag} 【{label}】时间区间 {d0}–{d1}秒 越界（节点时长 {target_dur}秒）。")
+            chars_cnt = count_spoken_chars(record["text"])
+            if d1 > d0:
                 cps = chars_cnt / (d1 - d0)
-                if cps > 5.2:
-                    warnings.append(
-                        f"{tag} 【角色台词】{d0}–{d1}秒 共 {chars_cnt} 字（约 {cps:.1f} 字/秒），超过自然语速上限（建议 <= 4.5 字/秒），存在吞字抢拍风险。"
-                    )
-            if "多子镜头" in tl_text and len(tcs) >= 2:
-                cut_points = [tc[1] for tc in tcs[:-1]]
-                for cp in cut_points:
+                if cps > max_rate:
+                    errors.append(f"{tag} 【{label}】{d0}–{d1}秒 共 {chars_cnt} 字（约 {cps:.1f} 字/秒），超过容量上限 {max_rate}，存在吞字截断风险；延长、拆段或提交精简稿确认。")
+            if target_dur is not None and 0 <= target_dur - d1 < 0.3:
+                warnings.append(f"{tag} 【{label}】尾句距节点结束不足 0.3 秒，建议预留 0.5–1 秒尾音缓冲。")
+            if channel == "dialogue" and "多子镜头" in tl_text:
+                for cp in [tc[1] for tc in tcs[:-1]]:
                     if d0 < cp - 0.15 and d1 > cp + 0.15:
-                        warnings.append(
-                            f"{tag} 【角色台词】{d0}–{d1}秒 跨越了子镜头切镜点（{cp}秒），建议将台词排在说话者可见景别区间内避开硬切瞬间。"
-                        )
-        if not dlg_intervals:
-            errors.append(f"{tag} 【角色台词】非空但未写明『起–止秒｜说话角色 / 台词...』时间区间（若无台词请写『无（...）』折叠）。")
-
-    nar_folded = bool(re.match(r"^\s*无(?:\b|[（(。，])", nar_text))
-    nar_intervals: List[Tuple[float, float]] = []
-    if nar_folded:
-        if re.search(r"口型.{0,10}同步", nar_text):
-            errors.append(f"{tag} 无旁白节点【旁白】已折叠为『无』，请勿残留口型同步字样。")
-    elif nar_text:
-        for m in LINE_TIMECODE_RE.finditer(nar_text):
-            v0, v1, vbody = float(m.group(1)), float(m.group(2)), m.group(3)
-            nar_intervals.append((v0, v1))
-            if v0 >= v1 or (target_dur is not None and v1 > target_dur + 0.05):
-                errors.append(f"{tag} 【旁白】时间区间 {v0}–{v1}秒 越界（节点时长 {target_dur}秒）。")
-            quotes = re.findall(r"[“\"]([^”\"]+)[”\"]", vbody)
-            if quotes and (v1 - v0) > 0:
-                chars_cnt = sum(count_spoken_chars(q) for q in quotes)
-                cps = chars_cnt / (v1 - v0)
-                if cps > 5.0:
-                    warnings.append(
-                        f"{tag} 【旁白】{v0}–{v1}秒 共 {chars_cnt} 字（约 {cps:.1f} 字/秒），偏快于标准旁白语速（3.9 字/秒）。"
-                    )
-        if not nar_intervals:
-            errors.append(f"{tag} 【旁白】非空但未写明『起–止秒｜旁白：“...”』时间区间（若无旁白请写『无（全程无画外音旁白）』）。")
-
-    for d0, d1 in dlg_intervals:
-        for v0, v1 in nar_intervals:
-            if min(d1, v1) - max(d0, v0) > 0.15:
-                errors.append(
-                    f"{tag} 【角色台词】（{d0}–{d1}秒）与【旁白】（{v0}–{v1}秒）时间段重叠，违反『旁白与角色台词合理错开』原则。"
-                )
+                        warnings.append(f"{tag} 【角色台词】{d0}–{d1}秒 跨越子镜头切镜点（{cp}秒），请人工确认说话者可见与口型连续。")
+            speech_records.append(record)
+        if any(records[i]["start"] < records[i - 1]["start"] for i in range(1, len(records))):
+            errors.append(f"{tag} 【{label}】时间行未按播出顺序排列。")
+    speech_records.sort(key=lambda r: r["start"])
+    for index, record in enumerate(speech_records):
+        for earlier in speech_records[:index]:
+            if min(record["end"], earlier["end"]) > max(record["start"], earlier["start"]) + 0.001:
+                errors.append(f"{tag} 人声时间段重叠：{earlier['speaker']} {earlier['start']}–{earlier['end']}秒 与 {record['speaker']} {record['start']}–{record['end']}秒；接力分行错开，齐声使用一条群体台词。")
 
     # 5. 【约束】模块：置顶【本镜专属禁忌】+ 核心防崩 + 长镜头防漂移
     if constraint_text:
@@ -658,6 +634,7 @@ def validate_markdown(
     md_text: str,
     video_model: Optional[str] = None,
     target_duration: Optional[int] = None,
+    speech_ledger: Optional[Dict[str, Any]] = None,
 ) -> Tuple[List[str], List[str], Dict[str, Any]]:
     errors: List[str] = []
     warnings: List[str] = []
@@ -668,7 +645,6 @@ def validate_markdown(
     segments = split_segments(md_text)
     if not segments:
         errors.append("未检测到任何完整的视频节点提示词段落（9+1 模块节点或 参考素材+OUTPUT 段落）。")
-        return errors, warnings, {"segment_count": 0, "video_model": active_model}
 
     node_durations: List[float] = []
     for seg in segments:
@@ -678,6 +654,30 @@ def validate_markdown(
             dur = _validate_legacy_segment(seg, is_magi, errors, warnings)
         if dur is not None:
             node_durations.append(dur)
+
+    # 独立原稿清单覆盖检查，不从待校验提示词反推“审定原文”。
+    coverage = "not_checked"
+    if speech_ledger is not None:
+        actual_speech = []
+        node_ids = set()
+        for seg in segments:
+            if seg["format"] != "magi9":
+                errors.append("台词清单核对须使用 9+1 节点，旧 OUTPUT 请先迁移。")
+                continue
+            mods = seg["modules"]
+            node_match = re.search(r"节点编号\s*[：:]\s*([^\s｜|]+)", mods.get("节点元数据", ""))
+            node = node_match.group(1) if node_match else ""
+            if not node or node in node_ids:
+                errors.append(f"台词清单核对要求节点编号非空且唯一：{node!r}。")
+            node_ids.add(node)
+            records = []
+            for channel, module in (("dialogue", "角色台词"), ("narration", "旁白")):
+                parsed, _ = parse_speech(mods.get(module, ""), channel)
+                records.extend({**r, "node": node} for r in parsed)
+            actual_speech.extend(sorted(records, key=lambda r: r["start"]))
+        ledger_errors = validate_ledger(speech_ledger, actual_speech)
+        errors.extend(ledger_errors)
+        coverage = "verified" if not ledger_errors and not errors else "failed"
 
     # 全局动态时长反一刀切校验 + 总时长严格闭合校验
     if is_magi and len(node_durations) >= 2 and all(abs(d - 15.0) < 1e-6 for d in node_durations):
@@ -708,6 +708,7 @@ def validate_markdown(
         "node_durations_sec": [int(round(d)) for d in node_durations],
         "total_duration_sec": actual_total,
         "target_duration_sec": expected_total,
+        "speech_coverage": coverage,
         "duration_closed": (expected_total is None or actual_total == expected_total),
         "error_count": len(errors),
         "warning_count": len(warnings),
@@ -721,6 +722,7 @@ def main() -> int:
     parser.add_argument("markdown_file", help="待校验的 Markdown 手册路径")
     parser.add_argument("--video-model", default="", help="显式指定校验模型（默认 magi-2；可选 seedance-2.0）")
     parser.add_argument("--target-duration", type=int, default=0, help="显式指定全片目标总时长（秒），强制核验 ∑T_i == 目标总时长")
+    parser.add_argument("--speech-ledger", help="独立原稿台词清单 JSON，核对全文、说话者、节点、时间与顺序")
     parser.add_argument("--json", action="store_true", help="输出 JSON 报告")
     args = parser.parse_args()
 
@@ -730,8 +732,18 @@ def main() -> int:
         return 2
 
     text = path.read_text(encoding="utf-8")
+    ledger = None
+    if args.speech_ledger:
+        try:
+            ledger = json.loads(Path(args.speech_ledger).read_text(encoding="utf-8"))
+            if not isinstance(ledger, dict):
+                raise ValueError("台词清单须为 JSON 对象")
+        except (OSError, ValueError) as exc:
+            print(f"[ERROR] 台词清单无法读取：{exc}", file=sys.stderr)
+            return 2
     errors, warnings, summary = validate_markdown(
         text,
+        speech_ledger=ledger,
         video_model=args.video_model or None,
         target_duration=args.target_duration if args.target_duration > 0 else None,
     )
@@ -749,6 +761,7 @@ def main() -> int:
             print(f"  [WARN]  {w}")
         for e in errors:
             print(f"  [ERROR] {e}")
+        print(f"原稿台词覆盖：{summary.get('speech_coverage', 'not_checked')}（未提供清单时仅核对结构，不能声称全文已核验）")
         print(f"结论：{summary['status']}（Error={len(errors)}, Warning={len(warnings)}）")
 
     return 0 if not errors else 1

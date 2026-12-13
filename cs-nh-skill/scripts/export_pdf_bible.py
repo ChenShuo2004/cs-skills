@@ -36,6 +36,7 @@ from client_qa import (  # noqa: E402
     resolve_rules,
     validate_client_qa,
 )
+from validate_gala_sop import validate_markdown  # noqa: E402
 
 try:
     from PIL import Image  # type: ignore
@@ -882,8 +883,8 @@ def render_markdown(data: Dict[str, Any], rules: Optional[List[Dict[str, Any]]] 
             lines.append("\n【镜头时间轴】")
             lines.extend(strip_html(t) for t in sc.get("timeline", []))
             if sc.get("dialogue") or sc.get("narration"):
-                lines.append("\n【角色台词】\n" + strip_html(sc.get("dialogue", "无（画面内所有角色全程闭口不说话）。")))
-                lines.append("\n【旁白】\n" + strip_html(sc.get("narration", "无（全程无画外音旁白）。")))
+                lines.append("\n【角色台词】\n" + strip_html(sc.get("dialogue", "")))
+                lines.append("\n【旁白】\n" + strip_html(sc.get("narration", "")))
                 if sc.get("overlay"):
                     lines.append("\n【执行注意】\n后期叠字：" + strip_html(sc["overlay"]))
             else:
@@ -1721,6 +1722,7 @@ def main() -> int:
     p_build.add_argument("--jpeg-quality", type=int, default=83, help="内联图片 JPEG 压缩质量（默认 83）")
     p_build.add_argument("--chrome", help="手动指定 Chrome/Chromium 路径")
     p_build.add_argument("--skip-pdf", action="store_true", help="仅校验并生成 HTML/MD，不调用 Chrome")
+    p_build.add_argument("--speech-ledger", help="独立原稿台词清单 JSON；导出前核对全文覆盖与说话者时码")
     p_build.add_argument("--rules", help="本机私有业务规则 JSON（默认 $CS_NH_BUSINESS_RULES 或 ~/.config/cs-nh-skill/business-rules.json；传 none 表示不读取）")
 
     p_cs = sub.add_parser("contact-sheet", help="对任意 PDF 渲染整本缩略总览图")
@@ -1770,6 +1772,23 @@ def main() -> int:
             print(f"[WARN] {w}", file=sys.stderr)
         n_open = sum(1 for q in qa.get("questions", []) if q.get("status", "待回答") != "已确认")
         print(f"[OK] 客户疑问页：问题 {len(qa.get('questions', []))} 项（未确认 {n_open}），答疑 {len(qa.get('faq', []))} 条，规则卡 {len(rules)} 张。")
+    md_text = render_markdown(data, rules)
+    try:
+        ledger = json.loads(Path(args.speech_ledger).read_text(encoding="utf-8")) if args.speech_ledger else data.get("speech_ledger")
+        if args.speech_ledger and not isinstance(ledger, dict):
+            raise ValueError("台词清单须为 JSON 对象")
+    except (OSError, ValueError) as exc:
+        print(f"[ERROR] 台词清单无法读取：{exc}", file=sys.stderr)
+        return 2
+    sop_errors, sop_warnings, sop_summary = validate_markdown(md_text, speech_ledger=ledger)
+    if sop_errors:
+        print("[FAIL] 导出前台词与节点 SOP 校验未通过：", file=sys.stderr)
+        for err in sop_errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+    for warning in sop_warnings:
+        print(f"[WARN] {warning}", file=sys.stderr)
+    print(f"[OK] 节点 SOP 校验通过；原稿台词覆盖={sop_summary['speech_coverage']}（未提供清单时不能确认全文覆盖）。")
     html_text = render_html(data, in_path.parent, quality=args.jpeg_quality, rules=rules)
 
     errors = run_sanity_checks(data.get("sanity_checks", {}), html_text)
@@ -1783,7 +1802,7 @@ def main() -> int:
     if args.out_md:
         md_path = Path(args.out_md).expanduser()
         md_path.parent.mkdir(parents=True, exist_ok=True)
-        md_path.write_text(render_markdown(data, rules), encoding="utf-8")
+        md_path.write_text(md_text, encoding="utf-8")
         print(f"[OK] Markdown：{md_path} ({md_path.stat().st_size:,} bytes)")
 
     tmp_ctx = None

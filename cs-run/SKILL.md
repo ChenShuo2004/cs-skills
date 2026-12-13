@@ -63,7 +63,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | --- | --- | --- |
 | 抖音/TikTok 电商视频对标复刻、九宫格分镜、Seedance / Flow / Veo 生成包 | `$cs-auto-videl` | 分镜图、首帧、平台提示词、可选 API 提交与 QC |
 | 用已确认产品包编排数字人产品介绍视频（预检、样片审批与最终 QA） | `$cs-digital-human-product-video-pipeline` | 预检结论、样片审批、ChatCut/Remotion 包装与成片 QA |
-| 企业年会视频提示词与全流程交付（公域热点获客样片、私域 15s 预告 Demo 与 60s/90s/135s Seedance 2.0 OUTPUT 审校手册） | `$cs-nh-skill` | 客户来稿澄清问卷/需求确认与变更表（PDF 含客户疑问页）、`gala-pack.json`、角色/空景/人物入景图生产与审图、全能参考自然衔接（不用首尾帧）、通过质检的 A4 PDF 三件套与可选 `.docx`；图片按授权生成，视频只入画布待人工触发 |
+| 企业年会视频提示词与全流程交付（公域热点获客样片、私域 15s 预告 Demo 与 60s/90s/135s MAGI-2 9+1 模块审校手册） | `$cs-nh-skill` | 客户来稿澄清问卷/需求确认与变更表（PDF 含客户疑问页）、`gala-pack.json`、连续剧本与独立台词清单、带 `--speech-ledger` 的全文/角色/时码/顺序校验、角色/空景/人物入景图生产与审图、全能参考自然衔接（不用首尾帧）、通过质检的 A4 PDF 三件套与可选 `.docx`；图片按授权生成，视频只入画布待人工触发 |
 | 用徐霄羽（硅谷徐博士）公开材料蒸馏视角讨论创业、数据壁垒、团队、融资、全球化与职业选择 | `$cs-sue-xu` | 区分本人公开观点、机构策略与框架推断的判断结论、证据归因及下一步行动 |
 
 ## Retired Routes
@@ -114,4 +114,4 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 - 真实网页产品演示宣传片：`$cs-web-promo-film`。
 - 代码动画、KAI 教程、Vibe 科普，以及暗夜星空/像素固定系列预设：`$cs-code-video`（含 `presets/`）。
 - 最终原声 + 角色 A/B-roll 的 16:9 Remotion 叙事片：`$cs-code-story-video`。
-- 电商复刻、数字人产品视频与企业年会 Seedance 2.0 提示词/手册：`$cs-auto-videl` / `$cs-digital-human-product-video-pipeline` / `$cs-nh-skill`（`--pack extras`）。
+- 电商复刻、数字人产品视频与企业年会 MAGI-2 提示词/手册：`$cs-auto-videl` / `$cs-digital-human-product-video-pipeline` / `$cs-nh-skill`（`--pack extras`）。
