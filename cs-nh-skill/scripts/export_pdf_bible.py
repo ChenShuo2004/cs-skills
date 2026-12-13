@@ -16,6 +16,7 @@ import base64
 import html
 import io
 import json
+import math
 import mimetypes
 import os
 import re
@@ -205,7 +206,261 @@ def status_class(text: str) -> str:
     return "st-wait"
 
 
-def make_sample_data(title: str, org: str, theme: str, version: str) -> Dict[str, Any]:
+def _build_closed_sample_shots(title: str, sb_rows: List[List[str]]) -> List[Dict[str, Any]]:
+    """根据已闭合的 storyboard_rows 生成一一对应、总时长严格闭合的 PART 05 9+1 模块逐节点示例卡片。"""
+    shots: List[Dict[str, Any]] = []
+    total = len(sb_rows)
+    for idx, row in enumerate(sb_rows):
+        code = row[0]
+        dur_sec = int(re.match(r"^(\d+)", row[2].strip()).group(1))  # type: ignore[union-attr]
+        style_line = row[3].splitlines()[0].strip()
+        style_code_m = re.match(r"^(S[0-5])", style_line)
+        style_code = style_code_m.group(1) if style_code_m else "S3"
+        is_empty = style_code == "S1"
+        prev_hint = "开篇首镜起幅" if idx == 0 else f"承接 {sb_rows[idx - 1][0]} 末帧动作与光影余韵"
+        next_hint = "全片黑屏出品优雅收官" if idx == total - 1 else f"交接 {sb_rows[idx + 1][0]} 起幅承接"
+
+        min_k = max(4, int(math.ceil(dur_sec / 8.0))) if dur_sec > 20 else (2 if dur_sec >= 5 else 1)
+        step = dur_sec / min_k
+        bounds = [0] + [int(round(step * k)) for k in range(1, min_k)] + [dur_sec]
+        # 确保单调递增锚点
+        for k in range(1, len(bounds)):
+            if bounds[k] <= bounds[k - 1]:
+                bounds[k] = min(dur_sec, bounds[k - 1] + 1)
+        bounds[-1] = dur_sec
+
+        if is_empty:
+            refs = [f"<code>@图1</code>：{row[4][:16]}无人空景/主视觉母版（锁定空间结构与光向，纯空景严禁挂人物图）"]
+            chars = "无（纯空景/主视觉落版节点，全程无人出场）。"
+            tl = []
+            for k in range(len(bounds) - 1):
+                t0, t1 = bounds[k], bounds[k + 1]
+                head = f"<b>{t0}–{t1} 秒｜起幅承接：</b>{prev_hint}" if k == 0 else f"<b>{t0}–{t1} 秒｜衔接方式：</b>一镜连续缓推"
+                tail = f"｜<b>结束画面：</b>稳定保持参照 <code>@图1</code> 的端正构图与留白，{next_hint}。" if k == len(bounds) - 2 else f"｜参照 <code>@图1</code> 展现空间层次与柔和光束。"
+                tl.append(head + "｜全景平滑运镜" + tail)
+            dlg = "无（纯空景无人镜头，全程无角色人声）。"
+            nar = "无（全程无画外音旁白）。"
+            constraint = (
+                "1. 【本镜专属禁忌】：纯空景/落版无人节点，全程严禁出现任何人物或手部入画；严禁生成随机乱码字块。 "
+                "2. 空间布局与主光源全程一致；不出现平台水印或多余字幕；避免画面闪烁变形；结尾稳定保持指定画面预留衔接空间。"
+            )
+        else:
+            refs = [
+                "<code>@图1</code>：核心出场代表双造型三视图（严格绑定本节点对应上半部分工装 / 下半部分盛典礼服）",
+                "<code>@图2</code>：当前场次主空间空景母版（锁定建筑结构与主光源方向）",
+                "<code>@图3</code>：当前空间 <code>@场景地图</code> 纯净版（90°俯视标注 A→B→C 点位与 Cam 轨迹；仅作空间调度参照，不直接入成片）",
+            ]
+            chars = "核心出场角色外形严格参照 <code>@图1</code> 对应半区（前半程上半部分工装，变装后下半部分盛典礼服），情绪饱满自然，普通话清晰。"
+            tl = []
+            for k in range(len(bounds) - 1):
+                t0, t1 = bounds[k], bounds[k + 1]
+                pt = chr(ord("A") + min(k, 3))
+                head = f"<b>{t0}–{t1} 秒｜起幅承接：</b>{prev_hint}" if k == 0 else f"<b>{t0}–{t1} 秒｜衔接方式：</b>同轴顺接跟拍"
+                tail = (
+                    f"｜<b>结束画面：</b><code>@图1</code> 角色在 <code>@图2</code> 空间点位 {pt} 稳定收束动势，{next_hint}。"
+                    if k == len(bounds) - 2
+                    else f"｜沿 <code>@图3</code> 推向点位 {pt}，展现 <code>@图1</code> 角色在 <code>@图2</code> 中的核心戏剧动作。"
+                )
+                tl.append(head + "｜中景平视稳定推进" + tail)
+            if dur_sec >= 18:
+                t_end_dlg = min(dur_sec - 2, 16)
+                dlg = (
+                    f"语言：普通话<br>{1}–{t_end_dlg} 秒｜领航代表 / 对全场伙伴 / "
+                    "台词：“这是一份凝聚着每位伙伴专注与热爱的年度答卷，新的一年让我们携手再创佳绩！” / "
+                    "语气：温暖笃定 / 表达：沉稳自然语速 / 表演：真挚微笑致意 / 对方反应：同伴微笑颔首鼓掌。"
+                )
+            else:
+                dlg = "无（画面内所有角色全程闭口不说话，仅做自然肢体与神态表演）。"
+            nar = "无（全程无画外音旁白）。"
+            long_rule = f"{dur_sec} 秒长镜头后半程严禁发生角色脸部、体型与礼服漂移；" if dur_sec > 20 else ""
+            constraint = (
+                "1. 【本镜专属禁忌】：<code>@图3</code> 场景地图仅作空间点位与机位参照，成片中严禁出现俯视平面地图、彩色圆点、虚线圆、箭头或编号标注；严禁服装上下半区串换或生成伪文字乱码。 "
+                f"2. {long_rule}角色面部、发型、体型与声音全程一致；空间光源一致不跳轴；不出现水印、Logo 或多余字幕；避免画面闪烁、穿模与瞬移；结尾保持指定结束画面预留衔接。"
+            )
+
+        shots.append({
+            "code": code,
+            "name": f"{style_line} · {row[4][:18]}",
+            "dur": f"{dur_sec} 秒",
+            "duration_sec": dur_sec,
+            "shot_style": style_line,
+            "node_meta": (
+                f"节点编号：{code} ｜ 戏剧段落：{row[3].replace(chr(10), ' · ')} ｜ "
+                f"镜头样式：{style_line} ｜ 模型与规格：MAGI-2（1080p 25fps · 16:9 · 时长：{dur_sec} 秒） ｜ "
+                f"前后衔接：{prev_hint} → {next_hint}"
+            ),
+            "badge": f"{style_code} 动态节点 · {min_k}段锚点",
+            "badge_cls": "pill-teal" if is_empty or idx < 2 else "pill-red",
+            "card_cls": "shot-card-teal" if is_empty or idx < 2 else "",
+            "refs": refs,
+            "setting": f"<b>风格：</b>电影级 3D 触感 × 现代盛典　<b>画幅：</b>16:9　<b>时长：</b>{dur_sec} 秒<br><b>色调与光线：</b>通透电影体积光　<b>整体氛围：</b>专业真挚、渐次昂扬。",
+            "space": (
+                f"{row[4]}。空间布局严格参照 <code>@图1</code>，全程保持同一物理空间与固定光源方向。"
+                if is_empty
+                else f"{row[4]}。空间布局严格参照 <code>@图2</code> 与 <code>@图3</code>（@场景地图），全程保持同一物理空间与固定光源方向。"
+            ),
+            "characters": chars,
+            "timeline": tl,
+            "dialogue": dlg,
+            "narration": nar,
+            "sound_design": f"<b>背景音乐 / 环境音 / 拟音：</b>{row[6].replace(chr(10), '；')}，所有声音随摄影机位置自然变化，无杂音。",
+            "constraint": constraint,
+        })
+    return shots
+
+
+def _build_closed_sample_rows(title: str, target_sec: int) -> List[List[str]]:
+    if target_sec == 15:
+        return [
+            ["N01", "0:00–0:03", "3s", "S0｜极速闪切\n霸气定调", "老板扶镜开口痛点金句并重拳拍桌激起金色涟漪", "角色台词：老板金句", "低频重拍 + 砸桌拟音", "已就绪"],
+            ["N02", "0:03–0:15", "12s", "S2｜高燃蒙太奇\n破壁冲锋", "响指召唤场记板穿越胶片隧道，全员冲锋撞出主视觉片名", f"定版片名：{title}", "高燃放克铜管鼓点", "已就绪"],
+        ]
+    if target_sec == 30:
+        return [
+            ["N01", "0:00–0:04", "4s", "S0｜极速闪切\n痛点暴击", "冷灰白墙尴尬拜年喊停，金光劈裂墙面瞬间反转", "前 3.8s 痛点吐槽花字", "冷场底噪 → 重鼓破壁", "已就绪"],
+            ["N02", "0:04–0:30", "26s", "S4｜完整戏剧场\n变装举杯", "四宫格换高定礼服，沿红毯步出连通摩天露台烟花举杯（4段锚点）", f"齐喊口号 + 错开旁白\n主标：{title}", "高燃贺岁管弦 + 礼花轰鸣", "已就绪"],
+        ]
+    # 默认 60s（或其他自定义秒数按比例弹性闭合至 1–45s 整数）
+    base = [4, 6, 12, 8, 24, 6]  # 合计 60s
+    diff = target_sec - sum(base)
+    idx_order = [4, 2, 3, 1, 5, 0]
+    guard = 0
+    while diff != 0 and guard < 500:
+        guard += 1
+        progressed = False
+        for ix in idx_order:
+            if diff > 0 and base[ix] < 45:
+                step = min(diff, 45 - base[ix])
+                base[ix] += step
+                diff -= step
+                progressed = True
+                break
+            if diff < 0 and base[ix] > 2:
+                step = min(-diff, base[ix] - 2)
+                base[ix] -= step
+                diff += step
+                progressed = True
+                break
+        if not progressed:
+            break
+
+    def _fmt_mmss(sec: int) -> str:
+        return f"{sec // 60}:{sec % 60:02d}"
+
+    def _pick_style(d: int, empty: bool = False) -> str:
+        if empty and 4 <= d <= 8:
+            return "S1｜定场/落版"
+        if d <= 4:
+            return "S0｜极速闪切"
+        if d <= 8:
+            return "S1｜过渡空景" if empty else "S2｜紧凑蒙太奇"
+        if d <= 14:
+            return "S2｜高燃蒙太奇"
+        if d <= 22:
+            return "S3｜标准叙事"
+        if d <= 34:
+            return "S4｜完整戏剧场"
+        return "S5｜史诗长镜头"
+
+    templates = [
+        (False, "深蓝科技", "背影起幅缓拉远展露数字星海；交互锁定微光衔接片名弹出", f"气泡卡：林明\n片名：{title}", "片名前虚幻乐\n片名后切正式 BGM", "已修改"),
+        (True, "纯净空间", "温暖现代办公与研发空间无人空景推进定场（纯空景零人物参考）", "无对白 / 无旁白", "正式 BGM 轻柔铺入", "已就绪"),
+        (False, "真实一线", "实景岗位操作（戴手套不戴口罩）与审验盖章装入年度礼盒", "气泡卡：周远 / 赵宁\n报告印文：合格", "正式 BGM 推进\n仪器与盖章拟音", "待补实景"),
+        (False, "穿梭变装", "单段护送直切推门，流光穿梭工装变礼服，抵达黑金红主会场巨幕前", "无对白（纯动作变装）", "开门轰鸣 + 穿梭\n+ 变装风铃", "已更新"),
+        (False, "黑金红巨幕", "同一会场空间：领导致辞同步 + 反打全员礼服仰望微笑鼓掌（>=4段锚点）", "名条：公司职务 姓名\n致辞同步字幕", "BGM 压低 -15dB\n清晰原声", "待补音频"),
+        (True, "烟花落版", "礼盒开盖绽放黑金红烟花主视觉定格，最终黑屏优雅淡出出品方", f"定版：{title}\n黑屏淡出：公司出品", "烟花高潮尾奏\n→ 静默落幕", "必留落版"),
+    ]
+    rows: List[List[str]] = []
+    cur = 0
+    for idx, (d, tpl) in enumerate(zip(base, templates), 1):
+        nxt = cur + d
+        empty_flag, mood, visual, overlay, audio, st = tpl
+        rows.append([
+            f"N0{idx}",
+            f"{_fmt_mmss(cur)}–{_fmt_mmss(nxt)}",
+            f"{d}s",
+            f"{_pick_style(d, empty_flag)}\n{mood}",
+            visual,
+            overlay,
+            audio,
+            st,
+        ])
+        cur = nxt
+    return rows
+
+
+def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
+    """校验 PDF 手册 JSON 中的分镜节点时长（0 < T <= 45 整数秒、反机械 15s 平分、总时长闭合、T>20s 分段锚点密度）。"""
+    errors: List[str] = []
+    meta = data.get("meta", {})
+    vmodel = str(meta.get("video_model", "MAGI-2")).strip().lower()
+    is_magi = "seedance" not in vmodel
+    target_total = meta.get("target_duration_sec")
+
+    sb_rows = data.get("part4", {}).get("storyboard_rows", [])
+    row_durs: List[int] = []
+    for idx, row in enumerate(sb_rows, 1):
+        if len(row) < 3:
+            continue
+        code = str(row[0]).strip() or f"Row#{idx}"
+        raw_dur = str(row[2]).strip()
+        m = re.match(r"^([+-]?\d+(?:\.\d+)?)\s*(?:s|秒)?$", raw_dur, re.I)
+        if not m:
+            errors.append(
+                f"PART 04 分镜总表 [{code}] 时长格式非法：{raw_dur!r}（须为 1–45 精确整数秒如 '12s'，禁止写模糊估值或非数字）。"
+            )
+            continue
+        tok = m.group(1)
+        val = float(tok)
+        if "." in tok or abs(val - round(val)) > 1e-6:
+            errors.append(f"PART 04 分镜总表 [{code}] 时长必须为整数秒，当前为 {raw_dur!r}。")
+            continue
+        ival = int(round(val))
+        if is_magi and not (0 < ival <= 45):
+            errors.append(f"PART 04 分镜总表 [{code}] MAGI-2 单节点时长必须满足 0 < T <= 45 整数秒，当前为 {ival} 秒。")
+        row_durs.append(ival)
+
+    if is_magi and len(row_durs) >= 2 and all(d == 15 for d in row_durs):
+        errors.append(
+            f"PART 04 分镜总表共 {len(row_durs)} 个节点全部机械设为 15 秒平分，违反 MAGI-2 场景驱动动态时长（S0–S5，2–45s）规范。"
+        )
+
+    if target_total is not None and int(target_total) > 0 and len(row_durs) == len(sb_rows) and row_durs:
+        if sum(row_durs) != int(target_total):
+            errors.append(
+                f"PART 04 分镜总表节点时长未闭合：各节点之和 ∑T_i = {sum(row_durs)} 秒（{row_durs}） != 目标总片长 {int(target_total)} 秒。"
+            )
+
+    for idx, sc in enumerate(data.get("shots", []), 1):
+        code = sc.get("code") or f"Shot#{idx}"
+        if "duration_sec" in sc and sc["duration_sec"] is not None:
+            sdur_raw = str(sc["duration_sec"]).strip()
+        else:
+            sdur_raw = str(sc.get("dur", "")).strip()
+        m = re.search(r"([+-]?\d+(?:\.\d+)?)\s*(?:s|秒)?", sdur_raw, re.I)
+        if not m:
+            errors.append(f"PART 05 逐镜脚本 [{code}] 未标注有效节点时长：{sdur_raw!r}。")
+            continue
+        tok = m.group(1)
+        val = float(tok)
+        if "." in tok or abs(val - round(val)) > 1e-6:
+            errors.append(f"PART 05 逐镜脚本 [{code}] 时长必须为整数秒，当前为 {sdur_raw!r}。")
+            continue
+        ival = int(round(val))
+        if is_magi and not (0 < ival <= 45):
+            errors.append(f"PART 05 逐镜脚本 [{code}] MAGI-2 单节点时长必须满足 0 < T <= 45 整数秒，当前为 {ival} 秒。")
+        tl = sc.get("timeline", [])
+        if is_magi and ival > 20:
+            min_k = max(4, int(math.ceil(ival / 8.0)))
+            if len(tl) < min_k:
+                errors.append(
+                    f"PART 05 逐镜脚本 [{code}] 时长 {ival}s > 20s，【镜头时间轴】严禁只粗写少段，至少需 {min_k} 段锚点（当前 {len(tl)} 段）。"
+                )
+    return errors
+
+
+def make_sample_data(title: str, org: str, theme: str, version: str, target_duration_sec: int = 60) -> Dict[str, Any]:
+    sb_rows = _build_closed_sample_rows(title, target_duration_sec)
     return {
         "theme": theme,
         "meta": {
@@ -213,17 +468,19 @@ def make_sample_data(title: str, org: str, theme: str, version: str) -> Dict[str
             "former_title": "",
             "org": org,
             "version": version,
+            "video_model": "MAGI-2",
+            "target_duration_sec": target_duration_sec,
             "version_badge": f"修订版 {version} · 客户审校与制作手册",
             "date": "2027-01-01",
-            "kicker": "ANNUAL GALA OPENING SHORT FILM BIBLE",
-            "subtitle": "修改对照 · 完整剧本 · 角色与实景母版 · 分镜总表 · 逐镜执行脚本",
-            "footer_left": f"{version} · 企业年会定制成交交付手册",
+            "kicker": "ANNUAL GALA OPENING SHORT FILM BIBLE · MAGI-2 DYNAMIC NODES",
+            "subtitle": "修改对照 · 完整剧本 · 角色与场景地图母版 · 动态闭合分镜总表 · 9+1 模块逐节点脚本",
+            "footer_left": f"{version} · 企业年会定制成交交付手册（MAGI-2 动态节点版）",
             "output_filename": f"{title}_年会暖场视频_{version}.mp4",
             "specs": [
-                {"label": "主题", "value": "年轻 · 创新 · 协作"},
-                {"label": "基调", "value": "真实职场 → 黑金盛典"},
-                {"label": "画幅", "value": "16:9 横屏（1080P+）"},
-                {"label": "结构", "value": "6 镜正片 + 黑屏落版"},
+                {"label": "模型", "value": "MAGI-2（1080p·25fps）"},
+                {"label": "总片长", "value": f"{target_duration_sec}s（∑T_i 严格闭合）"},
+                {"label": "画幅", "value": "16:9 横屏（支持多画幅）"},
+                {"label": "架构", "value": f"{len(sb_rows)} 个 S0–S5 动态节点"},
             ],
             "hero_image": "",
             "hero_placeholder": "主视觉 / 全员定妆合集占位（按需生图，授权后再填入路径）",
@@ -433,16 +690,12 @@ def make_sample_data(title: str, org: str, theme: str, version: str) -> Dict[str
             }
         ],
         "part4": {
-            "meta_right": "共 6 个核心示例镜头（按实际项目扩展）<br>精确总时长以领导致辞实际音/视频为准",
-            "storyboard_rows": [
-                ["S01", "0:00–0:08", "8s", "深蓝科技\n零年味", "背影起幅缓拉远展露数字星海；交互锁定成果微光；衔接片名弹出", f"气泡卡：林明\n片名：{title}", "片名前虚幻乐\n片名后切正式 BGM", "已修改"],
-                ["S02", "0:08–0:15", "7s", "真实一线\n专业洁净", "实景岗位操作（戴手套不戴口罩）；AI 工具辅助完成阶段形态转化", "气泡卡：周远\n可选轻量角标", "正式 BGM 推进\n操作与成型拟音", "待补实景"],
-                ["S03", "0:15–0:21", "6s", "审验打包\n蓄力过渡", "审阅放行报告并在报告纸面盖章，核心成果转成品并装入礼盒", "气泡卡：赵宁\n报告印文：合格", "翻纸 + 盖章重音\n+ 合盒摩擦音", "已修改"],
-                ["S04", "0:21–0:27", "6s", "穿梭变装 →\n黑金红会场", "单段护送直切推门，光影穿梭工装变礼服，抵黑金红主会场巨幕前", "无对白", "开门轰鸣 + 穿梭\n+ 变装风铃", "已更新"],
-                ["S05", "0:27–0:47", "~20s*", "黑金红巨幕\n温暖庄重", "领导致辞（实拍/音频同步），中段切 2s 礼服全员仰望反应", "名条：公司职务 姓名\n致辞同步字幕", "BGM 压低 -15dB\n清晰原声", "待补音频"],
-                ["S06", "0:47–0:55", "8s", "烟花贺岁 +\n黑屏落版", "礼盒跳动开盖炸开黑金红烟花；接力拜年定版后黑屏淡出出品方", f"定版：{title}\n黑屏淡出：公司出品", "烟花高潮尾奏\n→ 静默落幕", "必留落版"],
-            ],
-            "duration_banner": "<strong>* 时长与压缩提示：</strong>若年会流程紧张，可压缩中段每个部门镜 1 秒并精简可选彩蛋，最终黑屏淡出落版务必保留。",
+            "meta_right": f"共 {len(sb_rows)} 个 S0–S5 动态视频节点<br>全片节点时长严格闭合 ∑T_i == {target_duration_sec}s",
+            "storyboard_rows": sb_rows,
+            "duration_banner": (
+                f"<strong>* MAGI-2 动态节点闭合铁律：</strong>单节点按剧本场景与语速动态设定 2–45s 整数秒（严禁一律 15s 平分），"
+                f"当前 {len(sb_rows)} 个节点总和严格等于 <b>{target_duration_sec} 秒</b>；超过 20s 的长节点时间轴锚点数满足 K &gt;= max(4, ceil(T/8))。"
+            ),
             "contrast_left": {
                 "title": "前半段｜真实职场 × 纯净科技",
                 "body": "还原真实、可信、洁净的现代业务环境，避免满屏传统贴纸削弱专业感；用克制的青蓝微光体现 AI 赋能。",
@@ -486,78 +739,31 @@ def make_sample_data(title: str, org: str, theme: str, version: str) -> Dict[str
             ),
         },
         "shots_per_page": 2,
-        "shots": [
-            {
-                "code": "S01",
-                "name": f"开场 · 数字星海拉远与片名《{title}》",
-                "dur": "建议 8 秒",
-                "badge": "背影拉远 + 两段音乐",
-                "badge_cls": "pill-teal",
-                "card_cls": "shot-card-teal",
-                "refs": [
-                    "<code>@图1</code> 研发部林明双造型三视图（上半部分·工装）",
-                    "<code>@图2</code> AI 助手三视图参考",
-                    "<code>@图3</code> 俯视空间动线图（A＝近背位，B＝星海全景位，C＝光点聚焦位）",
-                ],
-                "setting": "<b>风格：</b>电影级 3D 触感 × 现代科幻　<b>画幅：</b>16:9　<b>时长：</b>8 秒<br><b>色调与光线：</b>深蓝星海底色，柔和冷白轮廓光与青蓝微光。",
-                "space": "无边际数字星海背景墙，微反光洁净地面，空间布局参照 <code>@图3</code>。",
-                "timeline": [
-                    "<b>0–3.0 秒｜近背→缓拉远｜</b>沿 <code>@图3</code> 从 A 拉向 B｜锁定林明背影，逐步展露宏大星海与左上角 AI 助手。",
-                    "<b>3.0–6.0 秒｜中景微摇前推｜</b>人物右上角留白供统一气泡卡浮现；互动锁定核心成果微光。",
-                    f"<b>6.0–8.0 秒｜光轨衔接片名｜</b>清透光轨横扫画面，居中优雅弹出片名《{title}》。",
-                ],
-                "overlay": f"<b>气泡卡片（右上角）：</b><code>研发部｜林明｜核心架构师｜技能：架构破局师</code><br><b>主片名：</b><code>{title}</code>（建议后期叠字防畸变）",
-                "sound": "<b>0–6.0s</b> 空灵虚幻氛围乐 → <b>6.0s 片名弹出瞬间</b> 切换正式主 BGM；拟音：锁定叮声、光轨扫频。",
-                "constraint": "严格背影起幅拉远；右上角保持暗色留白不遮挡卡片；不出现乱码文字、平台水印或多余字幕。",
-            },
-            {
-                "code": "S04",
-                "name": "推门穿梭 · 工装变装礼服与黑金红主会场",
-                "dur": "建议 6 秒",
-                "badge": "穿梭变装 · 黑金红非国风",
-                "badge_cls": "pill-red",
-                "card_cls": "",
-                "refs": [
-                    "<code>@图1</code> 全员双造型三视图（上半部分·工装 → 下半部分·礼服）",
-                    "<code>@图2</code> 黑金红现代盛典主会场空景三视角锚点",
-                    "<code>@图3</code> 门厅→穿梭通道→舞台巨幕俯视动线图（A/B/C）",
-                ],
-                "setting": "<b>风格：</b>电影级现代轻奢盛典大片感（非国风）　<b>画幅：</b>16:9　<b>时长：</b>6 秒<br><b>色调与光线：</b>门缝香槟金逆光 → 曜石黑/香槟金/深酒红流光通道 → 高级黑金红主会场。",
-                "space": "由大门穿过高速流光通道直抵曜石黑高挑穹顶会场，拉丝香槟金几何灯带与深酒红光幕，舞台正前矗立巨型主屏。严禁传统国风飞檐、红灯笼或中国结。",
-                "timeline": [
-                    "<b>0–1.5 秒｜背影前推｜</b>A 点｜全员合力推开大门，香槟金暖光涌出。",
-                    "<b>1.5–3.6 秒｜高速穿梭变装｜</b>B 点｜金色粒子波自下而上拂过全身，工装化尘丝滑换装为 <code>@图1下半部分</code> 礼服，面容发型不变。",
-                    "<b>3.6–6.0 秒｜全景落幅｜</b>C 点｜礼盒稳落舞台中央，舞台巨幕由暗渐亮衔接领导致辞。",
-                ],
-                "overlay": "无对话、无气泡卡片；巨幕尾帧留干净暖金渐亮底便于无痕切入 S05。",
-                "sound": "推门低频轰鸣 + 穿梭上升扫频 + 变装风铃闪光 → 巨幕渐亮 BGM 柔落。",
-                "constraint": "严禁出现传统国风背景；人数与面容发型前后严格一致，不出现串衣或畸变。",
-            },
-        ],
+        "shots": _build_closed_sample_shots(title, sb_rows),
         "signoff": {
             "global_rules": [
-                "<b>角色身份一致性：</b>所有角色严格锚定对应双造型/三视图母版，不得换脸、变发型或增减人数。",
-                "<b>着装与换装连贯：</b>明确标注手套/口罩等安全规范及摘除节点；推门穿梭后全程保持同套礼服。",
-                "<b>空间与色调纯净：</b>前半段职场/实验实景去杂乱节日贴纸；主会场严格保持设定主色调。",
-                "<b>文字约束无冲突：</b>凡需保留片名、印文、领导名条、定版主标与片尾出品字样的镜头，不得写“禁止一切文字”，改为“不出现随机乱码与水印”。",
-                f"<b>成片规格：</b>16:9 横屏，1920×1080 保底（建议 4K），建议命名 <code>{title}_年会暖场视频_{version}.mp4</code>。",
+                "<b>MAGI-2 动态节点与闭合铁律：</b>单视频节点按剧本场景、台词字数与空间连通性动态设定 2–45s 整数秒（严禁一律 15s 平分），全片节点总和严格等于目标总片长；T &gt; 20s 节点时间轴至少 K &gt;= max(4, ceil(T/8)) 段锚点。",
+                "<b>角色一致性与按需挂载（refImages ≤ 10）：</b>严格锚定双造型三视图上下半区；未出场角色严禁挂载，S1 纯空景节点严禁挂载任何人物参考图。",
+                "<b>空间防跳轴与 @场景地图 防污染：</b>多子镜头及长调度必挂无汉字纯净版 <code>@场景地图</code>，并在【约束】第 1 条置顶禁止俯视图/圆点/箭头入成片。",
+                "<b>台词与旁白物理隔离及条件折叠：</b>角色口型同步对白与独立画外音旁白时间错开；无对白或无旁白时直接折叠写“无”，清除残留口型引导词。",
+                f"<b>文字约束无冲突与成片规格：</b>16:9 横屏 1080p（25fps）原生同步音频，建议命名 <code>{title}_年会暖场视频_{version}.mp4</code>。",
             ],
             "template_text": (
-                "【参考素材】\n"
-                "@图1：核心角色形象参考（注明上下半区工装/礼服及 PPE 要求）\n"
-                "@图2：核心道具 / 产品起止形态参考\n"
-                "@图3：场景实景图 / 氛围参考 + 俯视布局地图（标注 A/B/C 点位与机位动线）\n\n"
-                "【整体设定】风格：{选定画风} ｜ 画幅：16:9 ｜ 时长：{X 秒} ｜ 色调与光线：{……}\n"
-                "【场景】前中后景描述；布局参照 @图3，全程保持同一空间。\n"
-                "【镜头时间轴】0–X 秒｜{景别}｜{沿 @图3 从 A 推向 B}｜{画面里发生的一件事}\n"
-                "【气泡卡片 / 台词 / 字幕】肩侧留白供后期叠统一气泡卡 ＋ 对应台词 / 字幕\n"
-                "【声音】生视频建议去 BGM 仅留拟音：{……}（注明后期双段音乐切点）\n"
-                "【约束】角色与服装一致；形态不跳级；不出现乱码与水印；动作自然不变形。"
+                "【节点元数据】节点编号：{Nxx} ｜ 戏剧段落：{…} ｜ 镜头样式：{S0–S5} ｜ 模型与规格：MAGI-2（1080p 25fps · {画幅} · 时长：{T 秒}） ｜ 前后衔接：{承接上节点 → 交接下节点}\n"
+                "【参考素材】@图1…@图N（1–10 张按需动态挂载：出场角色双造型上/下半区 + 按需道具 + 空景/入景基准 + @场景地图；未出场角色与纯空景人物图禁挂）\n"
+                "【整体设定】风格：{S1–S5 画风} ｜ 画幅：{16:9/9:16} ｜ 时长：{T 秒整数} ｜ 色调与光线：{…} ｜ 整体氛围：{…}\n"
+                "【场景】{地点/时间/陈设/前中后景}；空间布局参照 @场景地图，全程保持同一或物理连通空间。\n"
+                "【角色】{出场角色外形参照 @图X 上/下半区、服装、初始点位、声音；纯空景写“无”}\n"
+                "【镜头时间轴】调度模式：{一镜到底 / 多子镜头} ｜ 0–t1 秒｜起幅承接：{…} … t_k–T 秒｜{…} / 结束画面：{末帧构图与动势}（T>20s 必须 K>=max(4,ceil(T/8)) 段）\n"
+                "【角色台词】{语言 + 起–止秒｜说话角色/对象/台词/语气/表演/反应；无对白写“无（全程闭口不说话）”并删口型引导词}\n"
+                "【旁白】{声音特征 + 起–止秒｜旁白：“…”（与角色台词错开，不触发口型）；无旁白写“无（全程无画外音旁白）”}\n"
+                "【声音设计】背景音乐 / 环境音 / 动作拟音 / 特殊音效 / 声音空间与层次\n"
+                "【约束】1. 【本镜专属禁忌】：{置顶排雷}；2–15. 完整保留 14 条硬约束 + 20–45s 长镜头后半程防脸部/体型/服装漂移。"
             ),
             "workflow_steps": (
-                "<b>第 1 步（素材齐套）：</b>收齐甲方实景照、人物照、定稿文案/致辞录音及矢量 Logo。<br>"
-                "<b>第 2 步（关键静帧锁样）：</b>先确认角色定妆、空景空间母版、人物入景分镜图、礼服合集与气泡卡/名条静态样板。<br>"
-                "<b>第 3 步（分段出片与后期合成）：</b>用户在画布确认并自行触发全能参考视频生成，以动作/视线/运镜/声音自然衔接，不绑定首尾帧；获得干净无字底片后，剪辑端统一叠加气泡卡、片名、致辞字幕、双段配乐与最终黑屏落版。"
+                "<b>第 1 步（素材齐套与来稿确认）：</b>收齐甲方实景照、人物照、定稿文案/致辞录音及矢量 Logo，锁死目标总片长与 S0–S5 动态节点闭合表。<br>"
+                "<b>第 2 步（关键静帧与 @场景地图 锁样）：</b>按授权分批确认角色双造型定妆、空景母版、<code>@场景地图</code>（俯瞰圆形动线启动图）与人物入景分镜图。<br>"
+                "<b>第 3 步（入画布待确认与后期合成）：</b>将审定素材与 MAGI-2 9+1 模块指令摆放入画布（不用首尾帧、严禁自动触发视频生成），人工确认出片后在剪辑端叠加气泡卡、片名、字幕与最终落版。"
             ),
             "signers": ["甲方内容审核", "专业细节复核", f"视频制作执行方（{version}）"],
         },
@@ -656,18 +862,34 @@ def render_markdown(data: Dict[str, Any], rules: Optional[List[Dict[str, Any]]] 
             lines.append("")
 
     if data.get("shots"):
-        lines.append("---\n\n## PART 05｜逐镜执行脚本\n")
+        lines.append("---\n\n## PART 05｜逐节点 MAGI-2 执行脚本（9+1 模块）\n")
         for sc in data["shots"]:
             lines.append(f"### {sc['code']}｜{sc['name']}（{sc.get('dur', '')}）\n")
             lines.append("```text")
+            if sc.get("node_meta") or sc.get("shot_style"):
+                lines.append("【节点元数据】")
+                if sc.get("node_meta"):
+                    lines.append(strip_html(sc["node_meta"]))
+                else:
+                    lines.append(f"节点编号：{sc['code']} ｜ 镜头样式：{sc.get('shot_style', 'S3')} ｜ 时长：{sc.get('dur', '')} ｜ 前后衔接：自然动作衔接")
+                lines.append("")
             lines.append("【参考素材】")
             lines.extend(strip_html(r) for r in sc.get("refs", []))
             lines.append("\n【整体设定】\n" + strip_html(sc.get("setting", "")))
             lines.append("\n【场景】\n" + strip_html(sc.get("space", "")))
+            if sc.get("characters"):
+                lines.append("\n【角色】\n" + strip_html(sc["characters"]))
             lines.append("\n【镜头时间轴】")
             lines.extend(strip_html(t) for t in sc.get("timeline", []))
-            lines.append("\n【气泡卡片 / 台词 / 字幕】\n" + strip_html(sc.get("overlay", "")))
-            lines.append("\n【声音】\n" + strip_html(sc.get("sound", "")))
+            if sc.get("dialogue") or sc.get("narration"):
+                lines.append("\n【角色台词】\n" + strip_html(sc.get("dialogue", "无（画面内所有角色全程闭口不说话）。")))
+                lines.append("\n【旁白】\n" + strip_html(sc.get("narration", "无（全程无画外音旁白）。")))
+                if sc.get("overlay"):
+                    lines.append("\n【执行注意】\n后期叠字：" + strip_html(sc["overlay"]))
+            else:
+                lines.append("\n【气泡卡片 / 台词 / 字幕】\n" + strip_html(sc.get("overlay", "无")))
+            snd_label = "【声音设计】" if sc.get("sound_design") else "【声音】"
+            lines.append(f"\n{snd_label}\n" + strip_html(sc.get("sound_design") or sc.get("sound", "")))
             lines.append("\n【约束】\n" + strip_html(sc.get("constraint", "")))
             lines.append("```\n")
 
@@ -1025,12 +1247,38 @@ def render_html(
         if start == 0:
             hdr = (
                 f'<div class="sec-header" style="margin-bottom:6pt;padding-bottom:4pt;"><div>'
-                f'<span class="sec-kicker">PART 05 · PRODUCTION PROMPTS ({len(shots)} SHOTS)</span>'
-                f'<h2 class="sec-title">逐镜执行脚本（@图多参时间轴模板）</h2>'
-                f'</div><div class="sec-meta">可直接复制录入画布或视频生成工具</div></div>'
+                f'<span class="sec-kicker">PART 05 · MAGI-2 DYNAMIC NODE PROMPTS ({len(shots)} NODES)</span>'
+                f'<h2 class="sec-title">逐节点执行脚本（9+1 模块动态时长模板）</h2>'
+                f'</div><div class="sec-meta">可直接复制录入画布或 MAGI-2 视频生成节点</div></div>'
             )
         cards = []
         for sc in chunk:
+            meta_strip_html = (
+                f'<div class="shot-block" style="background:var(--gold-tint);border:0.45pt solid rgba(182,132,43,0.38);padding:2.8pt 6pt;margin-bottom:3.6pt;">'
+                f'<div class="mini-text" style="font-size:6.45pt;color:#5D4110;"><b>节点元数据：</b>{sc["node_meta"]}</div></div>'
+                if sc.get("node_meta")
+                else ""
+            )
+            char_html = (
+                f'<div class="mini-sep"></div><div class="mini-label">出场角色</div><div class="mini-text">{sc["characters"]}</div>'
+                if sc.get("characters")
+                else ""
+            )
+            if sc.get("dialogue") or sc.get("narration"):
+                dlg_block = (
+                    f'<div class="shot-block {esc(sc.get("dialogue_cls", "dialogue-red"))}">'
+                    f'<div class="mini-label">角色台词 &amp; 画外音旁白（物理隔离 / 条件折叠）</div>'
+                    f'<div class="mini-text"><b>【角色台词】</b>{sc.get("dialogue", "无")}<br>'
+                    f'<b>【旁白】</b>{sc.get("narration", "无")}'
+                    + (f'<br><b>【后期字卡】</b>{sc["overlay"]}' if sc.get("overlay") else "")
+                    + "</div></div>"
+                )
+            else:
+                dlg_block = (
+                    f'<div class="shot-block {esc(sc.get("dialogue_cls", "dialogue-red"))}">'
+                    f'<div class="mini-label">气泡卡片 · 台词 · 字幕</div><div class="mini-text">{sc.get("overlay", "")}</div></div>'
+                )
+            snd_html = sc.get("sound_design") or sc.get("sound", "")
             cards.append(
                 f'<div class="shot-card {esc(sc.get("card_cls", ""))}">'
                 f'<div class="shot-head"><div class="shot-head-left">'
@@ -1038,15 +1286,16 @@ def render_html(
                 f'<h3 class="shot-name">{esc(sc["name"])}</h3>'
                 f'<span class="pill {esc(sc.get("badge_cls", "pill-red"))}">{esc(sc.get("badge", ""))}</span>'
                 f'</div><div class="shot-dur">{esc(sc.get("dur", ""))}</div></div>'
+                f'{meta_strip_html}'
                 f'<div class="shot-grid">'
-                f'<div class="shot-col"><div class="mini-label">参考素材</div><div class="mini-text">{"<br>".join(sc.get("refs", []))}</div></div>'
+                f'<div class="shot-col"><div class="mini-label">参考素材（refImages ≤ 10）</div><div class="mini-text">{"<br>".join(sc.get("refs", []))}</div></div>'
                 f'<div class="shot-col"><div class="mini-label">整体设定</div><div class="mini-text">{sc.get("setting", "")}</div>'
-                f'<div class="mini-sep"></div><div class="mini-label">场景空间</div><div class="mini-text">{sc.get("space", "")}</div></div>'
+                f'<div class="mini-sep"></div><div class="mini-label">场景空间</div><div class="mini-text">{sc.get("space", "")}</div>{char_html}</div>'
                 f'</div>'
                 f'<div class="shot-block timeline-block"><div class="mini-label">镜头时间轴</div><div class="mini-text">{"<br>".join(sc.get("timeline", []))}</div></div>'
-                f'<div class="shot-block {esc(sc.get("dialogue_cls", "dialogue-red"))}"><div class="mini-label">气泡卡片 · 台词 · 字幕</div><div class="mini-text">{sc.get("overlay", "")}</div></div>'
-                f'<div class="shot-sound"><strong>声音与音乐：</strong>{sc.get("sound", "")}</div>'
-                f'<div class="shot-constraint-inline"><strong>约束与纠偏：</strong>{sc.get("constraint", "")}</div>'
+                f'{dlg_block}'
+                f'<div class="shot-sound"><strong>声音设计：</strong>{snd_html}</div>'
+                f'<div class="shot-constraint-inline"><strong>约束与排雷：</strong>{sc.get("constraint", "")}</div>'
                 f'</div>'
             )
         shot_pages_html.append(f'<div class="section-break">{hdr}{"".join(cards)}</div>')
@@ -1454,11 +1703,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="cs-nh-skill A4 审校与制作手册 PDF 生成器（公域获客 A & 私域成交 B 通用）")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_init = sub.add_parser("init", help="生成通用手册 JSON 模板")
+    p_init = sub.add_parser("init", help="生成通用手册 JSON 模板（内置 MAGI-2 S0-S5 动态时长闭合示例）")
     p_init.add_argument("--title", default="智启新程，共赴华章", help="影片主标题")
     p_init.add_argument("--org", default="某某集团 · 2027 迎春年会", help="客户 / 组织名称")
     p_init.add_argument("--theme", choices=sorted(THEMES.keys()), default="editorial-warm")
     p_init.add_argument("--version", default="v1.0")
+    p_init.add_argument("--target-duration", type=int, default=60, help="全片目标总时长（秒，默认 60；各分镜节点整数秒总和严格闭合等于该值）")
     p_init.add_argument("--out", required=True, help="输出 JSON 路径")
 
     p_build = sub.add_parser("build", help="根据 JSON 校验并生成 MD / HTML / PDF / 缩略验收图")
@@ -1481,11 +1731,14 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.cmd == "init":
+        if args.target_duration <= 0:
+            print("[ERROR] --target-duration 必须为正整数秒。", file=sys.stderr)
+            return 2
         out = Path(args.out).expanduser()
         out.parent.mkdir(parents=True, exist_ok=True)
-        payload = make_sample_data(args.title, args.org, args.theme, args.version)
+        payload = make_sample_data(args.title, args.org, args.theme, args.version, target_duration_sec=args.target_duration)
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"[OK] 已生成模板 JSON：{out}")
+        print(f"[OK] 已生成模板 JSON：{out}（目标总片长={args.target_duration}s）")
         return 0
 
     if args.cmd == "contact-sheet":
@@ -1494,6 +1747,12 @@ def main() -> int:
 
     in_path = Path(args.input_json).expanduser().resolve()
     data = json.loads(in_path.read_text(encoding="utf-8"))
+    dur_errors = validate_bible_durations(data)
+    if dur_errors:
+        print("[FAIL] 视频节点动态时长与闭合校验未通过：", file=sys.stderr)
+        for err in dur_errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
     qa = data.get("client_qa")
     qa_errors = validate_client_qa(qa)
     if qa_errors:

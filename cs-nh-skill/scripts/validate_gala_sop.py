@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""CS 年会视频提示词与全流程 OUTPUT 手册自动校验器（对齐《羊光之下》Seedance 2.0 SOP）。
+"""CS 年会视频提示词与全流程制作手册自动校验器（默认对齐 MAGI-2 0–45s 动态节点 & 9+1 模块规范）。
 
-自动检查项：
-1. 是否至少包含 1 个完整的【参考素材 + OUTPUT】段落；
-2. 每段 @图片 编号是否独立从 @图片1 连续递增、无重号无跳号；
-3. OUTPUT 正文引用的 @图片N（支持 @图片5至@图片10 / @图片2—4 区间写法）是否全部在本段参考素材表中声明（零悬空），并提示未被引用的声明项；
-4. 若参考素材含「双造型三视图 / 换装三视图」，OUTPUT 中是否显式绑定了「上半部分 / 下半部分」防串衣；
-5. 每段 OUTPUT 是否包含五段必填结构：【基础规格】（严格15秒 + 画幅；9:16 须含 3:4 或 22%–78% 安全区）、分段秒数（覆盖 0 至 15秒）、【声音】、【限制】（含防崩核心词）、【执行注意】；
-6. 公域获客花字表中是否误写了易触发平台限流的硬导流违禁词。
+核心检查项：
+1. 节点完整性：检测升级版 9+1 模块节点（【节点元数据】【参考素材】【整体设定】【场景】【角色】【镜头时间轴】【角色台词】【旁白】【声音设计】【约束】），同时兼容旧版 Seedance 2.0 五段式 OUTPUT；
+2. 节点时长边界与闭合：单节点时长 T 必须满足 0 < T <= 45 整数秒（实战推荐 2–45s），禁止多节点全片一律 15s 机械平分；若文档或命令行声明了目标总片长，强制校验 ∑T_i == 目标总片长；
+3. S0–S5 镜头样式匹配与空景纪律：校验【节点元数据】声明 S0–S5 且与节点时长区间一致；纯空景/无人节点严禁挂载人物参考图；未出场角色严禁挂载；
+4. T > 20s 长节点防漂移硬规则：时间轴分段数必须满足 K >= max(4, ceil(T/8))（严禁只粗写 3 段），必须挂载 @场景地图（俯瞰动线图），且【约束】须强化后半程防漂移；
+5. 参考素材槽位纪律：从 @图1（或 @图片1）独立连续递增无跳号重号，MAGI-2 单节点硬上限 <= 10 张，零悬空引用，双造型三视图显式绑定「上半部分/下半部分」，拦截首尾帧截图接力与未裁切移动连环格；
+6. 台词与旁白条件折叠及错开校验：无对白/无旁白折叠为「无」时严禁残留「口型同步」引导词；有台词/旁白时校验时间戳落在 [0, T] 内、符合自然语速，且角色台词与画外音旁白时间不重叠；
+7. 【约束】置顶排雷与防污染：第 1 条必须置顶「1. 【本镜专属禁忌】」，挂载 @场景地图 时必须禁止成片出现俯视平面地图/圆点/虚线圆/箭头/标注；
+8. 公域获客花字表防限流导流违禁词拦截。
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -23,20 +26,66 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 LOCAL_PREFS_PATH = Path("~/.config/cs-nh-skill/local-prefs.json")
 VIDEO_MODEL_ENV = "CS_NH_VIDEO_MODEL"
 
+SHOT_STYLE_RANGES: Dict[str, Tuple[int, int]] = {
+    "S0": (2, 4),
+    "S1": (4, 8),
+    "S2": (7, 14),
+    "S3": (12, 22),
+    "S4": (23, 34),
+    "S5": (35, 45),
+}
+
+KNOWN_MODULES = (
+    "节点元数据",
+    "参考素材",
+    "整体设定",
+    "场景",
+    "角色",
+    "镜头时间轴",
+    "角色台词",
+    "旁白",
+    "声音设计",
+    "声音",
+    "约束 / 限制",
+    "约束/限制",
+    "约束",
+    "限制",
+    "气泡卡片 / 台词 / 字幕",
+    "执行注意",
+    "衔接设计",
+)
+
+MODULE_HEADER_RE = re.compile(
+    r"^\s*【(" + "|".join(re.escape(m) for m in KNOWN_MODULES) + r")】\s*(.*)$"
+)
+
+REF_DECL_RE = re.compile(r"@图(?:片)?(\d+)\s*[：:]\s*((?:(?!@图(?:片)?\d+\s*[：:])[^\t\n])+)")
+REF_RANGE_RE = re.compile(r"@图(?:片)?(\d+)\s*(?:至|到|—|–|-|~|～)\s*(?:@图(?:片)?)?(\d+)")
+REF_SINGLE_RE = re.compile(r"@图(?:片)?(\d+)")
+
+LINE_TIMECODE_RE = re.compile(
+    r"^\s*(?:[-*•]\s*)?(\d+(?:\.\d+)?)\s*(?:—|–|-|~|～)\s*(\d+(?:\.\d+)?)\s*(?:秒|s)\s*[｜|]\s*(.+)$",
+    re.M,
+)
+BRACKET_TIMECODE_RE = re.compile(r"【\s*(\d+(?:\.\d+)?)\s*(?:—|–|-|~|～)\s*(\d+(?:\.\d+)?)\s*秒\s*】")
+
+TARGET_TOTAL_RE = re.compile(
+    r"(?:目标总片长|目标总时长|目标片长|全片目标时长|总时长(?:与画幅)?|总片长)\*{0,2}\s*[：:]\s*\*{0,2}\s*(\d+)\s*(?:秒|s)"
+)
+
 
 def detect_video_model(md_text: str, explicit: Optional[str] = None) -> str:
-    """解析校验用视频模型：命令行 > 文档显式声明 > 环境变量 > 本机 local-prefs.json > seedance-2.0。"""
+    """解析校验用视频模型：命令行 > 文档显式声明 > 环境变量 > 本机 local-prefs.json > magi-2（默认）。"""
     def _norm(val: str) -> str:
         low = val.strip().lower()
-        if "magi" in low:
-            return "magi-2"
         if "seedance" in low:
             return "seedance-2.0"
-        return low or "seedance-2.0"
+        if "magi" in low:
+            return "magi-2"
+        return low or "magi-2"
 
     if explicit and explicit.strip():
         return _norm(explicit)
-    # 优先尊重文档本身显式声明的目标模型（避免本机配置误伤历史 Seedance 样例）
     if re.search(r"\bMAGI-?2\b", md_text, re.I):
         return "magi-2"
     if re.search(r"\bSeedance\b", md_text, re.I):
@@ -48,18 +97,23 @@ def detect_video_model(md_text: str, explicit: Optional[str] = None) -> str:
     if p.is_file():
         try:
             prefs = json.loads(p.read_text(encoding="utf-8"))
-            raw = str(prefs.get("video_model") or prefs.get("video_model_label") or "").strip()
+            raw = str(prefs.get("video_model") or prefs.get("video_model_label") or prefs.get("model") or "").strip()
             if raw:
                 return _norm(raw)
         except Exception:
             pass
-    return "seedance-2.0"
+    return "magi-2"
 
 
-REF_DECL_RE = re.compile(r"@图片(\d+)\s*[：:]\s*([^\t\n@]+)")
-REF_RANGE_RE = re.compile(r"@图片(\d+)\s*(?:至|到|—|–|-|~|～)\s*(?:@图片)?(\d+)")
-REF_SINGLE_RE = re.compile(r"@图片(\d+)")
-TIMECODE_RE = re.compile(r"【\s*(\d+(?:\.\d+)?)\s*(?:—|–|-|~|～)\s*(\d+(?:\.\d+)?)\s*秒\s*】")
+def detect_target_total_duration(md_text: str, explicit: Optional[int] = None) -> Optional[int]:
+    if explicit is not None and explicit > 0:
+        return int(explicit)
+    # 扫描文档头部前 60 行全局规格声明
+    head = "\n".join(md_text.splitlines()[:60])
+    m = TARGET_TOTAL_RE.search(head)
+    if m:
+        return int(m.group(1))
+    return None
 
 
 def extract_used_refs(text: str) -> Set[int]:
@@ -73,14 +127,106 @@ def extract_used_refs(text: str) -> Set[int]:
     return used
 
 
-def split_segments(md_text: str) -> List[Dict[str, Any]]:
-    """切分出所有包含『参考素材』与『OUTPUT』的制作段落。"""
-    lines = md_text.splitlines()
-    segments: List[Dict[str, Any]] = []
+def count_spoken_chars(text: str) -> int:
+    cjk_or_digit = len(re.findall(r"[\u4e00-\u9fff\d]", text))
+    en_words = len(re.findall(r"[A-Za-z]+", text))
+    return cjk_or_digit + int(math.ceil(en_words * 1.5))
 
-    current_title = "未命名段落"
+
+def parse_modules(block_lines: List[str]) -> Dict[str, str]:
+    modules: Dict[str, List[str]] = {}
+    cur_key: Optional[str] = None
+    for raw in block_lines:
+        m = MODULE_HEADER_RE.match(raw)
+        if m:
+            key = m.group(1).strip()
+            if key in ("约束 / 限制", "约束/限制"):
+                key = "约束"
+            cur_key = key
+            modules.setdefault(cur_key, [])
+            rest = m.group(2).strip()
+            if rest:
+                modules[cur_key].append(rest)
+        elif cur_key is not None:
+            modules[cur_key].append(raw)
+    return {k: "\n".join(v).strip() for k, v in modules.items()}
+
+
+def split_segments(md_text: str) -> List[Dict[str, Any]]:
+    """优先提取 9+1 模块视频节点；若无则回退提取旧版『## 参考素材 + ## OUTPUT』段落。"""
+    lines = md_text.splitlines()
+    magi_segments: List[Dict[str, Any]] = []
+
+    current_title = "未命名节点"
+    in_fence = False
     i = 0
     n = len(lines)
+
+    while i < n:
+        raw = lines[i]
+        stripped = raw.strip()
+
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            i += 1
+            continue
+
+        if re.match(r"^#{1,4}\s+", stripped) and not re.match(r"^#{2,4}\s*(参考素材|OUTPUT)\b", stripped):
+            current_title = re.sub(r"^#{1,4}\s+", "", stripped).strip()
+            i += 1
+            continue
+
+        m_hdr = MODULE_HEADER_RE.match(raw)
+        if m_hdr and m_hdr.group(1) in ("节点元数据", "参考素材"):
+            start_line = i + 1
+            seg_title = current_title
+            started_in_fence = in_fence
+            buf: List[str] = [raw]
+            seen_timeline_or_setting = False
+            i += 1
+            while i < n:
+                cur_raw = lines[i]
+                cur_strip = cur_raw.strip()
+                if started_in_fence and cur_strip.startswith("```"):
+                    in_fence = False
+                    i += 1
+                    break
+                if not started_in_fence:
+                    if cur_strip.startswith("```") or cur_strip == "---" or re.match(r"^#{1,4}\s+", cur_strip):
+                        break
+                sub_m = MODULE_HEADER_RE.match(cur_raw)
+                if sub_m:
+                    mname = sub_m.group(1)
+                    if mname in ("整体设定", "镜头时间轴"):
+                        seen_timeline_or_setting = True
+                    if mname == "节点元数据" or (mname == "参考素材" and seen_timeline_or_setting):
+                        break
+                buf.append(cur_raw)
+                i += 1
+
+            mods = parse_modules(buf)
+            if "参考素材" in mods and ("整体设定" in mods or "镜头时间轴" in mods):
+                magi_segments.append(
+                    {
+                        "format": "magi9",
+                        "title": seg_title,
+                        "ref_line": start_line,
+                        "out_line": start_line,
+                        "modules": mods,
+                        "raw_text": "\n".join(buf),
+                    }
+                )
+            continue
+
+        i += 1
+
+    if magi_segments:
+        return magi_segments
+
+    # 回退兼容旧版『## 参考素材』+『## OUTPUT』格式
+    legacy_segments: List[Dict[str, Any]] = []
+    current_title = "未命名段落"
+    i = 0
     while i < n:
         line = lines[i].strip()
         if re.match(r"^#{1,3}\s+", line) and not re.match(r"^#{2,3}\s*(参考素材|OUTPUT)\b", line):
@@ -100,8 +246,9 @@ def split_segments(md_text: str) -> List[Dict[str, Any]]:
                 while i < n and not re.match(r"^#{1,3}\s+", lines[i].strip()):
                     out_lines.append(lines[i])
                     i += 1
-                segments.append(
+                legacy_segments.append(
                     {
+                        "format": "legacy_output",
                         "title": current_title,
                         "ref_line": ref_start_line,
                         "out_line": out_start_line,
@@ -111,150 +258,443 @@ def split_segments(md_text: str) -> List[Dict[str, Any]]:
                 )
                 continue
         i += 1
-    return segments
+    return legacy_segments
 
 
-def validate_markdown(md_text: str, video_model: Optional[str] = None) -> Tuple[List[str], List[str], Dict[str, Any]]:
+def _parse_duration_token(text: str) -> Optional[Tuple[str, float]]:
+    m = re.search(r"时长\s*[：:]\s*([+-]?\d+(?:\.\d+)?)\s*(?:秒|s)\b", text, re.I)
+    if not m:
+        m = re.search(r"(?:严格\s*)?([+-]?\d+(?:\.\d+)?)\s*(?:秒|s)\b", text, re.I)
+    if not m:
+        return None
+    raw = m.group(1)
+    return raw, float(raw)
+
+
+def _check_common_ref_rules(
+    tag: str,
+    ref_text: str,
+    body_text: str,
+    limit_text: str,
+    is_magi: bool,
+    errors: List[str],
+    warnings: List[str],
+) -> Dict[int, str]:
+    if re.search(r"尾帧|首帧截图|起止帧截图", ref_text):
+        errors.append(f"{tag} 参考素材不得使用首尾帧截图接力，请改用已审场景/角色参考。")
+    if re.search(r"移动连环格|未裁切.{0,10}(?:连环|宫格|分镜)|motion_sheet|连环分镜格", ref_text, re.I):
+        errors.append(f"{tag} 未裁切的移动连环格不得直接喂给视频模型，请先用 blocking_map.py split-grid 裁切去缝为独立单张图再上传。")
+
+    for line in body_text.splitlines():
+        if any(neg in line for neg in ["不使用", "不采用", "禁止", "严禁", "不绑定", "不依赖", "无需", "不导出", "无尾帧"]):
+            continue
+        if re.search(r"(?:导出|截取|承接|上传|作为).{0,25}尾帧|尾帧.{0,25}(?:接力|作为|上传)|(?:采用|使用|启用)首尾帧", line):
+            errors.append(f"{tag} 检测到首尾帧模式或尾帧接力依赖，请使用起幅承接与结束画面自然剪辑。")
+
+    decls = [(int(m.group(1)), m.group(2).strip()) for m in REF_DECL_RE.finditer(ref_text)]
+    if not decls:
+        errors.append(f"{tag} 参考素材未声明任何『@图N：描述』（或『@图片N：描述』）条目。")
+        return {}
+
+    nums = [d[0] for d in decls]
+    expected = list(range(1, len(nums) + 1))
+    if nums != expected:
+        errors.append(f"{tag} 参考素材编号必须从 @图1 连续递增无跳号/重号，当前为：{nums}。")
+
+    decl_map = {num: desc for num, desc in decls}
+    if is_magi and len(decls) > 10:
+        errors.append(f"{tag} 目标模型为 MAGI-2，单节点 refImages 硬上限为 10 张，当前声明了 {len(decls)} 张，请精简或拆节点。")
+
+    used_all = extract_used_refs(body_text)
+    dangling = sorted(u for u in used_all if u not in decl_map)
+    if dangling:
+        errors.append(f"{tag} 正文引用了本节点未声明的参考图：{['@图' + str(x) for x in dangling]}。")
+
+    unused = sorted(k for k in decl_map if k not in used_all)
+    if unused:
+        warnings.append(f"{tag} 参考素材中已声明但未在正文显式点名的参考图：{['@图' + str(x) for x in unused]}。")
+
+    has_dual = any(("双造型" in desc or "换装三视图" in desc) for desc in decl_map.values())
+    if has_dual and not ("上半部分" in (ref_text + "\n" + body_text) or "下半部分" in (ref_text + "\n" + body_text)):
+        errors.append(f"{tag} 参考素材包含『双造型/换装三视图』，但未显式写明『上半部分』或『下半部分』服装绑定，易导致串衣。")
+
+    has_blocking_map = any(
+        re.search(r"场景地图|俯瞰|俯视.{0,8}(?:动线|启动|调度|布局)|圆形.{0,6}(?:启动|动线|参照)|动线启动图|blocking", desc, re.I)
+        for desc in decl_map.values()
+    )
+    if has_blocking_map:
+        if not any(
+            re.search(r"仅作|参照|不可.{0,6}出现|不直接入成片|不入成片|空间布局", desc)
+            for desc in decl_map.values()
+            if re.search(r"场景地图|俯瞰|俯视|启动图|动线|blocking", desc, re.I)
+        ):
+            warnings.append(f"{tag} 参考素材含 @场景地图/俯瞰动线图，建议在描述中注明『仅作空间布局与走位参照，不直接入成片』。")
+        if not re.search(r"(?:禁止|严禁|不得|不出现|不可).{0,30}(?:俯视|俯瞰|平面地图|平面图|圆点|虚线圆|箭头|标注)", limit_text):
+            errors.append(
+                f"{tag} 参考素材挂载了 @场景地图（俯瞰圆形动线启动图），但【约束/限制】未写明禁止成片出现俯视图/平面地图/圆点/虚线圆/箭头/标注，极易污染视频画面。"
+            )
+
+    motion_kf_count = sum(
+        1 for desc in decl_map.values() if re.search(r"移动关键帧|移动点位|起点态|途中态|落点态|_m\d+", desc, re.I)
+    )
+    if motion_kf_count > 3:
+        warnings.append(
+            f"{tag} 单节点挂载了 {motion_kf_count} 张移动关键帧，默认建议 2 张（起点+落点），复杂转折最多 3 张，避免挤占全能参考槽位。"
+        )
+
+    return decl_map
+
+
+def _validate_magi9_segment(
+    seg: Dict[str, Any],
+    is_magi: bool,
+    errors: List[str],
+    warnings: List[str],
+) -> Optional[float]:
+    tag = f"[{seg['title']} (L{seg['ref_line']})]"
+    mods: Dict[str, str] = seg["modules"]
+
+    required_mods = [
+        "节点元数据",
+        "参考素材",
+        "整体设定",
+        "场景",
+        "角色",
+        "镜头时间轴",
+        "角色台词",
+        "旁白",
+        "声音设计",
+        "约束",
+    ]
+    for mname in required_mods:
+        if mname not in mods:
+            # 兼容旧命名回退检查
+            if mname == "声音设计" and "声音" in mods:
+                continue
+            if mname == "约束" and "限制" in mods:
+                continue
+            errors.append(f"{tag} 缺少 9+1 标准镜头提示词必填模块：【{mname}】。")
+
+    meta_text = mods.get("节点元数据", "")
+    ref_text = mods.get("参考素材", "")
+    setting_text = mods.get("整体设定", "")
+    role_text = mods.get("角色", "")
+    tl_text = mods.get("镜头时间轴", "")
+    dlg_text = mods.get("角色台词", "")
+    nar_text = mods.get("旁白", "")
+    constraint_text = mods.get("约束") or mods.get("限制", "")
+
+    body_without_ref = "\n".join(v for k, v in mods.items() if k != "参考素材")
+    decl_map = _check_common_ref_rules(tag, ref_text, body_without_ref, constraint_text, is_magi, errors, warnings)
+
+    # 1. 解析时长 T（0 < T <= 45 整数秒）与镜头样式 S0–S5
+    dur_setting = _parse_duration_token(setting_text)
+    dur_meta = _parse_duration_token(meta_text)
+    target_dur: Optional[float] = None
+
+    chosen_tok = dur_setting or dur_meta
+    if not chosen_tok:
+        errors.append(f"{tag} 【整体设定】/【节点元数据】未写明节点时长（MAGI-2 需写明 2–45 秒整数时长）。")
+    else:
+        raw_dur, val_dur = chosen_tok
+        target_dur = val_dur
+        if "." in raw_dur or abs(val_dur - round(val_dur)) > 1e-6:
+            errors.append(f"{tag} 节点时长必须为整数秒，检测到非整数时长：{raw_dur} 秒。")
+        int_dur = int(round(val_dur))
+        if is_magi:
+            if not (0 < int_dur <= 45):
+                errors.append(f"{tag} MAGI-2 单节点时长必须满足 0 < T <= 45 整数秒（能力上限 0–45s，实战推荐 2–45s），当前为 {int_dur} 秒。")
+            elif int_dur < 2:
+                warnings.append(f"{tag} 当前节点时长为 1 秒，实战推荐 2–45 秒整数秒（S0 极速闪切建议 2–4 秒）。")
+        else:
+            if int_dur != 15:
+                errors.append(f"{tag} Seedance 2.0 模式下单段标准时长需为 15 秒，当前为 {int_dur} 秒。")
+
+    if dur_setting and dur_meta and abs(dur_setting[1] - dur_meta[1]) > 0.05:
+        errors.append(
+            f"{tag} 【节点元数据】时长（{dur_meta[0]}秒）与【整体设定】时长（{dur_setting[0]}秒）不一致。"
+        )
+
+    # 镜头样式 S0–S5 校验
+    if meta_text:
+        style_m = re.search(r"镜头样式\s*[：:]\s*(S[0-5])\b", meta_text, re.I) or re.search(r"\b(S[0-5])\s*[｜|]", meta_text)
+        if not style_m:
+            errors.append(f"{tag} 【节点元数据】未标明镜头样式档位（S0–S5）。")
+        elif target_dur is not None and 0 < target_dur <= 45:
+            scode = style_m.group(1).upper()
+            lo, hi = SHOT_STYLE_RANGES[scode]
+            int_d = int(round(target_dur))
+            if not (lo <= int_d <= hi):
+                errors.append(
+                    f"{tag} 镜头样式 {scode} 推荐时长区间为 {lo}–{hi} 秒，与当前节点时长 {int_d} 秒不匹配，请调整镜头样式或时长。"
+                )
+        if "衔接" not in meta_text:
+            warnings.append(f"{tag} 【节点元数据】建议写明『前后衔接』承接与交接关系。")
+
+    # 画幅与 9:16 安全区检查
+    combined_spec = meta_text + "\n" + setting_text
+    if not re.search(r"(?:16:9|9:16|21:9|4:3|3:4|1:1)", combined_spec):
+        errors.append(f"{tag} 未在【节点元数据】或【整体设定】写明画幅（支持 16:9/9:16/21:9/4:3/3:4/1:1）。")
+    if "9:16" in combined_spec and not ("3:4" in combined_spec or "22%" in combined_spec):
+        warnings.append(f"{tag} 采用 9:16 竖屏但未注明『纵向中间 3:4 安全区（22%–78%）』，多平台分发可能被裁切。")
+
+    # 2. 纯空景节点禁挂人物参考图 & 未出场角色检查
+    def _is_char_ref_desc(desc: str) -> bool:
+        cleaned = re.sub(r"[（(][^）)]*(?:严禁|禁止|不含|无人物|零人物)[^）)]*[）)]", "", desc)
+        if re.search(r"空景|空镜|无人|主视觉|海报|道具|场景地图|俯瞰|俯视", cleaned) and not re.search(r"双造型|换装三视图", cleaned):
+            return False
+        return bool(re.search(r"双造型|换装三视图|角色|形象设定|形象参考|人物定妆", cleaned))
+
+    is_empty_role = bool(re.match(r"^\s*无(?:\b|[（(。，])", role_text)) or ("纯空景" in role_text or "无人出场" in role_text or "纯主视觉" in role_text)
+    if is_empty_role and decl_map:
+        char_refs = [
+            f"@图{num}({desc})"
+            for num, desc in decl_map.items()
+            if _is_char_ref_desc(desc)
+        ]
+        if char_refs:
+            errors.append(f"{tag} 纯空景/无人出场节点严禁挂载人物参考图（防模型误塞人物），当前误挂了：{char_refs}。")
+    elif decl_map and role_text:
+        role_and_tl_refs = extract_used_refs(role_text + "\n" + tl_text)
+        unmounted_cast = [
+            f"@图{num}({desc})"
+            for num, desc in decl_map.items()
+            if _is_char_ref_desc(desc) and num not in role_and_tl_refs
+        ]
+        if unmounted_cast:
+            errors.append(f"{tag} 未在本节点【角色】或【镜头时间轴】出场的人物严禁挂载参考图：{unmounted_cast}。")
+
+    # 3. 【镜头时间轴】动态分段、起幅承接/结束画面、以及 T > 20s 防漂移硬规则
+    tcs = [(float(m.group(1)), float(m.group(2)), m.group(3)) for m in LINE_TIMECODE_RE.finditer(tl_text)]
+    if not tcs:
+        tcs = [(float(m.group(1)), float(m.group(2)), "") for m in BRACKET_TIMECODE_RE.finditer(tl_text)]
+
+    if not tcs:
+        errors.append(f"{tag} 【镜头时间轴】未检测到形如『0–4 秒｜...』的分段精确时码。")
+    else:
+        if abs(tcs[0][0] - 0.0) > 1e-6:
+            errors.append(f"{tag} 【镜头时间轴】首段未从 0 秒起算（当前起点：{tcs[0][0]}秒）。")
+        if target_dur is not None and abs(tcs[-1][1] - target_dur) > 0.05:
+            errors.append(
+                f"{tag} 【镜头时间轴】末尾时间段终点（{tcs[-1][1]}秒）与节点设定时长（{int(round(target_dur))}秒）不一致。"
+            )
+        for idx in range(1, len(tcs)):
+            if abs(tcs[idx][0] - tcs[idx - 1][1]) > 0.05:
+                errors.append(
+                    f"{tag} 【镜头时间轴】在 {tcs[idx - 1][1]}秒 与 {tcs[idx][0]}秒 之间断裂或重叠，时间轴必须连续闭合。"
+                )
+
+        if "起幅" not in tl_text:
+            warnings.append(f"{tag} 【镜头时间轴】首段建议标明『起幅承接』（说明如何承接上一节点末帧动势或开篇起幅）。")
+        if "结束画面" not in tl_text:
+            errors.append(f"{tag} 【镜头时间轴】末段缺少『结束画面』（须明确最后一帧构图、角色姿态与环境状态以便跨节点衔接）。")
+
+        if target_dur is not None and target_dur > 20:
+            min_stages = max(4, int(math.ceil(target_dur / 8.0)))
+            if len(tcs) < min_stages:
+                errors.append(
+                    f"{tag} 长节点（{int(round(target_dur))}秒 > 20秒）防漂移铁律：【镜头时间轴】严禁只粗写少段，"
+                    f"阶段数必须满足 K >= max(4, ceil(T/8)) = {min_stages} 段（每 5–8 秒一个明确锚点），当前仅 {len(tcs)} 段。"
+                )
+            has_map = any(
+                re.search(r"场景地图|俯瞰|俯视|动线|blocking", desc, re.I) for desc in decl_map.values()
+            )
+            if not is_empty_role and not has_map:
+                errors.append(
+                    f"{tag} 长节点（{int(round(target_dur))}秒 > 20秒）必须挂载 @场景地图（俯视布局点位与机位动线图）锁死空间防跳轴。"
+                )
+
+    # 4. 【角色台词】与【旁白】条件折叠、语速与错开校验
+    dlg_folded = bool(re.match(r"^\s*无(?:\b|[（(。，])", dlg_text))
+    dlg_intervals: List[Tuple[float, float]] = []
+    if dlg_folded:
+        if re.search(r"口型.{0,10}同步", dlg_text):
+            errors.append(f"{tag} 无对白节点【角色台词】已折叠为『无』，严禁残留『口型同步』引导词（易诱发人物无故乱动嘴）。")
+    elif dlg_text:
+        for m in LINE_TIMECODE_RE.finditer(dlg_text):
+            d0, d1, dbody = float(m.group(1)), float(m.group(2)), m.group(3)
+            dlg_intervals.append((d0, d1))
+            if d0 >= d1 or (target_dur is not None and d1 > target_dur + 0.05):
+                errors.append(f"{tag} 【角色台词】时间区间 {d0}–{d1}秒 越界（节点时长 {target_dur}秒）。")
+            speech_part = re.split(r"/\s*语气", dbody)[0]
+            quotes = re.findall(r"[“\"]([^”\"]+)[”\"]", speech_part)
+            if quotes and (d1 - d0) > 0:
+                chars_cnt = sum(count_spoken_chars(q) for q in quotes)
+                cps = chars_cnt / (d1 - d0)
+                if cps > 5.2:
+                    warnings.append(
+                        f"{tag} 【角色台词】{d0}–{d1}秒 共 {chars_cnt} 字（约 {cps:.1f} 字/秒），超过自然语速上限（建议 <= 4.5 字/秒），存在吞字抢拍风险。"
+                    )
+            if "多子镜头" in tl_text and len(tcs) >= 2:
+                cut_points = [tc[1] for tc in tcs[:-1]]
+                for cp in cut_points:
+                    if d0 < cp - 0.15 and d1 > cp + 0.15:
+                        warnings.append(
+                            f"{tag} 【角色台词】{d0}–{d1}秒 跨越了子镜头切镜点（{cp}秒），建议将台词排在说话者可见景别区间内避开硬切瞬间。"
+                        )
+        if not dlg_intervals:
+            errors.append(f"{tag} 【角色台词】非空但未写明『起–止秒｜说话角色 / 台词...』时间区间（若无台词请写『无（...）』折叠）。")
+
+    nar_folded = bool(re.match(r"^\s*无(?:\b|[（(。，])", nar_text))
+    nar_intervals: List[Tuple[float, float]] = []
+    if nar_folded:
+        if re.search(r"口型.{0,10}同步", nar_text):
+            errors.append(f"{tag} 无旁白节点【旁白】已折叠为『无』，请勿残留口型同步字样。")
+    elif nar_text:
+        for m in LINE_TIMECODE_RE.finditer(nar_text):
+            v0, v1, vbody = float(m.group(1)), float(m.group(2)), m.group(3)
+            nar_intervals.append((v0, v1))
+            if v0 >= v1 or (target_dur is not None and v1 > target_dur + 0.05):
+                errors.append(f"{tag} 【旁白】时间区间 {v0}–{v1}秒 越界（节点时长 {target_dur}秒）。")
+            quotes = re.findall(r"[“\"]([^”\"]+)[”\"]", vbody)
+            if quotes and (v1 - v0) > 0:
+                chars_cnt = sum(count_spoken_chars(q) for q in quotes)
+                cps = chars_cnt / (v1 - v0)
+                if cps > 5.0:
+                    warnings.append(
+                        f"{tag} 【旁白】{v0}–{v1}秒 共 {chars_cnt} 字（约 {cps:.1f} 字/秒），偏快于标准旁白语速（3.9 字/秒）。"
+                    )
+        if not nar_intervals:
+            errors.append(f"{tag} 【旁白】非空但未写明『起–止秒｜旁白：“...”』时间区间（若无旁白请写『无（全程无画外音旁白）』）。")
+
+    for d0, d1 in dlg_intervals:
+        for v0, v1 in nar_intervals:
+            if min(d1, v1) - max(d0, v0) > 0.15:
+                errors.append(
+                    f"{tag} 【角色台词】（{d0}–{d1}秒）与【旁白】（{v0}–{v1}秒）时间段重叠，违反『旁白与角色台词合理错开』原则。"
+                )
+
+    # 5. 【约束】模块：置顶【本镜专属禁忌】+ 核心防崩 + 长镜头防漂移
+    if constraint_text:
+        if not re.search(r"^\s*1[\.、]\s*【本镜专属禁忌】", constraint_text, re.M):
+            errors.append(f"{tag} 【约束】第 1 条必须置顶『1. 【本镜专属禁忌】：…』对齐 MAGI-2 正文排除机制。")
+        for label, pat in [
+            ("一致性锁定", r"一致"),
+            ("无字幕/水印/额外文字", r"水印"),
+            ("防闪烁/变形/穿模/瞬移", r"闪烁|变形|穿模|瞬移"),
+            ("结尾画面保持与衔接预留", r"结尾|后续"),
+        ]:
+            if not re.search(pat, constraint_text):
+                warnings.append(f"{tag} 【约束】建议保留硬约束项：{label}。")
+        if target_dur is not None and target_dur > 20 and not is_empty_role:
+            if not re.search(r"后半程|漂移|长镜头", constraint_text):
+                errors.append(
+                    f"{tag} 长节点（{int(round(target_dur))}秒 > 20秒）【约束】必须专门强化『长镜头后半程严禁发生脸部、体型与服装漂移』。"
+                )
+
+    return target_dur
+
+
+def _validate_legacy_segment(
+    seg: Dict[str, Any],
+    is_magi: bool,
+    errors: List[str],
+    warnings: List[str],
+) -> Optional[float]:
+    tag = f"[{seg['title']} (L{seg['ref_line']})]"
+    ref_text = seg["ref_text"]
+    out_text = seg["out_text"]
+
+    if is_magi:
+        warnings.append(f"{tag} 检测到旧版五段式 OUTPUT，建议升级为 MAGI-2 标准 9+1 模块镜头提示词模板（templates/magi2-node-prompt.md）。")
+
+    if "【衔接设计】" not in out_text:
+        errors.append(f"{tag} 缺少【衔接设计】：需说明动作、方向、机位与声音的自然接续。")
+
+    limit_match = re.search(r"【限制】([^\n【]+)", out_text)
+    lim_text = limit_match.group(1) if limit_match else ""
+    _check_common_ref_rules(tag, ref_text, out_text, lim_text, is_magi, errors, warnings)
+
+    required_blocks = ["【基础规格】", "【声音】", "【限制】", "【执行注意】"]
+    for blk in required_blocks:
+        if blk not in out_text:
+            errors.append(f"{tag} 缺少必填指令模块：{blk}。")
+
+    spec_match = re.search(r"【基础规格】([^\n【]+)", out_text)
+    target_dur = 15.0
+    if spec_match:
+        spec_line = spec_match.group(1)
+        dur_tok = _parse_duration_token(spec_line)
+        if is_magi:
+            if not dur_tok:
+                errors.append(f"{tag} 【基础规格】未写明单节点时长（MAGI-2 支持 0–45 秒能力上限、实战 2–45 秒整数秒）。")
+            else:
+                raw_d, target_dur = dur_tok
+                if "." in raw_d or abs(target_dur - round(target_dur)) > 1e-6:
+                    errors.append(f"{tag} 【基础规格】节点时长须为整数秒，当前为 {raw_d} 秒。")
+                elif not (0 < int(round(target_dur)) <= 45):
+                    errors.append(f"{tag} 【基础规格】MAGI-2 单节点时长需满足 0 < T <= 45 整数秒，当前为 {int(round(target_dur))} 秒。")
+            if not re.search(r"(?:16:9|9:16|21:9|4:3|3:4|1:1)", spec_line):
+                errors.append(f"{tag} 【基础规格】未写明画幅（MAGI-2 支持 16:9/9:16/21:9/4:3/3:4/1:1）。")
+        else:
+            if "15秒" not in spec_line:
+                errors.append(f"{tag} 【基础规格】未写明『严格15秒』标准单段时长。")
+            if not re.search(r"(?:16:9|9:16|21:9)", spec_line):
+                errors.append(f"{tag} 【基础规格】未写明『16:9』『9:16』或『21:9』画幅。")
+        if "9:16" in spec_line and not ("3:4" in spec_line or "22%" in spec_line):
+            warnings.append(f"{tag} 采用 9:16 竖屏但未注明『纵向中间 3:4 安全区（22%–78%）』。")
+
+    tcs = [(float(m.group(1)), float(m.group(2))) for m in BRACKET_TIMECODE_RE.finditer(out_text)]
+    if not tcs:
+        errors.append(f"{tag} 未检测到分段精确时码。")
+    else:
+        if tcs[0][0] != 0.0:
+            errors.append(f"{tag} 首个时间段未从 0 秒起算（当前起点：{tcs[0][0]}秒）。")
+        if abs(tcs[-1][1] - target_dur) > 0.05:
+            errors.append(f"{tag} 末尾时间段未在 {int(round(target_dur))} 秒收口（当前终点：{tcs[-1][1]}秒）。")
+        for idx in range(1, len(tcs)):
+            if abs(tcs[idx][0] - tcs[idx - 1][1]) > 0.05:
+                warnings.append(f"{tag} 时码在 {tcs[idx - 1][1]}秒 与 {tcs[idx][0]}秒 之间不连续。")
+
+    if limit_match:
+        for kw in ["真实运动", "静态轮播", "瞬移", "水印"]:
+            if kw not in lim_text:
+                warnings.append(f"{tag} 【限制】模块建议补齐防崩约束词：『{kw}』。")
+
+    return target_dur
+
+
+def validate_markdown(
+    md_text: str,
+    video_model: Optional[str] = None,
+    target_duration: Optional[int] = None,
+) -> Tuple[List[str], List[str], Dict[str, Any]]:
     errors: List[str] = []
     warnings: List[str] = []
     active_model = detect_video_model(md_text, video_model)
     is_magi = active_model == "magi-2"
+    expected_total = detect_target_total_duration(md_text, target_duration)
 
     segments = split_segments(md_text)
     if not segments:
-        errors.append("未检测到任何完整的『## 参考素材』+『## OUTPUT』指令段落。")
+        errors.append("未检测到任何完整的视频节点提示词段落（9+1 模块节点或 参考素材+OUTPUT 段落）。")
         return errors, warnings, {"segment_count": 0, "video_model": active_model}
 
-    if re.search(r"@图\d+", md_text):
-        warnings.append("检测到旧版简写『@图N』，建议统一为《羊光之下》SOP 标准写法『@图片N』。")
-
+    node_durations: List[float] = []
     for seg in segments:
-        tag = f"[{seg['title']} (L{seg['ref_line']})]"
-        ref_text = seg["ref_text"]
-        out_text = seg["out_text"]
-
-        # 禁止把旧尾帧接力或未裁切移动连环格混入参考表。
-        if re.search(r"尾帧|首帧截图|起止帧截图", ref_text):
-            errors.append(f"{tag} 参考素材不得使用首尾帧截图接力，请改用已审场景/角色参考。")
-        if re.search(r"移动连环格|未裁切.{0,10}(?:连环|宫格|分镜)|motion_sheet|连环分镜格", ref_text, re.I):
-            errors.append(f"{tag} 未裁切的移动连环格不得直接喂给视频模型，请先用 blocking_map.py split-grid 裁切去缝为独立单张图再上传。")
-        for line in out_text.splitlines():
-            if any(neg in line for neg in ["不使用", "不采用", "禁止", "不绑定", "不依赖", "无需", "不导出"]):
-                continue
-            if re.search(r"(?:导出|截取|承接|上传|作为).{0,25}尾帧|尾帧.{0,25}(?:接力|作为|上传)|(?:采用|使用|启用)首尾帧", line):
-                errors.append(f"{tag} 检测到首尾帧模式或尾帧接力依赖，请使用自然衔接。")
-        if "【衔接设计】" not in out_text:
-            errors.append(f"{tag} 缺少【衔接设计】：需说明动作、方向、机位与声音的自然接续。")
-
-        # 1. 解析声明的 @图片
-        decls = [(int(m.group(1)), m.group(2).strip()) for m in REF_DECL_RE.finditer(ref_text)]
-        if not decls:
-            errors.append(f"{tag} 参考素材表未声明任何『@图片N：描述』条目。")
-            continue
-
-        nums = [d[0] for d in decls]
-        expected = list(range(1, len(nums) + 1))
-        if nums != expected:
-            errors.append(f"{tag} 参考素材编号必须从 @图片1 连续递增无跳号/重号，当前为：{nums}。")
-
-        decl_map = {num: desc for num, desc in decls}
-        if is_magi and len(decls) > 10:
-            errors.append(f"{tag} 目标模型为 MAGI-2，单段 refImages 硬上限为 10 张，当前声明了 {len(decls)} 张，请精简或拆段。")
-
-        # 2. 检查 OUTPUT 引用完整性（悬空 vs 闲置）
-        # 只在【执行注意】之前的主指令区检查闲置，但悬空检查覆盖整个 OUTPUT
-        used_all = extract_used_refs(out_text)
-        dangling = sorted(u for u in used_all if u not in decl_map)
-        if dangling:
-            errors.append(f"{tag} OUTPUT 引用了本段未声明的参考图：{['@图片' + str(x) for x in dangling]}。")
-
-        unused = sorted(k for k in decl_map if k not in used_all)
-        if unused:
-            warnings.append(f"{tag} 参考素材表中已声明但未在 OUTPUT 正文显式点名的图片：{['@图片' + str(x) for x in unused]}。")
-
-        # 3. 双造型三视图上下半部分强绑定检查
-        has_dual = any(("双造型" in desc or "换装三视图" in desc) for desc in decl_map.values())
-        if has_dual and not ("上半部分" in out_text or "下半部分" in out_text):
-            errors.append(f"{tag} 参考素材包含『双造型/换装三视图』，但 OUTPUT 未显式写明『上半部分』或『下半部分』服装绑定，易导致串衣。")
-
-        # 4. 五大必填模块检查
-        required_blocks = ["【基础规格】", "【声音】", "【限制】", "【执行注意】"]
-        for blk in required_blocks:
-            if blk not in out_text:
-                errors.append(f"{tag} 缺少必填指令模块：{blk}。")
-
-        # 基础规格细查：时长 + 画幅 + 9:16安全区
-        spec_match = re.search(r"【基础规格】([^\n【]+)", out_text)
-        target_dur = 15.0
-        if spec_match:
-            spec_line = spec_match.group(1)
-            dur_m = re.search(r"(\d+)\s*秒", spec_line)
-            if is_magi:
-                if not dur_m:
-                    errors.append(f"{tag} 【基础规格】未写明单段时长（MAGI-2 支持 4–30 秒整数时长）。")
-                else:
-                    target_dur = float(dur_m.group(1))
-                    if not (4 <= target_dur <= 30):
-                        errors.append(f"{tag} 【基础规格】MAGI-2 单段时长需在 4–30 秒之间，当前为 {int(target_dur)} 秒。")
-                if not re.search(r"(?:16:9|9:16|21:9|4:3|3:4|1:1)", spec_line):
-                    errors.append(f"{tag} 【基础规格】未写明画幅（MAGI-2 支持 16:9/9:16/21:9/4:3/3:4/1:1）。")
-            else:
-                if "15秒" not in spec_line:
-                    errors.append(f"{tag} 【基础规格】未写明『严格15秒』标准单段时长。")
-                if "16:9" not in spec_line and "9:16" not in spec_line and "21:9" not in spec_line:
-                    errors.append(f"{tag} 【基础规格】未写明『16:9』『9:16』或『21:9』画幅。")
-            if "9:16" in spec_line and not ("3:4" in spec_line or "22%" in spec_line):
-                warnings.append(f"{tag} 采用 9:16 竖屏但【基础规格】未注明『纵向中间 3:4 安全区（22%–78%）』，多平台分发可能被裁切。")
-
-        # 分段时码覆盖 0 到目标秒数检查
-        tcs = [(float(m.group(1)), float(m.group(2))) for m in TIMECODE_RE.finditer(out_text)]
-        if not tcs:
-            errors.append(f"{tag} 未检测到形如『【0—3秒】...【12—15秒】』的分段精确时码。")
+        if seg["format"] == "magi9":
+            dur = _validate_magi9_segment(seg, is_magi, errors, warnings)
         else:
-            if tcs[0][0] != 0.0:
-                errors.append(f"{tag} 首个时间段未从 0 秒起算（当前起点：{tcs[0][0]}秒）。")
-            if abs(tcs[-1][1] - target_dur) > 0.05:
-                errors.append(f"{tag} 末尾时间段未在 {int(target_dur)} 秒收口（当前终点：{tcs[-1][1]}秒）。")
-            for idx in range(1, len(tcs)):
-                if abs(tcs[idx][0] - tcs[idx - 1][1]) > 0.05:
-                    warnings.append(
-                        f"{tag} 时码在 {tcs[idx - 1][1]}秒 与 {tcs[idx][0]}秒 之间不连续，请确认是否漏段。"
-                    )
+            dur = _validate_legacy_segment(seg, is_magi, errors, warnings)
+        if dur is not None:
+            node_durations.append(dur)
 
-        # 限制模块核心防崩词检查 + 俯瞰圆形启动图防污染检查
-        limit_match = re.search(r"【限制】([^\n【]+)", out_text)
-        has_blocking_map = any(
-            re.search(r"俯瞰|俯视.{0,6}(?:动线|启动|调度|布局)|圆形.{0,6}(?:启动|动线|参照)|动线启动图|blocking", desc, re.I)
-            for desc in decl_map.values()
+    # 全局动态时长反一刀切校验 + 总时长严格闭合校验
+    if is_magi and len(node_durations) >= 2 and all(abs(d - 15.0) < 1e-6 for d in node_durations):
+        errors.append(
+            f"检测到全片 {len(node_durations)} 个视频节点全部机械固定为 15 秒平分！"
+            "MAGI-2 模式下必须按具体剧本场景、语速与空间连通性动态设置 S0–S5 节点时长（2–45s 整数）。"
         )
-        if has_blocking_map:
-            if not any(
-                re.search(r"仅作|参照|不可.{0,6}出现|不入成片|空间布局", desc)
-                for desc in decl_map.values()
-                if re.search(r"俯瞰|俯视|启动图|动线|blocking", desc, re.I)
-            ):
-                warnings.append(f"{tag} 参考素材含俯瞰圆形启动图，建议在描述中注明『仅作空间布局与动线参照，不直接入成片』。")
-            lim_text = limit_match.group(1) if limit_match else ""
-            if not re.search(r"俯视|俯瞰|平面图|地图|圆点|箭头|标注|覆盖", lim_text):
-                errors.append(
-                    f"{tag} 参考素材挂载了俯瞰圆形动线启动图，但【限制】未写明禁止成片出现俯视图/平面图/圆点/箭头/标注，极易污染视频画面。"
-                )
 
-        motion_kf_count = sum(
-            1 for desc in decl_map.values() if re.search(r"移动关键帧|移动点位|起点态|途中态|落点态|_m\d+", desc, re.I)
-        )
-        if motion_kf_count > 3:
-            warnings.append(
-                f"{tag} 单段挂载了 {motion_kf_count} 张移动关键帧，默认建议 2 张（起点+落点），复杂转折最多 3 张，避免挤占全能参考槽位。"
+    actual_total = int(round(sum(node_durations))) if node_durations else 0
+    if expected_total is not None and len(node_durations) == len(segments):
+        if actual_total != expected_total:
+            errors.append(
+                f"全片节点时长未闭合：各视频节点时长之和 ∑T_i = {actual_total} 秒（{[int(round(x)) for x in node_durations]}），"
+                f"与目标总片长 {expected_total} 秒不一致！"
             )
 
-        if limit_match:
-            lim = limit_match.group(1)
-            for kw in ["真实运动", "静态轮播", "瞬移", "水印"]:
-                if kw not in lim:
-                    warnings.append(f"{tag} 【限制】模块建议补齐防崩约束词：『{kw}』。")
-
-    # 5. 公域获客花字表硬导流违禁词检查（忽略“严禁写…”说明行）
+    # 公域获客花字表硬导流违禁词检查（忽略“严禁写…”说明行）
     for line_no, raw_line in enumerate(md_text.splitlines(), 1):
         if "|" in raw_line and not any(neg in raw_line for neg in ["严禁", "禁止", "不要写", "防限流"]):
             for banned in ["加微信", "加我微信", "扫码领", "私信下单", "优惠价"]:
@@ -265,6 +705,10 @@ def validate_markdown(md_text: str, video_model: Optional[str] = None) -> Tuple[
         "video_model": active_model,
         "segment_count": len(segments),
         "segments": [s["title"] for s in segments],
+        "node_durations_sec": [int(round(d)) for d in node_durations],
+        "total_duration_sec": actual_total,
+        "target_duration_sec": expected_total,
+        "duration_closed": (expected_total is None or actual_total == expected_total),
         "error_count": len(errors),
         "warning_count": len(warnings),
         "status": "PASS" if not errors else "FAIL",
@@ -273,9 +717,10 @@ def validate_markdown(md_text: str, video_model: Optional[str] = None) -> Tuple[
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="校验年会视频提示词与 OUTPUT 制作手册是否符合 SOP")
+    parser = argparse.ArgumentParser(description="校验年会视频提示词与制作手册是否符合 MAGI-2 动态节点 SOP")
     parser.add_argument("markdown_file", help="待校验的 Markdown 手册路径")
-    parser.add_argument("--video-model", default="", help="显式指定校验模型（magi-2 / seedance-2.0；不传时自动识别文档声明或本机 local-prefs.json）")
+    parser.add_argument("--video-model", default="", help="显式指定校验模型（默认 magi-2；可选 seedance-2.0）")
+    parser.add_argument("--target-duration", type=int, default=0, help="显式指定全片目标总时长（秒），强制核验 ∑T_i == 目标总时长")
     parser.add_argument("--json", action="store_true", help="输出 JSON 报告")
     args = parser.parse_args()
 
@@ -285,7 +730,11 @@ def main() -> int:
         return 2
 
     text = path.read_text(encoding="utf-8")
-    errors, warnings, summary = validate_markdown(text, video_model=args.video_model or None)
+    errors, warnings, summary = validate_markdown(
+        text,
+        video_model=args.video_model or None,
+        target_duration=args.target_duration if args.target_duration > 0 else None,
+    )
 
     if args.json:
         summary["errors"] = errors
@@ -293,7 +742,9 @@ def main() -> int:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     else:
         print(f"=== SOP 校验报告：{path.name}（模型={summary['video_model']}） ===")
-        print(f"检测段落数：{summary['segment_count']} ({', '.join(summary['segments'])})")
+        print(f"检测节点数：{summary['segment_count']} ({', '.join(summary['segments'])})")
+        target_note = f" / 目标总片长 {summary['target_duration_sec']}s" if summary["target_duration_sec"] else ""
+        print(f"各节点时长：{summary['node_durations_sec']} -> 合计 ∑T_i = {summary['total_duration_sec']}s{target_note}")
         for w in warnings:
             print(f"  [WARN]  {w}")
         for e in errors:

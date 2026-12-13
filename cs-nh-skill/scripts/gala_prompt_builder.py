@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""CS 年会视频提示词生产工具：建档 gala-pack.json（兼容 huichang-skill 角色记忆点）并按 S1-S5 风格编译全套生图提示词。
+"""CS 年会视频提示词生产工具：建档 gala-pack.json（兼容 huichang-skill 角色记忆点）、定量反推 MAGI-2 动态节点时长，并按 S1-S5 视觉画风编译全套生图与视频节点提示词清单。
 
-零第三方依赖，仅做本地文本与 JSON 编译，绝不调用任何生图/生视频 API。
+零第三方依赖，仅做本地文本与 JSON 编译及闭合校验，绝不调用任何生图/生视频 API。
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -16,22 +18,153 @@ from typing import Any, Dict, List, Optional
 LOCAL_PREFS_PATH = Path("~/.config/cs-nh-skill/local-prefs.json")
 VIDEO_MODEL_ENV = "CS_NH_VIDEO_MODEL"
 
+SUPPORTED_ASPECTS = ["16:9", "9:16", "21:9", "4:3", "3:4", "1:1"]
+
 VIDEO_MODELS: Dict[str, Dict[str, Any]] = {
-    "seedance-2.0": {
-        "id": "seedance-2.0",
-        "label": "Seedance 2.0",
-        "max_ref_images": 14,
-        "duration_range": [15, 15],
-        "note": "全能参考单段标准 15 秒；多角色群像单段可编至 @图片1–@图片14",
-    },
     "magi-2": {
         "id": "magi-2",
         "label": "MAGI-2",
         "max_ref_images": 10,
-        "duration_range": [4, 30],
-        "note": "Sand AI MAGI-2（model: magi-2）：4–30 秒整数时长、原生 1080p 25fps 自带同步声音；全能参考单段最多 10 张 refImages，不用首尾帧，所有排除项写入【限制】",
+        "capability_duration_range": [0, 45],
+        "duration_range": [2, 45],
+        "resolution": "1080p",
+        "fps": 25,
+        "aspects": SUPPORTED_ASPECTS,
+        "note": (
+            "MAGI-2（model: \"magi-2\"）：能力上限 0–45 秒（实战单视频节点推荐 2–45 秒整数秒，按 S0–S5 剧本场景动态设定且 ∑T_i 严格闭合），"
+            "原生 1080p（25fps）自带同步音频，支持 16:9 / 9:16 / 21:9 / 4:3 / 3:4 / 1:1；"
+            "多图全能参考单节点最多 10 张 refImages，不使用首尾帧模式，无独立负向提示词与尾帧返回，所有排除项直接写入正文【约束】"
+        ),
+    },
+    "seedance-2.0": {
+        "id": "seedance-2.0",
+        "label": "Seedance 2.0",
+        "max_ref_images": 14,
+        "capability_duration_range": [4, 15],
+        "duration_range": [15, 15],
+        "resolution": "1080p",
+        "fps": 24,
+        "aspects": ["16:9", "9:16", "21:9"],
+        "note": "兼容模式 Seedance 2.0：单段标准 15 秒；多角色群像单段可编至 @图1–@图14",
     },
 }
+
+SHOT_STYLES: Dict[str, Dict[str, Any]] = {
+    "S0": {
+        "code": "S0",
+        "name": "极速闪切 / 呼吸锚点",
+        "min_sec": 2,
+        "max_sec": 4,
+        "desc": "开场第一秒痛点暴击特写、章节间情绪断口、单句口号定格；单镜单动作 + 1 个标志性音效",
+    },
+    "S1": {
+        "code": "S1",
+        "name": "定场空景 / 落版前导",
+        "min_sec": 4,
+        "max_sec": 8,
+        "desc": "城市夜景写字楼亮灯、空工位、宴会厅大门开启、片尾留白构图；纯空景节点严禁挂载人物参考图",
+    },
+    "S2": {
+        "code": "S2",
+        "name": "高燃快切蒙太奇",
+        "min_sec": 7,
+        "max_sec": 14,
+        "desc": "公域强 Hook 连击、多部门冲刺群像、多宫格变装、举杯欢呼卡点；内含 3–4 个 2–3.5s 紧凑子镜头",
+    },
+    "S3": {
+        "code": "S3",
+        "name": "标准叙事 / 双人对手戏",
+        "min_sec": 12,
+        "max_sec": 22,
+        "desc": "业务受挫沟通、客户突发、前辈点拨、金光化票、红毯入场；2–4 个同轴线子镜头",
+    },
+    "S4": {
+        "code": "S4",
+        "name": "完整戏剧场 / 多人调度",
+        "min_sec": 23,
+        "max_sec": 34,
+        "desc": "同一物理空间完整起承转合、多角色接力演完不拆碎；必挂 @场景地图，时间轴阶段数 K >= max(4, ceil(T/8))",
+    },
+    "S5": {
+        "code": "S5",
+        "name": "史诗一镜到底 / 高潮重头大戏",
+        "min_sec": 35,
+        "max_sec": 45,
+        "desc": "全片情感最高潮长独白+反打+全场举杯或连通空间一镜到底；必挂 @场景地图，时间轴阶段数 K >= ceil(T/8)",
+    },
+}
+
+SPEECH_PACE_RATES: Dict[str, float] = {
+    "fast": 4.2,    # 快节奏冲刺 / 抢白
+    "normal": 3.8,  # 日常职场交流
+    "warm": 3.4,    # 温情沉稳致辞（3.3–3.5 字/s 均值）
+}
+NARRATION_RATE = 3.9
+
+
+def count_spoken_chars(text: str) -> int:
+    """统计台词/旁白中的有效发声字数（忽略标点与空白，英文单词按 1.5 字折算）。"""
+    if not text:
+        return 0
+    cjk_or_digit = len(re.findall(r"[\u4e00-\u9fff\d]", text))
+    en_words = len(re.findall(r"[A-Za-z]+", text))
+    return cjk_or_digit + int(math.ceil(en_words * 1.5))
+
+
+def recommend_shot_styles(duration_sec: int, empty_scene: bool = False) -> List[str]:
+    if empty_scene and 4 <= duration_sec <= 8:
+        return ["S1"]
+    matches = [
+        code
+        for code, meta in SHOT_STYLES.items()
+        if meta["min_sec"] <= duration_sec <= meta["max_sec"] and (empty_scene or code != "S1" or duration_sec <= 6)
+    ]
+    if not matches:
+        for code, meta in SHOT_STYLES.items():
+            if meta["min_sec"] <= duration_sec <= meta["max_sec"]:
+                matches.append(code)
+    return matches or (["S0"] if duration_sec < 2 else ["S5"])
+
+
+def estimate_node_duration(
+    dialogue_chars: int = 0,
+    pace: str = "normal",
+    custom_rate: Optional[float] = None,
+    narration_chars: int = 0,
+    action_sec: float = 3.0,
+    buffer_sec: float = 1.0,
+    empty_scene: bool = False,
+) -> Dict[str, Any]:
+    """按语速定量反推单视频节点的整数秒数（2–45s）与推荐镜头样式 S0–S5。"""
+    rate = float(custom_rate) if custom_rate and custom_rate > 0 else SPEECH_PACE_RATES.get(pace, 3.8)
+    if empty_scene:
+        dialogue_chars = 0
+    dlg_sec = dialogue_chars / rate if dialogue_chars > 0 else 0.0
+    nar_sec = narration_chars / NARRATION_RATE if narration_chars > 0 else 0.0
+    raw_sec = dlg_sec + nar_sec + max(0.0, float(action_sec)) + max(0.0, float(buffer_sec))
+    overflow = raw_sec > 45.0
+    recommended_sec = max(2, min(45, int(math.ceil(raw_sec - 1e-9))))
+    if empty_scene and recommended_sec < 4:
+        recommended_sec = 4
+    min_stages = max(4, int(math.ceil(recommended_sec / 8.0))) if recommended_sec > 20 else (1 if recommended_sec <= 5 else 3)
+    styles = recommend_shot_styles(recommended_sec, empty_scene=empty_scene)
+    return {
+        "dialogue_chars": dialogue_chars,
+        "speech_rate": round(rate, 2),
+        "dialogue_sec": round(dlg_sec, 2),
+        "narration_chars": narration_chars,
+        "narration_rate": NARRATION_RATE,
+        "narration_sec": round(nar_sec, 2),
+        "action_sec": round(float(action_sec), 2),
+        "buffer_sec": round(float(buffer_sec), 2),
+        "raw_total_sec": round(raw_sec, 2),
+        "recommended_duration_sec": recommended_sec,
+        "overflow_45s": overflow,
+        "recommended_shot_styles": styles,
+        "primary_shot_style": f"{styles[0]}｜{SHOT_STYLES[styles[0]]['name']}",
+        "min_timeline_stages": min_stages,
+        "requires_blocking_map": recommended_sec > 20,
+    }
 
 
 def resolve_video_model(explicit: Optional[str] = None) -> Dict[str, Any]:
@@ -43,21 +176,26 @@ def resolve_video_model(explicit: Optional[str] = None) -> Dict[str, Any]:
         if p.is_file():
             try:
                 prefs = json.loads(p.read_text(encoding="utf-8"))
-                raw = str(prefs.get("video_model") or prefs.get("video_model_label") or "").strip()
+                raw = str(prefs.get("video_model") or prefs.get("video_model_label") or prefs.get("model") or "").strip()
             except Exception:
                 raw = ""
     low = raw.lower()
-    if not low or "seedance" in low:
+    if "seedance" in low:
         return dict(VIDEO_MODELS["seedance-2.0"])
-    if "magi" in low:
+    if not low or "magi" in low:
         return dict(VIDEO_MODELS["magi-2"])
     return {
         "id": low,
         "label": raw,
         "max_ref_images": 10,
-        "duration_range": [4, 30],
-        "note": f"自定义视频模型 {raw}（全能参考、不用首尾帧）",
+        "capability_duration_range": [0, 45],
+        "duration_range": [2, 45],
+        "resolution": "1080p",
+        "fps": 25,
+        "aspects": SUPPORTED_ASPECTS,
+        "note": f"自定义视频模型 {raw}（多图全能参考、不用首尾帧、单节点动态整数时长）",
     }
+
 
 STYLES: Dict[str, Dict[str, str]] = {
     "S1": {
@@ -293,6 +431,64 @@ INDUSTRY_PRESETS: Dict[str, List[Dict[str, Any]]] = {
 }
 
 
+def validate_video_nodes(pack: Dict[str, Any], vmeta: Dict[str, Any]) -> None:
+    """校验 gala-pack.json 中可选规划的 video_nodes 时长边界、S0-S5 匹配与总时长闭合。"""
+    nodes = pack.get("video_nodes", [])
+    if not nodes:
+        return
+    is_magi = vmeta.get("id") == "magi-2"
+    max_refs = int(vmeta.get("max_ref_images", 10))
+    chars = {c["id"] for c in pack.get("characters", [])}
+    scenes = {sc["id"] for sc in pack.get("scenes", [])}
+    bmaps = {bm["id"] for bm in pack.get("blocking_maps", [])}
+
+    durations: List[int] = []
+    for idx, node in enumerate(nodes, 1):
+        nid = node.get("id") or f"N{idx:02d}"
+        dur = node.get("duration_sec")
+        if not isinstance(dur, int) or isinstance(dur, bool) or not (0 < dur <= 45):
+            raise ValueError(f"{nid}: duration_sec 必须为 1–45 之间的整数秒（实战推荐 2–45s），当前为 {dur!r}")
+        durations.append(dur)
+
+        sstyle = str(node.get("shot_style", "")).upper().strip()
+        if sstyle not in SHOT_STYLES:
+            raise ValueError(f"{nid}: shot_style 必须为 S0–S5 之一，当前为 {node.get('shot_style')!r}")
+        st_meta = SHOT_STYLES[sstyle]
+        if not (st_meta["min_sec"] <= dur <= st_meta["max_sec"]):
+            raise ValueError(
+                f"{nid}: 镜头样式 {sstyle}（{st_meta['name']}）推荐时长为 {st_meta['min_sec']}–{st_meta['max_sec']}s，当前 duration_sec={dur}s 不匹配"
+            )
+
+        if node.get("scene_id") and node["scene_id"] not in scenes:
+            raise ValueError(f"{nid}: 未知 scene_id={node['scene_id']!r}")
+        if node.get("blocking_map_id") and node["blocking_map_id"] not in bmaps:
+            raise ValueError(f"{nid}: 未知 blocking_map_id={node['blocking_map_id']!r}")
+
+        cids = node.get("character_ids", [])
+        for cid in cids:
+            if cid not in chars:
+                raise ValueError(f"{nid}: 未知角色 ID {cid!r}")
+        if node.get("empty_scene") and cids:
+            raise ValueError(f"{nid}: 纯空景节点（empty_scene=true）严禁挂载人物参考图 character_ids={cids}")
+
+        if dur > 20 and not node.get("empty_scene") and bmaps and not node.get("blocking_map_id"):
+            raise ValueError(f"{nid}: 时长 {dur}s > 20s 的长调度节点必须绑定 blocking_map_id（@场景地图）")
+
+        est_refs = len(cids) + (1 if node.get("scene_id") else 0) + (1 if node.get("blocking_map_id") else 0) + int(node.get("extra_ref_count", 0))
+        if est_refs > max_refs:
+            raise ValueError(f"{nid}: 挂载参考图总数 {est_refs} 超过 {vmeta['label']} 单节点上限 {max_refs} 张")
+
+    if is_magi and len(durations) >= 2 and all(d == 15 for d in durations):
+        raise ValueError(f"video_nodes 共 {len(durations)} 个节点全部机械设为 15 秒，违反 MAGI-2 场景驱动动态时长规范")
+
+    target_total = pack.get("target_duration_sec")
+    if target_total:
+        if int(target_total) != sum(durations):
+            raise ValueError(
+                f"video_nodes 时长未闭合：各节点之和 ∑T_i = {sum(durations)} 秒 != target_duration_sec ({target_total} 秒)"
+            )
+
+
 def build_default_pack(args: argparse.Namespace) -> Dict[str, Any]:
     style_key = args.style.upper()
     if style_key not in STYLES:
@@ -389,13 +585,18 @@ def build_default_pack(args: argparse.Namespace) -> Dict[str, Any]:
     ]
 
     vmodel = resolve_video_model(getattr(args, "video_model", None))
+    default_target = {"A": 30, "B1": 15, "B2": 60}.get(args.plan.upper(), 60)
+    target_dur = int(args.target_duration) if getattr(args, "target_duration", 0) else default_target
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "video_mode": "multimodal_reference",
         "video_model": vmodel["label"],
         "video_model_meta": vmodel,
+        "target_duration_sec": target_dur,
+        "shot_style_matrix": SHOT_STYLES,
         "blocking_maps": [],
         "shots": [],
+        "video_nodes": [],
         "project": args.project,
         "company": args.company,
         "year": args.year,
@@ -430,10 +631,15 @@ def compile_character_dual_prompt(char: Dict[str, Any], style_meta: Dict[str, st
 def render_prompts_markdown(pack: Dict[str, Any]) -> str:
     style_meta = pack["style_meta"]
     vmeta = pack.get("video_model_meta") or resolve_video_model(pack.get("video_model"))
+    validate_video_nodes(pack, vmeta)
+
+    target_dur = pack.get("target_duration_sec")
+    dur_label = f" ｜ **目标总片长**：`{target_dur} 秒`（动态节点 `∑T_i == {target_dur}s`）" if target_dur else ""
     lines: List[str] = [
-        f"# {pack['project']} · 全套生图资产提示词清单（零积分预编译版）",
+        f"# {pack['project']} · 全套生图资产与动态节点规划清单（零积分预编译版）",
         "",
-        f"- **所属方案**：`{pack['plan']}` ｜ **视觉画风**：`{pack['style']} {style_meta['name']}` ｜ **目标画幅**：`{pack['aspect']}` ｜ **目标视频模型**：`{vmeta['label']}`（单段参考图上限 `{vmeta['max_ref_images']}` 张）",
+        f"- **所属方案**：`{pack['plan']}` ｜ **视觉画风**：`{pack['style']} {style_meta['name']}` ｜ **目标画幅**：`{pack['aspect']}`{dur_label}",
+        f"- **目标视频模型**：`{vmeta['label']}`（单节点参考图上限 `{vmeta['max_ref_images']}` 张，实战单节点 `2–45 秒` 整数动态时长）",
         f"- **模型说明**：{vmeta['note']}",
         f"- **企业与主题**：`{pack['company']}` — 《{pack['year']} · {pack['theme']}》",
     ]
@@ -441,7 +647,7 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
         lines.append(f"- **嫁接热点锚点**：{pack['hot_topic']}")
     lines.extend(
         [
-            "- **按需生图声明**：本文件仅提供可直接复制的生图提示词与资产规划，尚未调用任何生图模型消耗额度。",
+            "- **按需生图声明**：本文件仅提供可直接复制的生图提示词与资产规划，尚未调用任何生图或生视频模型消耗额度。",
             "",
             "---",
             "",
@@ -485,9 +691,9 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
     lines.extend([
         "---",
         "",
-        "## 二点五、场景俯瞰圆形动线启动图（同场景移动/多人调度时填写 blocking_maps）",
+        "## 二点五、`@场景地图`（场景俯瞰圆形动线启动图 · 多子镜头或 T>20s 长调度必配）",
         "",
-        "采用**两步解耦（推荐）**：先以已审主视角空景生成干净 90° 俯瞰空景底图（零人物/零圆点/零箭头/零文字），再用 `scripts/blocking_map.py render` 精准叠加彩色实心圆（起点）、虚线圆（途经/落点）、平滑箭头与机位视锥，同步产出审稿版（嵌 PDF）与纯净视频参考版（入画布）。同时附一步直出备选提示词。",
+        "采用**两步解耦（推荐）**：先以已审主视角空景生成干净 90° 俯瞰空景底图（零人物/零圆点/零箭头/零文字），再用 `scripts/blocking_map.py render` 精准叠加彩色实心圆（起点）、虚线圆（途经/落点）、平滑箭头与机位视锥，同步产出审稿版（嵌 PDF）与纯净视频参考版（作为 `@场景地图` 入画布）。同时附一步直出备选提示词。",
         "`blocking_maps` 字段：`id`（如 `D01`）、`scene_id`、`title`、`routes`（角色点位与路线描述）、`camera_move`、`topdown_file`、`config_file`、`review_file`、`video_ref_file`。",
         "",
     ])
@@ -535,7 +741,7 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
         ])
 
     lines.extend(["---", "", "## 人物入景分镜图生产（按锁稿镜头填写 shots 后编译）", "",
-                  "先审角色、空景母版与（需要时的）俯瞰圆形动线启动图，再按镜号生成人物入景图；参考图不绑定首尾帧，不依赖上一段视频。",
+                  "先审角色、空景母版与（需要时的）`@场景地图` 俯瞰圆形动线启动图，再按镜号生成人物入景图；参考图不绑定首尾帧，不依赖上一段视频。",
                   "shots 字段：id、scene_id、character_ids、costume（work/gala）、blocking、action、camera、file；可选：blocking_map_id、motion_mode（static/sheet/sequence）、grid（如 1x3/2x2）、keyframes（sequence 串行点位列表）。",
                   "每张生成后将真实路径、版本、依赖和审核状态写入 asset-manifest.json。", ""])
     for shot in pack.get("shots", []):
@@ -625,31 +831,69 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
             ]
         )
 
+    if pack.get("video_nodes"):
+        total_sec = sum(int(n["duration_sec"]) for n in pack["video_nodes"])
+        lines.extend([
+            "---",
+            "",
+            f"## 四、MAGI-2 动态视频节点时长闭合规划表（共 {len(pack['video_nodes'])} 个节点 · `∑T_i = {total_sec} 秒`）",
+            "",
+            "| 节点编号 | 镜头样式 | 动态时长 | 最少时间轴段数 `K` | 空间与出场角色 | 场景叙事摘要 |",
+            "|---|---|---|---|---|---|",
+        ])
+        for idx, node in enumerate(pack["video_nodes"], 1):
+            nid = node.get("id") or f"N{idx:02d}"
+            dur = int(node["duration_sec"])
+            sstyle = str(node["shot_style"]).upper()
+            min_k = max(4, int(math.ceil(dur / 8.0))) if dur > 20 else (1 if dur <= 4 else 2)
+            cids = node.get("character_ids", [])
+            cast_str = "纯空景（0人物）" if node.get("empty_scene") or not cids else ", ".join(cids)
+            sc_str = node.get("scene_id", "-")
+            if node.get("blocking_map_id"):
+                sc_str += f" + {node['blocking_map_id']}(@场景地图)"
+            lines.append(
+                f"| `{nid}` | `{sstyle}` {SHOT_STYLES[sstyle]['name']} | `{dur}s` | `{min_k} 段` | `{sc_str}` / `{cast_str}` | {node.get('summary', '')} |"
+            )
+        lines.append("")
+
     return "\n".join(lines).rstrip() + "\n"
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="CS 年会视频资产建档与多风格生图提示词编译器")
+    parser = argparse.ArgumentParser(description="CS 年会视频资产建档、动态节点定量反推与多风格生图提示词编译器")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_styles = sub.add_parser("styles", help="列出内置 S1-S5 视觉风格与行业原型")
+    p_styles = sub.add_parser("styles", help="列出内置视觉画风 S1-S5、镜头样式 S0-S5 与行业原型")
     p_styles.add_argument("--json", action="store_true", help="以 JSON 输出")
+
+    p_calc = sub.add_parser("calc-duration", help="按角色台词/旁白字数、语速档位与动作留白定量反推 MAGI-2 节点整数时长（2–45s）与推荐镜头样式 S0-S5")
+    p_calc.add_argument("--dialogue-text", default="", help="本节点角色台词原文（自动统计有效发声字数）")
+    p_calc.add_argument("--dialogue-chars", type=int, default=0, help="直接指定角色台词字数（未传 --dialogue-text 时生效）")
+    p_calc.add_argument("--pace", choices=["fast", "normal", "warm"], default="normal", help="角色语速档位：fast=4.2字/s，normal=3.8字/s，warm=3.4字/s")
+    p_calc.add_argument("--rate", type=float, default=0.0, help="自定义角色语速（字/秒，覆盖 --pace）")
+    p_calc.add_argument("--narration-text", default="", help="本节点错开的独立旁白原文")
+    p_calc.add_argument("--narration-chars", type=int, default=0, help="直接指定错开旁白字数")
+    p_calc.add_argument("--action-sec", type=float, default=3.0, help="纯动作/调度/听者反应留白秒数（默认 3.0）")
+    p_calc.add_argument("--buffer-sec", type=float, default=1.0, help="首尾衔接缓冲秒数（默认 1.0）")
+    p_calc.add_argument("--empty-scene", action="store_true", help="是否为纯空景/落版镜头（S1）")
+    p_calc.add_argument("--json", action="store_true", help="以 JSON 输出核算结果")
 
     p_init = sub.add_parser("init", help="初始化项目 gala-pack.json")
     p_init.add_argument("--project", required=True, help="项目名称")
     p_init.add_argument("--company", default="有温度科技有限公司", help="客户或样片公司名称")
     p_init.add_argument("--year", default="2027 羊年", help="年份或生肖届次")
     p_init.add_argument("--theme", default="羊光之下，皆是主角", help="年会主标题口号")
-    p_init.add_argument("--plan", choices=["A", "B1", "B2", "a", "b1", "b2"], default="B2", help="方案类型：A公域获客 / B1逼单Demo / B2成交全流程手册")
-    p_init.add_argument("--style", default="S1", help="视觉风格 S1-S5")
+    p_init.add_argument("--plan", choices=["A", "B1", "B2", "a", "b1", "b2"], default="B2", help="方案类型：A公域获客 / B1逼单15s预告 / B2成交全流程手册")
+    p_init.add_argument("--style", default="S1", help="视觉画风 S1-S5")
     p_init.add_argument("--industry", choices=["tech", "trade"], default="tech", help="预设行业原型（可在生成 JSON 后自由增改）")
     p_init.add_argument("--cast-count", type=int, default=0, help="截取角色数量（0为使用该行业默认全员）")
-    p_init.add_argument("--aspect", choices=["16:9", "9:16", "21:9"], default="16:9", help="目标画幅")
-    p_init.add_argument("--video-model", default="", help="目标视频模型（如 magi-2 / seedance-2.0；不传时优先读 $CS_NH_VIDEO_MODEL 或 ~/.config/cs-nh-skill/local-prefs.json，默认 Seedance 2.0）")
+    p_init.add_argument("--aspect", choices=SUPPORTED_ASPECTS, default="16:9", help="目标画幅（支持 16:9/9:16/21:9/4:3/3:4/1:1）")
+    p_init.add_argument("--target-duration", type=int, default=0, help="目标总片长秒数（如 15/30/60/90/135；0 则按方案自动填入默认值）")
+    p_init.add_argument("--video-model", default="", help="目标视频模型（默认 magi-2；兼容 seedance-2.0；亦可由 $CS_NH_VIDEO_MODEL 或 ~/.config/cs-nh-skill/local-prefs.json 配置）")
     p_init.add_argument("--hot-topic", default="", help="方案A嫁接的当下热点/热梗")
     p_init.add_argument("--out", required=True, help="输出 JSON 文件路径")
 
-    p_render = sub.add_parser("render-prompts", help="将 gala-pack.json 编译为全套生图提示词 Markdown")
+    p_render = sub.add_parser("render-prompts", help="校验并编译 gala-pack.json 为全套生图与节点规划 Markdown")
     p_render.add_argument("pack_json", help="输入的 gala-pack.json 路径")
     p_render.add_argument("--out", required=True, help="输出 Markdown 路径")
 
@@ -657,14 +901,43 @@ def main() -> int:
 
     if args.cmd == "styles":
         payload = {
-            "styles": {k: {"code": v["code"], "name": v["name"], "video_spec": v["video_spec"]} for k, v in STYLES.items()},
+            "visual_styles": {k: {"code": v["code"], "name": v["name"], "video_spec": v["video_spec"]} for k, v in STYLES.items()},
+            "shot_styles": SHOT_STYLES,
             "industries": list(INDUSTRY_PRESETS.keys()),
+            "video_models": VIDEO_MODELS,
         }
         if args.json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
         else:
+            print("=== 视觉画风矩阵（S1–S5）===")
             for k, v in STYLES.items():
-                print(f"{k} ({v['code']}): {v['name']} -> {v['video_spec']}")
+                print(f"  {k} ({v['code']}): {v['name']} -> {v['video_spec']}")
+            print("\n=== MAGI-2 动态节点镜头样式矩阵（S0–S5，0–45s）===")
+            for k, v in SHOT_STYLES.items():
+                print(f"  {k} ({v['min_sec']}–{v['max_sec']}s): {v['name']} -> {v['desc']}")
+        return 0
+
+    if args.cmd == "calc-duration":
+        d_chars = count_spoken_chars(args.dialogue_text) if args.dialogue_text else max(0, args.dialogue_chars)
+        n_chars = count_spoken_chars(args.narration_text) if args.narration_text else max(0, args.narration_chars)
+        res = estimate_node_duration(
+            dialogue_chars=d_chars,
+            pace=args.pace,
+            custom_rate=args.rate if args.rate > 0 else None,
+            narration_chars=n_chars,
+            action_sec=args.action_sec,
+            buffer_sec=args.buffer_sec,
+            empty_scene=args.empty_scene,
+        )
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(
+                f"定量反推结果：推荐节点时长 = {res['recommended_duration_sec']} 秒（原始核算 {res['raw_total_sec']}s）｜"
+                f"推荐镜头样式 = {res['primary_shot_style']}｜最少时间轴段数 K >= {res['min_timeline_stages']}"
+            )
+            if res["overflow_45s"]:
+                print("  [WARN] 原始核算超过 MAGI-2 单节点 45 秒上限，请拆分为 2 个相邻视频节点！")
         return 0
 
     if args.cmd == "init":
@@ -672,18 +945,25 @@ def main() -> int:
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"[OK] 已初始化资产档案：{out_path}（风格={pack['style']}，视频模型={pack['video_model']}，角色数={len(pack['characters'])}）")
+        print(
+            f"[OK] 已初始化资产档案：{out_path}（画风={pack['style']}，视频模型={pack['video_model']}，"
+            f"目标总片长={pack['target_duration_sec']}s，角色数={len(pack['characters'])}）"
+        )
         return 0
 
     if args.cmd == "render-prompts":
-        pack_path = Path(args.pack_json)
-        pack = json.loads(pack_path.read_text(encoding="utf-8"))
-        md = render_prompts_markdown(pack)
-        out_path = Path(args.out)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(md, encoding="utf-8")
-        print(f"[OK] 已编译生图提示词清单：{out_path}")
-        return 0
+        try:
+            pack_path = Path(args.pack_json)
+            pack = json.loads(pack_path.read_text(encoding="utf-8"))
+            md = render_prompts_markdown(pack)
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(md, encoding="utf-8")
+            print(f"[OK] 已编译生图与动态节点清单：{out_path}")
+            return 0
+        except Exception as exc:
+            print(f"[ERROR] 编译失败：{exc}", file=sys.stderr)
+            return 1
 
     return 1
 

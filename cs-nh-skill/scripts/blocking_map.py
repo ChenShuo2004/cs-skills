@@ -126,10 +126,20 @@ def make_sample_config(
     }
 
 
+SUPPORTED_ASPECTS: Dict[str, Tuple[int, int]] = {
+    "16:9": (1600, 900),
+    "9:16": (900, 1600),
+    "21:9": (1680, 720),
+    "4:3": (1440, 1080),
+    "3:4": (1080, 1440),
+    "1:1": (1200, 1200),
+}
+
+
 def validate_config(cfg: Dict[str, Any]) -> List[str]:
     errors: List[str] = []
-    if cfg.get("aspect", "16:9") not in ("16:9", "9:16"):
-        errors.append(f"aspect 必须为 16:9 或 9:16，当前为 {cfg.get('aspect')!r}")
+    if cfg.get("aspect", "16:9") not in SUPPORTED_ASPECTS:
+        errors.append(f"aspect 必须为 {' / '.join(SUPPORTED_ASPECTS.keys())} 之一，当前为 {cfg.get('aspect')!r}")
     actors = cfg.get("actors", [])
     if not actors:
         errors.append("actors 不能为空，至少需要 1 个角色及其点位。")
@@ -223,10 +233,7 @@ def render_svg(cfg: Dict[str, Any], base_dir: Path, mode: str = "review") -> Tup
       - "video":  去顶底栏与中文小注，仅保留俯瞰底图 + 彩色实心/虚线圆 + 简洁代号 + 箭头（喂全能参考用）
     """
     aspect = cfg.get("aspect", "16:9")
-    if aspect == "9:16":
-        w, h = 900, 1600
-    else:
-        w, h = 1600, 900
+    w, h = SUPPORTED_ASPECTS.get(aspect, (1600, 900))
 
     is_review = mode == "review"
     top_h = 74 if is_review else 0
@@ -619,7 +626,7 @@ def main() -> int:
     p_init.add_argument("--id", default="D01", help="资产编号，如 D01")
     p_init.add_argument("--scene-id", default="s01_office", help="关联的已审空景 ID")
     p_init.add_argument("--title", default="办公室场景俯瞰圆形动线启动图", help="标题")
-    p_init.add_argument("--aspect", choices=["16:9", "9:16"], default="16:9")
+    p_init.add_argument("--aspect", choices=list(SUPPORTED_ASPECTS.keys()), default="16:9")
     p_init.add_argument("--out", required=True, help="输出 JSON 路径")
 
     p_render = sub.add_parser("render", help="按 JSON 渲染俯瞰圆形动线启动图（SVG / PNG）")

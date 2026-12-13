@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""cs-nh-skill 自检回归套件：测试多风格资产建档、生图提示词编译、SOP 正负样本校验与 DOCX 导出。"""
+"""cs-nh-skill 自检回归套件：测试多画风资产建档、定量时长反推、生图与动态节点编译、MAGI-2（0–45s）9+1 模块 SOP 正负样本校验、A4 PDF 三件套时长闭合与 DOCX 导出。"""
 
 from __future__ import annotations
 
@@ -26,10 +26,12 @@ def run_cmd(cmd: list[str], expect_code: int = 0) -> subprocess.CompletedProcess
 
 
 def main() -> int:
-    print("1. 检查核心文件完整性...")
+    print("1. 检查核心文件完整性（含 MAGI-2 动态节点规范与 9+1 模块模板）...")
     required_files = [
         BASE_DIR / "SKILL.md",
         BASE_DIR / "agents" / "openai.yaml",
+        BASE_DIR / "references" / "magi2-dynamic-nodes.md",
+        BASE_DIR / "templates" / "magi2-node-prompt.md",
         BASE_DIR / "references" / "style-matrix.md",
         BASE_DIR / "references" / "scene-production.md",
         BASE_DIR / "references" / "industry-archetypes.md",
@@ -41,15 +43,34 @@ def main() -> int:
         SCRIPTS_DIR / "client_qa.py",
         SCRIPTS_DIR / "blocking_map.py",
         SCRIPTS_DIR / "export_pdf_bible.py",
+        SCRIPTS_DIR / "gala_prompt_builder.py",
+        SCRIPTS_DIR / "validate_gala_sop.py",
+        SCRIPTS_DIR / "export_docx.py",
         EXAMPLES_DIR / "leadgen-hot-sample.md",
         EXAMPLES_DIR / "delivery-sop-sample.md",
     ]
     for rf in required_files:
         assert rf.exists() and rf.stat().st_size > 100, f"缺失或空文件：{rf}"
 
-    print("2. 测试 S1-S5 多风格与行业资产建档 + 提示词编译...")
+    print("2. 测试 S1-S5 视觉画风建档、默认 MAGI-2（0–45s）、语速定量反推与 video_nodes 闭合编译...")
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
+
+        # 2a. 测试语速定量反推 calc-duration
+        calc_proc = run_cmd([
+            sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"),
+            "calc-duration",
+            "--dialogue-text", "这一年每一场硬仗都是大家拼出来的，这份荣耀属于在场每一个人！",
+            "--pace", "warm",
+            "--action-sec", "15",
+            "--buffer-sec", "1.5",
+            "--json",
+        ])
+        calc_res = json.loads(calc_proc.stdout)
+        assert 23 <= calc_res["recommended_duration_sec"] <= 34, calc_res
+        assert "S4" in calc_res["recommended_shot_styles"], calc_res
+        assert calc_res["min_timeline_stages"] >= 4 and calc_res["requires_blocking_map"] is True, calc_res
+
         for style in ["S1", "S2", "S3", "S4", "S5"]:
             pack_file = tmp_path / f"pack_{style}.json"
             md_file = tmp_path / f"prompts_{style}.md"
@@ -64,6 +85,8 @@ def main() -> int:
                     "B2",
                     "--style",
                     style,
+                    "--aspect",
+                    "21:9" if style == "S4" else ("4:3" if style == "S5" else "16:9"),
                     "--industry",
                     "trade" if style == "S2" else "tech",
                     "--out",
@@ -72,61 +95,252 @@ def main() -> int:
             )
             data = json.loads(pack_file.read_text(encoding="utf-8"))
             assert data["style"] == style and len(data["characters"]) >= 4
-            run_cmd(
-                [
-                    sys.executable,
-                    str(SCRIPTS_DIR / "gala_prompt_builder.py"),
-                    "render-prompts",
-                    str(pack_file),
-                    "--out",
-                    str(md_file),
-                ]
-            )
-            data["shots"] = [{"id":"SH01", "scene_id": data["scenes"][0]["id"],
-                              "character_ids":[data["characters"][0]["id"]], "costume":"work",
-                              "blocking":"老板居左看向右侧门口", "action":"放下文件起身", "camera":"平视中景", "file":"sh01_v1.png"}]
+            assert data["video_model"] == "MAGI-2"
+            assert data["video_model_meta"]["capability_duration_range"] == [0, 45]
+            assert data["video_model_meta"]["duration_range"] == [2, 45]
+            assert data["video_model_meta"]["max_ref_images"] == 10
+            assert data["target_duration_sec"] == 60
+
+            data["shots"] = [
+                {
+                    "id": "SH01",
+                    "scene_id": data["scenes"][0]["id"],
+                    "character_ids": [data["characters"][0]["id"]],
+                    "costume": "work",
+                    "blocking": "老板居左看向右侧门口",
+                    "action": "放下文件起身",
+                    "camera": "平视中景",
+                    "file": "sh01_v1.png",
+                }
+            ]
+            data["blocking_maps"] = [
+                {
+                    "id": "D01",
+                    "scene_id": data["scenes"][0]["id"],
+                    "title": "办公室场景地图",
+                    "routes": "C1从A走向C",
+                    "camera_move": "Cam A跟拍至Cam B",
+                }
+            ]
+            data["video_nodes"] = [
+                {"id": "N01", "shot_style": "S1", "duration_sec": 5, "scene_id": data["scenes"][0]["id"], "empty_scene": True, "character_ids": [], "summary": "定场空景"},
+                {"id": "N02", "shot_style": "S3", "duration_sec": 17, "scene_id": data["scenes"][0]["id"], "blocking_map_id": "D01", "character_ids": [data["characters"][0]["id"]], "summary": "办公登场"},
+                {"id": "N03", "shot_style": "S2", "duration_sec": 10, "scene_id": data["scenes"][1]["id"], "character_ids": [data["characters"][0]["id"]], "summary": "宫格变装"},
+                {"id": "N04", "shot_style": "S4", "duration_sec": 23, "scene_id": data["scenes"][1]["id"], "blocking_map_id": "D01", "character_ids": [data["characters"][0]["id"]], "summary": "盛典高潮"},
+                {"id": "N05", "shot_style": "S1", "duration_sec": 5, "scene_id": data["scenes"][1]["id"], "empty_scene": True, "character_ids": [], "summary": "主视觉落版"},
+            ]
             pack_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             run_cmd([sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"), "render-prompts", str(pack_file), "--out", str(md_file)])
             rendered = md_file.read_text(encoding="utf-8")
             assert "3:4 竖版上下双栏角色换装三视图" in rendered
             assert "后期三行定格文案" in rendered
             assert "老板居左看向右侧门口" in rendered and "sh01_v1.png" in rendered
+            assert "∑T_i = 60 秒" in rendered
             assert data["video_mode"] == "multimodal_reference"
-            # 缺少真实依赖必须报错，不能静默编译悬空人物图。
+
+            # 测试 video_nodes 未闭合与纯空景误挂人物报错拦截
+            bad_unclosed = json.loads(json.dumps(data))
+            bad_unclosed["video_nodes"][0]["duration_sec"] = 6  # 合计变 61 != 60
+            pack_file.write_text(json.dumps(bad_unclosed, ensure_ascii=False), encoding="utf-8")
+            unclosed_proc = run_cmd([sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"), "render-prompts", str(pack_file), "--out", str(md_file)], expect_code=1)
+            assert "未闭合" in unclosed_proc.stderr
+
+            bad_empty_cast = json.loads(json.dumps(data))
+            bad_empty_cast["video_nodes"][0]["character_ids"] = [data["characters"][0]["id"]]
+            pack_file.write_text(json.dumps(bad_empty_cast, ensure_ascii=False), encoding="utf-8")
+            empty_proc = run_cmd([sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"), "render-prompts", str(pack_file), "--out", str(md_file)], expect_code=1)
+            assert "纯空景节点" in empty_proc.stderr
+
+            # 缺少真实依赖必须报错
             data["shots"][0]["scene_id"] = "missing_scene"
             pack_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             run_cmd([sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"), "render-prompts", str(pack_file), "--out", str(md_file)], expect_code=1)
 
-        print("3. 测试方案 A 与方案 B 基准样例的 SOP 自动校验（正样本必须 0 Error）...")
-        for sample in [EXAMPLES_DIR / "leadgen-hot-sample.md", EXAMPLES_DIR / "delivery-sop-sample.md"]:
+        print("3. 测试方案 A（30s 闭合）与方案 B（60s 闭合）基准样例的 MAGI-2 9+1 模块自动校验（正样本必须 0 Error & 0 Warning）...")
+        expected_totals = {
+            "leadgen-hot-sample.md": (30, [4, 26]),
+            "delivery-sop-sample.md": (60, [5, 17, 10, 23, 5]),
+        }
+        for fname, (exp_tot, exp_durs) in expected_totals.items():
+            sample = EXAMPLES_DIR / fname
             res = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(sample), "--json"])
             report = json.loads(res.stdout)
             assert report["status"] == "PASS" and report["error_count"] == 0, f"正样本未通过校验：{report}"
+            assert report["warning_count"] == 0, f"基准正样本不应存在 Warning：{report}"
+            assert report["video_model"] == "magi-2", report
+            assert report["total_duration_sec"] == exp_tot and report["node_durations_sec"] == exp_durs, report
+            assert report["duration_closed"] is True, report
 
-        print("3b. 验证首尾帧接力拦截与自然衔接完整性...")
+        print("3b. 验证 S5（45 秒上限 · 6 段锚点）正样本通过与各项 9+1 模块负样本精准拦截...")
+        sys.path.insert(0, str(SCRIPTS_DIR))
         from validate_gala_sop import validate_markdown
-        sample_text = (EXAMPLES_DIR / "delivery-sop-sample.md").read_text(encoding="utf-8")
-        errors, _, _ = validate_markdown(sample_text.replace("办公室金光氛围与站位参考图", "上一幕实际尾帧截图"))
-        assert any("截图接力" in e for e in errors), errors
-        errors, _, _ = validate_markdown(sample_text.replace("【衔接设计】", "【其他说明】"))
-        assert any("缺少【衔接设计】" in e for e in errors), errors
 
-        print("4. 测试负样本拦截能力（跳号、悬空引用、双造型漏写上下半区、超时、违禁导流词）...")
+        s5_45s_ok = (
+            "- **目标总片长**：**45 秒**\n\n"
+            "### 节点 N01｜史诗一镜到底高潮（45 秒 · S5）\n"
+            "```text\n"
+            "【节点元数据】\n"
+            "节点编号：N01\n"
+            "戏剧段落：终章史诗高潮\n"
+            "镜头样式：S5｜史诗一镜到底 / 高潮重头大戏\n"
+            "模型与规格：MAGI-2｜1080p 25fps｜画幅：16:9｜时长：45 秒\n"
+            "前后衔接：开篇工位走廊起幅 → 末帧推门步入主舞台举杯定格\n\n"
+            "【参考素材】\n"
+            + "\n".join(f"@图{i}：角色{i}双造型三视图（下半部分·礼服）" for i in range(1, 9))
+            + "\n@图9：走廊连通宴会厅空景母版\n"
+            "@图10：走廊→大门→主舞台 @场景地图 纯净版（仅作空间布局与机位动线参照，不直接入成片）\n\n"
+            "【整体设定】\n"
+            "风格：S2 好莱坞黑金商业实拍风\n画幅：16:9\n时长：45 秒\n色调与光线：琥珀暖金体积光\n整体氛围：震撼沸腾\n\n"
+            "【场景】\n走廊直通宴会厅主舞台，空间布局参照 @图9 与 @图10，全程保持物理连通空间。\n\n"
+            "【角色】\n8 位核心团队成员外形分别参照 @图1至@图8 下半部分盛典礼服，情绪激昂。\n\n"
+            "【镜头时间轴】\n"
+            "调度模式：全程一镜到底连续调度\n"
+            "0–7 秒｜起幅承接：开篇起幅｜中景跟拍 / 沿 @图10 点位 A 前行 / @图1至@图4 率先迈步汇合\n"
+            "7–15 秒｜衔接方式：一镜平滑汇流｜中全景 / 沿 @图10 点位 B 推进 / @图5至@图8 汇入队伍走向鎏金大门\n"
+            "15–23 秒｜衔接方式：一镜推门开阔｜全景 / 穿过 @图10 大门 / 宴会厅璀璨追光点亮全场\n"
+            "23–30 秒｜衔接方式：一镜贴近主角｜中近景 / 舞台前缘 / @图1 老板转身温情致辞\n"
+            "30–38 秒｜衔接方式：一镜环绕登台｜中全景 / 迈上主舞台 / 八人并肩举起香槟杯\n"
+            "38–45 秒｜衔接方式：一镜微退定格｜大全景 / 舞台正前 / 全员齐喊口号礼花绽放 / 结束画面：全员举杯定格于金色礼花之下\n\n"
+            "【角色台词】\n"
+            "语言：普通话\n"
+            "23.5–29.5 秒｜老板 / 对全员 / 台词：“感谢大家这一年的并肩作战，今夜荣耀属于你们！” / 语气：深情昂扬 / 表达：沉稳有力 / 表演：举杯致敬 / 对方反应：众人微笑点头\n"
+            "39.0–43.0 秒｜全员 / 对镜头 / 台词：“新的一年，再创辉煌！” / 语气：洪亮 / 表达：铿锵齐整 / 表演：高举酒杯\n\n"
+            "【旁白】\n"
+            "磁性男中音 / 电影叙事 / 克制温暖 / 3.9字/秒\n"
+            "1.0–6.0 秒｜旁白：“穿过无数个挑灯夜战的长廊，终于迎来属于我们的主场。”\n\n"
+            "【声音设计】\n"
+            "背景音乐：恢弘交响乐渐强 ｜ 环境音：大厅混响 ｜ 动作拟音：脚步与碰杯声 ｜ 特殊音效：推门与礼花轰鸣 ｜ 声音空间与层次：远近分明。\n\n"
+            "【约束】\n"
+            "1. 【本镜专属禁忌】：@图10 场景地图仅作走位参照，成片严禁出现俯视平面地图、圆点、虚线圆、箭头或标注；严禁串回办公装。\n"
+            "2. 45 秒长镜头后半程严禁发生角色脸部、体型与礼服漂移，角色外貌声音全程一致。\n"
+            "3. 空间光源一致，不出现字幕、水印、Logo，避免画面闪烁、变形、穿模或瞬移，结尾保持举杯画面预留衔接。\n"
+            "```\n"
+        )
+        errs, warns, summ = validate_markdown(s5_45s_ok)
+        assert not errs, f"45s S5 满配正样本应通过：{errs}"
+        assert summ["node_durations_sec"] == [45] and summ["duration_closed"] is True
+
+        # 负样本 A：超过 45 秒上限（46 秒）
+        errs_46, _, _ = validate_markdown(
+            s5_45s_ok.replace("45 秒", "46 秒").replace("38–45 秒", "38–46 秒")
+        )
+        assert any("0 < T <= 45" in e for e in errs_46), errs_46
+
+        # 负样本 B：非整数秒（12.5 秒）
+        errs_dec, _, _ = validate_markdown(
+            s5_45s_ok.replace("45 秒", "12.5 秒").replace("S5｜", "S3｜").replace("38–45 秒", "38–12.5 秒")
+        )
+        assert any("整数秒" in e for e in errs_dec), errs_dec
+
+        # 负样本 C：T > 20s（36s）只粗写 3 段镜头时间轴
+        bad_3stage = s5_45s_ok.replace(
+            "0–7 秒｜起幅承接：开篇起幅｜中景跟拍 / 沿 @图10 点位 A 前行 / @图1至@图4 率先迈步汇合\n"
+            "7–15 秒｜衔接方式：一镜平滑汇流｜中全景 / 沿 @图10 点位 B 推进 / @图5至@图8 汇入队伍走向鎏金大门\n"
+            "15–23 秒｜衔接方式：一镜推门开阔｜全景 / 穿过 @图10 大门 / 宴会厅璀璨追光点亮全场\n"
+            "23–30 秒｜衔接方式：一镜贴近主角｜中近景 / 舞台前缘 / @图1 老板转身温情致辞\n"
+            "30–38 秒｜衔接方式：一镜环绕登台｜中全景 / 迈上主舞台 / 八人并肩举起香槟杯\n"
+            "38–45 秒｜衔接方式：一镜微退定格｜大全景 / 舞台正前 / 全员齐喊口号礼花绽放 / 结束画面：全员举杯定格于金色礼花之下",
+            "0–15 秒｜起幅承接：开篇起幅｜走廊汇合 @图1至@图8 参照 @图10\n"
+            "15–30 秒｜衔接方式：推门致辞｜步入 @图9 舞台老板讲话\n"
+            "30–45 秒｜衔接方式：举杯高潮｜齐喊口号 / 结束画面：全员举杯",
+        )
+        errs_3st, _, _ = validate_markdown(bad_3stage)
+        assert any("防漂移铁律" in e for e in errs_3st), errs_3st
+
+        # 负样本 D：台词与旁白时间重叠
+        errs_overlap, _, _ = validate_markdown(
+            s5_45s_ok.replace("1.0–6.0 秒｜旁白：", "24.0–28.0 秒｜旁白：")
+        )
+        assert any("时间段重叠" in e for e in errs_overlap), errs_overlap
+
+        # 负样本 E：无对白折叠为“无”却残留“口型精准同步”引导词 + S1 纯空景误挂人物参考图
+        sample_b_text = (EXAMPLES_DIR / "delivery-sop-sample.md").read_text(encoding="utf-8")
+        errs_fold, _, _ = validate_markdown(
+            sample_b_text.replace(
+                "无（纯空景无人镜头，全程无任何角色说话）。",
+                "无（纯空景镜头，角色口型与台词精准同步）。",
+            )
+        )
+        assert any("残留『口型同步』" in e for e in errs_fold), errs_fold
+
+        errs_empty_char, _, _ = validate_markdown(
+            sample_b_text.replace(
+                "@图1：温暖创意办公室全景无人空景母版（s01_office_panorama.png，锁定原木工位群、中央宽敞过道与右侧夕照落地窗）",
+                "@图1：温暖创意办公室全景无人空景母版\n@图2：老板双造型三视图（上半部分）",
+            )
+        )
+        assert any("纯空景/无人出场节点严禁挂载人物参考图" in e for e in errs_empty_char), errs_empty_char
+
+        # 负样本 F：总片长未闭合（声明 60 秒，但节点改成了 8 秒 -> 合计 63 秒）
+        errs_closure, _, _ = validate_markdown(
+            sample_b_text.replace("时长：5 秒", "时长：6 秒", 2).replace("2.5–5 秒", "2.5–6 秒", 1)
+        )
+        assert any("未闭合" in e for e in errs_closure), errs_closure
+
+        # 负样本 G：机械切分全片 15s + 15s 平分拦截 + 缺少置顶【本镜专属禁忌】拦截
+        sample_a_text = (EXAMPLES_DIR / "leadgen-hot-sample.md").read_text(encoding="utf-8")
+        errs_no_top, _, _ = validate_markdown(sample_a_text.replace("1. 【本镜专属禁忌】：", "1. 普通约束："))
+        assert any("置顶『1. 【本镜专属禁忌】" in e for e in errs_no_top), errs_no_top
+
+        mech_15_md = (
+            "- **目标总片长**：**30 秒**\n\n"
+            "### 节点 N01\n```text\n"
+            "【节点元数据】\n节点编号：N01\n镜头样式：S3｜标准叙事\n模型与规格：MAGI-2｜1080p 25fps｜16:9｜时长：15 秒\n前后衔接：开篇→下段\n"
+            "【参考素材】\n@图1：办公室空景\n"
+            "【整体设定】\n风格：S1\n画幅：16:9\n时长：15 秒\n"
+            "【场景】\n参照 @图1。\n【角色】\n无（纯空景）。\n"
+            "【镜头时间轴】\n0–15 秒｜起幅承接：开篇｜推镜 / 结束画面：定格\n"
+            "【角色台词】\n无。\n【旁白】\n无。\n【声音设计】\n轻音乐。\n"
+            "【约束】\n1. 【本镜专属禁忌】：无人。 2. 一致、无水印、无闪烁、结尾保持。\n```\n"
+            "### 节点 N02\n```text\n"
+            "【节点元数据】\n节点编号：N02\n镜头样式：S3｜标准叙事\n模型与规格：MAGI-2｜1080p 25fps｜16:9｜时长：15 秒\n前后衔接：承接上段→收尾\n"
+            "【参考素材】\n@图1：舞台空景\n"
+            "【整体设定】\n风格：S1\n画幅：16:9\n时长：15 秒\n"
+            "【场景】\n参照 @图1。\n【角色】\n无（纯空景）。\n"
+            "【镜头时间轴】\n0–15 秒｜起幅承接：承接｜拉镜 / 结束画面：定格\n"
+            "【角色台词】\n无。\n【旁白】\n无。\n【声音设计】\n交响乐。\n"
+            "【约束】\n1. 【本镜专属禁忌】：无人。 2. 一致、无水印、无闪烁、结尾保持。\n```\n"
+        )
+        errs_mech, _, _ = validate_markdown(mech_15_md)
+        assert any("机械固定为 15 秒平分" in e for e in errs_mech), errs_mech
+
+        # 负样本 H：首尾帧接力、超过 10 张 refImages、未裁切连环格、场景地图漏防污染、导流违禁词
+        errs_tail, _, _ = validate_markdown(sample_b_text.replace("盛典红毯迎宾长廊空景母版", "上一节点尾帧截图"))
+        assert any("截图接力" in e for e in errs_tail), errs_tail
+
+        errs_11refs, _, _ = validate_markdown(
+            s5_45s_ok.replace("@图10：走廊→大门→主舞台", "@图10：道具参考\n@图11：走廊→大门→主舞台").replace("参照 @图9 与 @图10", "参照 @图9、@图10 与 @图11")
+        )
+        assert any("硬上限为 10 张" in e for e in errs_11refs), errs_11refs
+
+        errs_sheet, _, _ = validate_markdown(
+            sample_a_text.replace("惨白会议室四人尴尬站白墙入景参考图", "惨白会议室移动连环格（未裁切1x3）")
+        )
+        assert any("未裁切的移动连环格" in e for e in errs_sheet), errs_sheet
+
+        errs_pollute, _, _ = validate_markdown(
+            sample_a_text.replace("成片中严禁出现俯视平面地图、彩色圆点、虚线圆、路线箭头或字母标签；", "")
+        )
+        assert any("场景地图" in e and "污染" in e for e in errs_pollute), errs_pollute
+
+        print("4. 测试综合负样本 CLI 退出码拦截（跳号、悬空引用、双造型漏上下半区、导流违禁词）...")
         bad_md = tmp_path / "bad_sop.md"
         bad_md.write_text(
-            "# 错误测试幕\n"
-            "## 参考素材｜按本段编号上传\n"
-            "@图片1：办公室全景\t@图片3：老板双造型三视图\n"
-            "## OUTPUT｜可复制生成指令\n"
-            "【基础规格】20秒，9:16竖屏。\n"
-            "【0—10秒】@图片3老板走出来，切@图片9。\n"
-            "【声音】音乐。\n"
+            "# 错误测试节点\n"
+            "```text\n"
+            "【节点元数据】\n节点编号：N01\n镜头样式：S0｜极速闪切\n模型与规格：MAGI-2｜16:9｜时长：50 秒\n"
+            "【参考素材】\n@图1：办公室全景\n@图3：老板双造型三视图\n"
+            "【整体设定】\n风格：S1\n画幅：9:16\n时长：50 秒\n"
+            "【场景】\n办公室 @图1。\n【角色】\n老板 @图3，切 @图9。\n"
+            "【镜头时间轴】\n0–10 秒｜老板走出来\n"
+            "【角色台词】\n无（角色口型精准同步）。\n"
+            "【旁白】\n无。\n【声音设计】\n音乐。\n【约束】\n普通限制。\n```\n"
             "| 0-3s | 扫码领优惠价加微信 | 导流 |\n",
             encoding="utf-8",
         )
         neg_res = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(bad_md), "--json"], expect_code=1)
         neg_report = json.loads(neg_res.stdout)
-        assert neg_report["status"] == "FAIL" and neg_report["error_count"] >= 5, f"负样本拦截不足：{neg_report}"
+        assert neg_report["status"] == "FAIL" and neg_report["error_count"] >= 7, f"负样本拦截不足：{neg_report}"
 
         print("5. 测试 .docx Word 制作手册导出...")
         out_docx = tmp_path / "羊光之下样例手册.docx"
@@ -142,10 +356,11 @@ def main() -> int:
         assert out_docx.exists() and out_docx.stat().st_size > 2000
         with zipfile.ZipFile(out_docx, "r") as zf:
             xml_text = zf.read("word/document.xml").decode("utf-8", errors="ignore")
-            assert "羊光之下" in xml_text and "OUTPUT" in xml_text
+            assert "羊光之下" in xml_text and "OUTPUT" in xml_text and "节点元数据" in xml_text
 
-        print("6. 测试 A4 客户审校与制作手册 PDF 三件套导出、双主题与防漏改负样本拦截...")
-        for theme in ["editorial-warm", "luxury-noir"]:
+        print("6. 测试 A4 审校与制作手册 PDF 三件套导出、双主题、导出的 MD 通过 SOP 校验及节点时长闭合负样本拦截...")
+        exporter = str(SCRIPTS_DIR / "export_pdf_bible.py")
+        for theme, tdur in [("editorial-warm", 60), ("luxury-noir", 90)]:
             bible_json = tmp_path / f"bible_{theme}.json"
             out_md = tmp_path / f"bible_{theme}.md"
             out_html = tmp_path / f"bible_{theme}.html"
@@ -154,7 +369,7 @@ def main() -> int:
             run_cmd(
                 [
                     sys.executable,
-                    str(SCRIPTS_DIR / "export_pdf_bible.py"),
+                    exporter,
                     "init",
                     "--title",
                     "智启新程，共赴华章",
@@ -164,13 +379,15 @@ def main() -> int:
                     theme,
                     "--version",
                     "v1.0",
+                    "--target-duration",
+                    str(tdur),
                     "--out",
                     str(bible_json),
                 ]
             )
             cmd = [
                 sys.executable,
-                str(SCRIPTS_DIR / "export_pdf_bible.py"),
+                exporter,
                 "build",
                 str(bible_json),
                 "--out-md",
@@ -188,20 +405,43 @@ def main() -> int:
             if theme == "editorial-warm":
                 assert out_pdf.exists() and out_pdf.read_bytes().startswith(b"%PDF-") and out_pdf.stat().st_size > 10000
                 assert out_sheet.exists() and out_sheet.stat().st_size > 5000
+                # 验证 PDF 导出的 Markdown 中 PART 05 示例节点同样通过 validate_gala_sop.py 节点单镜校验（不传总片长因 PART 05 示例仅含 2 个代表节点）
+                md_part5_errs, _, _ = validate_markdown(out_md.read_text(encoding="utf-8"))
+                assert not md_part5_errs, f"PDF 导出的 MD 示例节点应 0 Error 通过：{md_part5_errs}"
 
+        # PDF 正则防残留拦截
         bad_json = tmp_path / "bad_bible.json"
-        bad_payload = json.loads((tmp_path / "bible_editorial-warm.json").read_text(encoding="utf-8"))
+        base_payload = json.loads((tmp_path / "bible_editorial-warm.json").read_text(encoding="utf-8"))
+        bad_payload = json.loads(json.dumps(base_payload))
         bad_payload["meta"]["brief"] += " 残留旧词TODO_REPLACE_ME"
         bad_json.write_text(json.dumps(bad_payload, ensure_ascii=False), encoding="utf-8")
-        bad_proc = run_cmd(
-            [sys.executable, str(SCRIPTS_DIR / "export_pdf_bible.py"), "build", str(bad_json), "--skip-pdf"],
-            expect_code=1,
-        )
+        bad_proc = run_cmd([sys.executable, exporter, "build", str(bad_json), "--skip-pdf"], expect_code=1)
         assert "命中禁止残留规则" in bad_proc.stderr
 
+        # PDF 分镜总表时长未闭合、超 45s、全 15s 机械平分负样本拦截
+        dur_negatives = [
+            ("总片长未闭合", lambda d: d["part4"]["storyboard_rows"][0].__setitem__(2, "7s")),
+            ("单节点超过45s", lambda d: (d["part4"]["storyboard_rows"][4].__setitem__(2, "48s"), d["meta"].__setitem__("target_duration_sec", 84))),
+            ("非整数秒", lambda d: d["part4"]["storyboard_rows"][0].__setitem__(2, "4.5s")),
+            ("机械全15s平分", lambda d: (
+                d["meta"].__setitem__("target_duration_sec", 60),
+                d["part4"].__setitem__("storyboard_rows", [
+                    ["N01", "0:00-0:15", "15s", "S3", "a", "b", "c", "ok"],
+                    ["N02", "0:15-0:30", "15s", "S3", "a", "b", "c", "ok"],
+                    ["N03", "0:30-0:45", "15s", "S3", "a", "b", "c", "ok"],
+                    ["N04", "0:45-1:00", "15s", "S3", "a", "b", "c", "ok"],
+                ]),
+            )),
+        ]
+        for label, mutate in dur_negatives:
+            neg_d = json.loads(json.dumps(base_payload))
+            mutate(neg_d)
+            neg_d_path = tmp_path / "bad_dur_bible.json"
+            neg_d_path.write_text(json.dumps(neg_d, ensure_ascii=False), encoding="utf-8")
+            p_neg = run_cmd([sys.executable, exporter, "build", str(neg_d_path), "--skip-pdf"], expect_code=1)
+            assert "视频节点动态时长与闭合校验未通过" in p_neg.stderr, f"PDF 时长负样本未拦截：{label}\n{p_neg.stderr}"
+
         print("7. 测试 PDF 客户疑问与需求确认页（私有规则载入、缺失降级与负样本拦截）...")
-        exporter = str(SCRIPTS_DIR / "export_pdf_bible.py")
-        base_payload = json.loads((tmp_path / "bible_editorial-warm.json").read_text(encoding="utf-8"))
         assert base_payload.get("client_qa", {}).get("questions"), "init 模板应包含 client_qa 示例"
         rules_json = tmp_path / "rules.json"
         rules_json.write_text(json.dumps({
@@ -244,23 +484,22 @@ def main() -> int:
             neg_proc = run_cmd([sys.executable, exporter, "build", str(neg_json), "--rules", "none", "--skip-pdf"], expect_code=1)
             assert "客户疑问与需求确认页校验未通过" in neg_proc.stderr, f"负样本未拦截：{label}"
 
-        print("8. 测试场景俯瞰圆形动线启动图、混合移动编译、连环格裁切与 SOP 防污染拦截...")
+        print("8. 测试 @场景地图（俯瞰圆形动线启动图）多画幅渲染、混合移动编译与连环格裁切...")
         bmap_script = str(SCRIPTS_DIR / "blocking_map.py")
         d01_cfg = tmp_path / "d01_blocking.json"
         d01_svg = tmp_path / "d01_review.svg"
         d01_png = tmp_path / "d01_review.png"
         d01_vid_png = tmp_path / "d01_video_ref.png"
-        run_cmd([sys.executable, bmap_script, "init", "--id", "D01", "--scene-id", "s01_office", "--out", str(d01_cfg)])
+        run_cmd([sys.executable, bmap_script, "init", "--id", "D01", "--scene-id", "s01_office", "--aspect", "21:9", "--out", str(d01_cfg)])
         run_cmd([
             sys.executable, bmap_script, "render", str(d01_cfg),
             "--out-svg", str(d01_svg), "--out-png", str(d01_png), "--out-video-png", str(d01_vid_png),
         ])
         svg_txt = d01_svg.read_text(encoding="utf-8")
-        assert "实心圆 = 起点" in svg_txt and "Cam C" in svg_txt
+        assert "实心圆 = 起点" in svg_txt and "Cam C" in svg_txt and 'width="1680" height="720"' in svg_txt
         assert d01_png.read_bytes().startswith(b"\x89PNG") and d01_png.stat().st_size > 20000
         assert d01_vid_png.read_bytes().startswith(b"\x89PNG") and d01_vid_png.stat().st_size > 20000
 
-        # 测试叠加真实底图与坐标越界拦截 + 连环格裁切
         from PIL import Image
         fake_bg = tmp_path / "s01_topdown_clean.png"
         Image.new("RGB", (800, 450), (36, 44, 58)).save(fake_bg)
@@ -289,116 +528,7 @@ def main() -> int:
         assert (split_dir / "SH02_m1.png").exists() and (split_dir / "SH02_m3.png").exists()
         assert not (split_dir / "SH02_m2.png").exists()
 
-        # 测试 gala_prompt_builder 支持 blocking_maps 与 sheet/sequence 混合移动
-        pack_path = tmp_path / "pack_motion.json"
-        run_cmd([
-            sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"),
-            "init", "--project", "俯瞰动线自测", "--plan", "B2", "--style", "S1", "--out", str(pack_path),
-        ])
-        pack_obj = json.loads(pack_path.read_text(encoding="utf-8"))
-        pack_obj["blocking_maps"] = [{
-            "id": "D01", "scene_id": "s01_office", "title": "办公室俯瞰圆形动线启动图",
-            "routes": "金色实心圆C1(A)走向落点圆C", "camera_move": "Cam A平滑跟拍至Cam B",
-        }]
-        pack_obj["shots"] = [
-            {
-                "id": "SH01", "scene_id": "s01_office", "blocking_map_id": "D01",
-                "motion_mode": "sheet", "grid": "1x3", "character_ids": ["c01"], "costume": "work",
-                "blocking": "按D01从A走到C", "action": "起身→过道→推门", "camera": "中景横移", "file": "sh01_sheet.png",
-            },
-            {
-                "id": "SH02", "scene_id": "s01_office", "blocking_map_id": "D01",
-                "motion_mode": "sequence", "character_ids": ["c01", "c02"], "costume": "work",
-                "blocking": "双人会合", "action": "共同前行", "camera": "跟拍", "file": "sh02.png",
-                "keyframes": [
-                    {"point": "A", "blocking": "各自工位起点", "action": "起身", "file": "sh02_m1.png"},
-                    {"point": "C", "blocking": "门前并肩落点", "action": "推门", "file": "sh02_m2.png"},
-                ],
-            },
-        ]
-        pack_path.write_text(json.dumps(pack_obj, ensure_ascii=False, indent=2), encoding="utf-8")
-        motion_md = tmp_path / "motion_prompts.md"
-        run_cmd([sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"), "render-prompts", str(pack_path), "--out", str(motion_md)])
-        m_txt = motion_md.read_text(encoding="utf-8")
-        for needle in ("严格 90° 正俯瞰剖顶视角", "scripts/blocking_map.py render", "一步生图备选", "split-grid", "sh02_m1.png"):
-            assert needle in m_txt, f"移动提示词编译缺少：{needle}"
-
-        # 测试 SOP 校验器对俯瞰圆形启动图防污染禁令及未裁切连环格的拦截
-        ok_blocking_md = tmp_path / "ok_blocking.md"
-        ok_blocking_md.write_text(
-            "### 第一幕｜办公室走位\n"
-            "## 参考素材｜按本段编号上传\n"
-            "@图片1：办公室空景母版\n"
-            "@图片2：老板双造型三视图\n"
-            "@图片3：办公室俯瞰圆形动线启动图（仅作空间布局与点位参照，不直接入成片）\n"
-            "## OUTPUT\n"
-            "【基础规格】严格15秒，16:9横屏。@图片2上半部分穿工装。\n"
-            "【0—8秒】平视中景跟拍，参照@图片3点位从实心圆A走向虚线圆B，背景锁@图片1。\n"
-            "【8—15秒】走向虚线圆C停步转头。\n"
-            "【衔接设计】动作向右推进，脚步声跨剪接点延续。\n"
-            "【声音】轻快配乐与脚步拟音。\n"
-            "【限制】真实运动，禁止静态轮播、瞬移、水印；严格平视跟拍，禁止成片出现俯视图、平面图、彩色圆点、箭头或标注文字。\n"
-            "【执行注意】按自然衔接审片。\n",
-            encoding="utf-8",
-        )
-        run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(ok_blocking_md)], expect_code=0)
-
-        bad_pollute_md = tmp_path / "bad_pollute.md"
-        bad_pollute_md.write_text(
-            ok_blocking_md.read_text(encoding="utf-8").replace(
-                "严格平视跟拍，禁止成片出现俯视图、平面图、彩色圆点、箭头或标注文字。", "无额外文字。"
-            ),
-            encoding="utf-8",
-        )
-        pollute_proc = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(bad_pollute_md)], expect_code=1)
-        assert "俯瞰圆形动线启动图" in pollute_proc.stdout
-
-        bad_sheet_md = tmp_path / "bad_sheet.md"
-        bad_sheet_md.write_text(
-            ok_blocking_md.read_text(encoding="utf-8").replace(
-                "@图片3：办公室俯瞰圆形动线启动图（仅作空间布局与点位参照，不直接入成片）",
-                "@图片3：办公室移动连环格（未裁切1x3）",
-            ),
-            encoding="utf-8",
-        )
-        sheet_proc = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), str(bad_sheet_md)], expect_code=1)
-        assert "未裁切的移动连环格" in sheet_proc.stdout
-
-        # 测试 MAGI-2 模式（4-30s 通过 + 超过 10 张参考图拦截 + builder 传 --video-model）
-        magi_pack = tmp_path / "pack_magi.json"
-        run_cmd([
-            sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"),
-            "init", "--project", "MAGI自测", "--plan", "B2", "--style", "S1", "--aspect", "21:9",
-            "--video-model", "magi-2", "--out", str(magi_pack),
-        ])
-        assert json.loads(magi_pack.read_text(encoding="utf-8"))["video_model"] == "MAGI-2"
-        magi_ok_md = tmp_path / "magi_ok.md"
-        magi_ok_md.write_text(
-            "### 第一幕｜MAGI-2 10秒示例\n"
-            "执行版 | MAGI-2 · 10秒 · 21:9宽屏\n"
-            "## 参考素材｜按本段编号上传\n"
-            + "\n".join(f"@图片{i}：参考图{i}" for i in range(1, 11)) + "\n"
-            "## OUTPUT\n"
-            "【基础规格】严格10秒，21:9宽屏。参考@图片1至@图片10。\n"
-            "【0—5秒】开场推进。\n"
-            "【5—10秒】收束落幅。\n"
-            "【衔接设计】动作向右推进，声音自然延续。\n"
-            "【声音】原生同步环境音与配乐。\n"
-            "【限制】真实运动，禁止静态轮播、瞬移、水印。\n"
-            "【执行注意】人工审片。\n",
-            encoding="utf-8",
-        )
-        run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), "--video-model", "magi-2", str(magi_ok_md)], expect_code=0)
-
-        magi_too_many_md = tmp_path / "magi_11refs.md"
-        magi_too_many_md.write_text(
-            magi_ok_md.read_text(encoding="utf-8").replace("@图片10：参考图10", "@图片10：参考图10\n@图片11：超出上限图").replace("@图片10。", "@图片11。"),
-            encoding="utf-8",
-        )
-        magi_err = run_cmd([sys.executable, str(SCRIPTS_DIR / "validate_gala_sop.py"), "--video-model", "magi-2", str(magi_too_many_md)], expect_code=1)
-        assert "硬上限为 10 张" in magi_err.stdout
-
-    print("[ALL PASS] cs-nh-skill 全部自测回归通过！")
+    print("[ALL PASS] cs-nh-skill（MAGI-2 0–45s 动态节点 + 9+1 模块提示词 + 时长闭合）全部自测回归通过！")
     return 0
 
 

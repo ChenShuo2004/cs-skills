@@ -54,7 +54,7 @@ def markdown_to_styled_html(md_text: str, title: str) -> str:
         escaped = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escaped)
         escaped = re.sub(r"`([^`]+)`", r'<span style="background:#F3EFEA;padding:1px 4px;font-family:Menlo,monospace;">\1</span>', escaped)
         escaped = re.sub(r"(【[^】]+】)", r'<b style="color:#8B261D;">\1</b>', escaped)
-        escaped = re.sub(r"(@图片\d+)", r'<b style="color:#9A5B13;">\1</b>', escaped)
+        escaped = re.sub(r"(@图(?:片)?\d+)", r'<b style="color:#9A5B13;">\1</b>', escaped)
         return escaped
 
     for raw in lines:
