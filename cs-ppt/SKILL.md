@@ -31,17 +31,15 @@ description: "制作、重构或导出世界级高审美演示文稿与互动 PP
 
 根据用户输入与使用场景直接选定模式推进，缺关键事实（如核心报价、时间节点、未证实成果）时标明待补项，绝不编造数据：
 
-1. **`stage` · Keynote 舞台互动版**（融资路演、产品发布、创始人分享、大会演讲）
-   - 基于 [`assets/stage-template.html`](assets/stage-template.html) 改写风格变量与页面结构。
-   - 启用 `data-beat` 逐拍揭示（按 `→` / `空格` 先推同页论点再翻页）、Canvas 动态氛围层（粒子、光流、轨道、3D 球体、分屏拖拽对比、数字滚动）、证明截图灯箱（Lightbox）与附件抽屉（Drawer）。
-2. **`editorial` · 杂志档案与双栖交付版**（方案提案、团队执行手册、复盘汇报、客户可打印/归档材料）
-   - 基于 [`assets/editorial-template.html`](assets/editorial-template.html) 组织冷暖节奏（如宣纸米白 ↔ 深岩灰交替）、衬线主标题 + 无衬线正文 + 等宽编号/数据列，适合高信息密度对比表、流程图与执行清单。
-   - 默认同步产出网页演示版与 `.pptx` / `.pdf` 交付件。
-3. **`cinematic` · 元叙事演播短片版**（品牌开场、社交媒体横屏演播、自我改写式创意 Deck）
-   - 用强冲突开场（如传统枯燥幻灯片被当场划掉重写）串联视觉隐喻，配合 `?record=1` 自动录制成 1080p MP4。
+1. **`cinema` · Cinema Keynote 电影感视觉大片版（默认首选 · 发布会 / 融资路演 / 品牌与高管演讲）**
+   - **先出图，再落字**：为封面、范式对比、核心产品/方案矩阵、收束宣言等关键页，优先调用图像工具生成 **16:9 电影棚拍级、零文字、预留明确排版负空间** 的定制 3D/建筑/实物光影主视觉大图，全出血铺底；
+   - **极度克制少字与大留白**：每页只留 1 句刀锋般的核心结论大字 + 极少精准锚点（单页画面文字原则上 `≤ 120` 字，所有展开解说写入 `data-speak` 演讲者备注），**彻底禁绝圆角网页卡片、胶囊小按钮、后台 Dashboard 布局与廉价蓝紫渐变字**；
+   - **纯净黑白呼吸节奏**：全出血暗调电影视觉页与纯净极白（`#FFFFFF`）苹果级巨数字/极细发丝数据页交替推进，导出时通过 `--bundle-html` 自动将所有高清主视觉大图内联为单文件离线 HTML。
+2. **`stage` · 舞台互动版**（需要大量动态交互、多主题切换与复杂图表时，基于 [`assets/flagship-template.html`](assets/flagship-template.html) 或 [`assets/stage-template.html`](assets/stage-template.html) 构建）
+3. **`editorial` · 杂志档案与双栖交付版**（方案提案、团队执行手册、复盘汇报、客户可打印/归档材料，基于 [`assets/editorial-template.html`](assets/editorial-template.html) 或 `build_native_pptx.py` 原生可编辑 `.pptx`）
 4. **`upgrade` · 旧 PPT / `.pptx` 全面解构重构**
    - 收到 `.pptx` 文件时，**第一步先跑 [`scripts/unpack_pptx.py`](scripts/unpack_pptx.py)**（零第三方依赖）提取逐页文案、表格、演讲者备注、嵌入图片与字墙/缺标题体检报告，再保留全部已核实事实、时间线与核心数字；
-   - 重写无信息量的章节式标题为麦肯锡 Action Title 结论句，拆分满屏字墙，重排 `data-tone` 呼吸节奏与 `data-layout` 多样性，补齐演讲控台并通过 Visual-First QA 闭环。
+   - 重写无信息量的章节式标题为麦肯锡 Action Title 结论句，拆分满屏字墙，重排视觉主图与留白节奏，补齐演讲控台并通过 Visual-First QA 闭环。
 
 ## 标准生产流程
 
