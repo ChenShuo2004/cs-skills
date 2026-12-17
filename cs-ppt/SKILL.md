@@ -18,7 +18,8 @@ description: "制作、重构或导出世界级高审美演示文稿与互动 PP
 - **咨询级叙事骨架、Action Title 结论句与 8 种零依赖 SVG 数据图表库**：[`references/storyline-and-charts.md`](references/storyline-and-charts.md)
 - **版式网格、4 套配色处方、12 种高张力构图与反模板红线**：[`references/design-system.md`](references/design-system.md)
 - **单文件打包、三轨导出（HTML / Retina & Hybrid PPTX / 纯原生可编辑 PPTX）、PDF、宫格审阅图、MP4 录屏与 Visual QA 命令**：[`references/workflow-and-export.md`](references/workflow-and-export.md)
-- **舞台互动母版（深色科技 / 发布会 / 路演叙事）**：[`assets/stage-template.html`](assets/stage-template.html)
+- **现代旗舰母版（默认首选 · Apple Keynote × Linear 通透雪瓷白/极夜深空黑/极光微光 Bento）**：[`assets/flagship-template.html`](assets/flagship-template.html)
+- **舞台互动母版（瑞士网格 / 4 主题锚点色切换）**：[`assets/stage-template.html`](assets/stage-template.html)
 - **档案手册母版（冷暖交替 / 咨询方案 / 内训 SOP / 报价执行表）**：[`assets/editorial-template.html`](assets/editorial-template.html)
 
 与相近技能的分工：

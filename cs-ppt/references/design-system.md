@@ -22,9 +22,14 @@
 
 ---
 
-## 二、两套严格锁定的美学体系（二选一或双栖，禁止乱混 Hex）
+## 二、三套严格锁定的美学体系（默认首选 Modern Flagship，禁止乱混 Hex）
 
-### 体系 A · 瑞士国际主义 × 发布会舞台（`swiss-cinema` · 适合科技发布、路演、产品与工程汇报）
+### 体系 0 · 现代旗舰发布会风（`flagship` · 默认首选 · Apple Keynote × Linear × Stripe）
+- **核心质感**：纯净雪瓷白 `#FBFBFD`（配极淡冷灰卡片 `#F2F4F8`）× 极夜深空黑 `#05060A`（配柔和蓝靛/冰青弥散光场）× 局部皇家蓝到极光青渐变（`#0066FF → #5E5CE6 → #06B6D4`），**绝不铺满刺眼纯色块，绝不发黄发灰显老气**。
+- **字体与体感**：主标题用紧字距极粗现代无衬线（`SF Pro Display / PingFang SC`，`font-weight: 800`, `letter-spacing: -0.04em`，局部关键词配极光渐变字效）；数字用饱满 `Avenir Next / DIN Alternate Heavy`；Bento 柔和投影卡片 + 顶部 1px 玻璃高光描边，整体通透、利落、有现代商业力量感。
+- **导出硬约束**：必须写 `body.export-mode, body.export-mode * { transition: none !important; animation: none !important; }`，防止多页截图截在半透明过渡态导致画面发灰。
+
+### 体系 A · 瑞士国际主义 × 发布会舞台（`swiss-cinema` · 适合极简瑞士网格汇报）
 - **四档受约束主题锚点色**（通过 `<html data-theme="...">` 或演示时按数字键 `1–4` 实时切换）：
   - `1` **克莱因电光蓝 `ikb`**（默认）：纸白 `#F6F5F0` · 曜石黑 `#07090F` · 锚点蓝 `#1438FF` · 辅助金 `#F5C26B`
   - `2` **信号朱砂 `vermilion`**：纸白 `#F7F5F0` · 炭黑 `#0C0D10` · 锚点红 `#E63926` · 辅助暖黄 `#FACC15`

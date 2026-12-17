@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="flagship">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS AIGC 定制视频工业生产引擎 · Modern Flagship</title>
+  <style>
+    :root {
+      --white: #FBFBFD;
+      --surface: #F2F4F8;
+      --surface-card: #FFFFFF;
+      --dark: #05060A;
+      --dark-card: rgba(255, 255, 255, 0.045);
+      --blue: #0066FF;
+      --indigo: #5E5CE6;
+      --cyan: #06B6D4;
+      --grad-brand: linear-gradient(120deg, #0066FF 0%, #5E5CE6 55%, #06B6D4 100%);
+      --grad-light: linear-gradient(120deg, #60A5FA 0%, #A78BFA 55%, #38BDF8 100%);
+      --ink-light: #0B0F19;
+      --ink-light-2: #525B6E;
+      --ink-dark: #F8FAFC;
+      --ink-dark-2: rgba(248, 250, 252, 0.66);
+      --line-light: rgba(11, 15, 25, 0.08);
+      --line-dark: rgba(255, 255, 255, 0.11);
+
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-num: "Avenir Next", "DIN Alternate", -apple-system, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+      --split-x: 50%;
+      --notes-size: 17px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--dark); color: var(--ink-dark);
+      font-family: var(--font-sans); -webkit-font-smoothing: antialiased; user-select: none;
+    }
+    body.edit-mode { user-select: text; }
+    body.no-transition, body.no-transition *, body.export-mode, body.export-mode * { transition: none !important; animation: none !important; }
+
+    #viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #stage { position: relative; width: 1920px; height: 1080px; flex-shrink: 0; transform-origin: center center; overflow: hidden; }
+
+    .slide {
+      position: absolute; inset: 0; width: 1920px; height: 1080px;
+      padding: 56px 96px 52px;
+      display: grid; grid-template-rows: auto 1fr auto; gap: 36px;
+      opacity: 0; visibility: hidden; pointer-events: none; overflow: hidden;
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 2; }
+
+    /* Modern Flagship 极简通透底色与柔和弥散光场 */
+    .slide[data-tone="dark"] {
+      background:
+        radial-gradient(980px 680px at 84% 18%, rgba(0, 102, 255, 0.22), transparent 62%),
+        radial-gradient(820px 580px at 14% 88%, rgba(94, 92, 230, 0.16), transparent 60%),
+        #05060A;
+      color: var(--ink-dark);
+    }
+    .slide[data-tone="light"] {
+      background:
+        radial-gradient(1000px 620px at 92% 0%, rgba(0, 102, 255, 0.065), transparent 58%),
+        radial-gradient(760px 520px at 5% 100%, rgba(6, 182, 212, 0.05), transparent 55%),
+        var(--white);
+      color: var(--ink-light);
+    }
+    .slide[data-tone="accent"] {
+      background:
+        radial-gradient(1100px 760px at 18% 12%, rgba(0, 102, 255, 0.36), transparent 60%),
+        radial-gradient(960px 720px at 88% 82%, rgba(6, 182, 212, 0.26), transparent 58%),
+        linear-gradient(145deg, #060A18 0%, #0A1024 52%, #070C1A 100%);
+      color: var(--ink-dark);
+    }
+    .slide[data-tone="split"] { padding: 0; display: block; background: var(--dark); }
+
+    /* 页眉与页脚 */
+    .chrome {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      padding-bottom: 18px; border-bottom: 1px solid var(--line-dark);
+      color: rgba(248, 250, 252, 0.56);
+    }
+    .slide[data-tone="light"] .chrome { border-bottom-color: var(--line-light); color: var(--ink-light-2); }
+    .ftr {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 14px; padding-top: 18px;
+      border-top: 1px solid var(--line-dark); color: rgba(248, 250, 252, 0.48);
+    }
+    .slide[data-tone="light"] .ftr { border-top-color: var(--line-light); color: var(--ink-light-2); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 7px 16px; border-radius: 999px; margin-bottom: 22px;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 600; letter-spacing: 0.14em;
+      background: rgba(0, 102, 255, 0.14); color: #60A5FA;
+      border: 1px solid rgba(96, 165, 250, 0.28);
+    }
+    .slide[data-tone="light"] .badge {
+      background: rgba(0, 102, 255, 0.08); color: var(--blue);
+      border: 1px solid rgba(0, 102, 255, 0.18);
+    }
+
+    .h1-hero {
+      font-family: var(--font-display); font-size: 86px; font-weight: 800;
+      line-height: 1.08; letter-spacing: -0.04em;
+    }
+    .h2-title {
+      font-family: var(--font-display); font-size: 56px; font-weight: 800;
+      line-height: 1.14; letter-spacing: -0.035em;
+    }
+    .grad-text {
+      background: var(--grad-light); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .slide[data-tone="light"] .grad-text {
+      background: var(--grad-brand); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    /* P01 封面：左极粗现代标题 + 右苹果级玻璃立体架构图 */
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 76px; align-items: center; }
+    .hero-lead { font-size: 21px; line-height: 1.68; color: var(--ink-dark-2); margin-top: 26px; max-width: 760px; }
+    .glass-board {
+      position: relative; padding: 36px; border-radius: 26px;
+      background: linear-gradient(150deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.22);
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .core-pill-box {
+      padding: 26px 28px; border-radius: 18px;
+      background: linear-gradient(135deg, rgba(0, 102, 255, 0.24), rgba(94, 92, 230, 0.18));
+      border: 1px solid rgba(96, 165, 250, 0.42);
+    }
+    .mini-packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .mini-pack {
+      padding: 20px 18px; border-radius: 16px;
+      background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.10);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    /* P02 雪瓷白高通透 Bento KPI 网格 */
+    .bento-wrap { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 64px; align-items: center; }
+    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .bento-card {
+      background: var(--surface-card); border-radius: 24px; padding: 36px 34px;
+      border: 1px solid rgba(11, 15, 25, 0.06);
+      box-shadow: 0 16px 42px rgba(11, 15, 25, 0.05);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .bento-card.primary {
+      background: linear-gradient(145deg, #090E1C 0%, #101A36 100%);
+      color: #FFFFFF; border-color: rgba(96, 165, 250, 0.25);
+      box-shadow: 0 26px 56px rgba(0, 50, 140, 0.22);
+    }
+    .kpi-val {
+      font-family: var(--font-num); font-size: 76px; font-weight: 800; line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    /* P03 50/50 冰瓷白 × 极夜黑高反差分屏 */
+    .split-bg-l { position: absolute; inset: 0 auto 0 0; width: var(--split-x); background: var(--white); z-index: 1; }
+    .split-bg-r {
+      position: absolute; inset: 0 0 0 var(--split-x); z-index: 1;
+      background: radial-gradient(700px 500px at 85% 20%, rgba(0,102,255,0.20), transparent 65%), #05060A;
+    }
+    .split-shell { position: relative; z-index: 2; width: 1920px; height: 1080px; padding: 56px 96px 52px; display: grid; grid-template-rows: auto 1fr auto; gap: 36px; }
+    .split-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 120px; align-items: center; }
+    .cmp-card {
+      padding: 24px 26px; border-radius: 18px; margin-bottom: 16px;
+      background: var(--surface); border: 1px solid rgba(11,15,25,0.05);
+      display: grid; grid-template-columns: 42px 1fr; gap: 16px; align-items: start;
+    }
+    .split-right .cmp-card {
+      background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.11);
+    }
+    .cmp-dot {
+      width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+      background: rgba(11,15,25,0.08); color: var(--ink-light-2);
+    }
+    .split-right .cmp-dot { background: var(--grad-brand); color: #fff; }
+    .split-line { position: absolute; top: 0; bottom: 0; left: var(--split-x); width: 2px; background: rgba(96, 165, 250, 0.55); z-index: 5; cursor: ew-resize; }
+    .split-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; background: #0B1224; border: 2px solid #60A5FA; color: #60A5FA; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+    /* P04 极光深空三玻璃卡片 */
+    .pack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 30px; flex: 1; }
+    .pack-glass {
+      background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px; padding: 38px 34px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .pack-glass.hi {
+      background: linear-gradient(160deg, rgba(0, 102, 255, 0.20) 0%, rgba(94, 92, 230, 0.10) 60%, rgba(255,255,255,0.03) 100%);
+      border-color: rgba(96, 165, 250, 0.45);
+    }
+    .chip { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.09); color: #E2E8F0; margin-right: 8px; margin-bottom: 8px; }
+
+    /* P05 雪瓷白现代数据对比页 */
+    .bench-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 52px; align-items: stretch; flex: 1; }
+    .bar-stack { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .bar-card {
+      background: var(--surface-card); border-radius: 20px; padding: 24px 28px;
+      border: 1px solid rgba(11,15,25,0.06); box-shadow: 0 10px 30px rgba(11,15,25,0.04);
+    }
+    .track { height: 12px; border-radius: 999px; background: #EAEFF5; overflow: hidden; margin-top: 10px; }
+    .fill-old { height: 100%; border-radius: 999px; background: #CBD5E1; }
+    .fill-new { height: 100%; border-radius: 999px; background: var(--grad-brand); }
+    .hero-metric-card {
+      background: linear-gradient(155deg, #070C1B 0%, #101A38 100%);
+      color: #fff; border-radius: 28px; padding: 46px 42px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid rgba(96, 165, 250, 0.26);
+      box-shadow: 0 32px 68px rgba(0, 45, 130, 0.20);
+    }
+
+    /* P06 发布会收束页 */
+    .closing-wrap { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 26px; }
+    .cta-pill {
+      margin-top: 16px; display: inline-flex; align-items: center; gap: 22px;
+      padding: 18px 40px; border-radius: 999px;
+      background: var(--grad-brand); color: #FFFFFF;
+      font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.06em;
+      box-shadow: 0 18px 44px rgba(0, 102, 255, 0.38);
+    }
+
+    /* 控台与 Beat */
+    .beat-el { opacity: 0; transform: translateY(14px); transition: opacity 0.4s ease, transform 0.4s ease; }
+    .beat-el.revealed, body.export-mode .beat-el { opacity: 1; transform: none; }
+    #hairline { position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: var(--grad-brand); z-index: 30; transition: width 0.3s; }
+    #viewerBar {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 40;
+      display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+      background: rgba(10, 14, 24, 0.88); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(14px);
+      font-family: var(--font-mono); font-size: 13px; color: #fff;
+    }
+    .vb-btn { background: transparent; border: 1px solid rgba(255,255,255,0.16); color: #fff; padding: 5px 11px; border-radius: 999px; cursor: pointer; font-size: 12px; }
+    .vb-btn:hover { border-color: #60A5FA; color: #60A5FA; }
+    #notesDrawer {
+      position: fixed; right: 24px; bottom: 76px; width: 420px; max-height: 260px; overflow: auto;
+      padding: 18px 20px; border-radius: 16px; background: rgba(10, 14, 24, 0.94); border: 1px solid rgba(96,165,250,0.35);
+      color: #F8FAFC; display: none; z-index: 45; font-size: var(--notes-size); line-height: 1.65;
+    }
+    #notesDrawer.open { display: block; }
+    #overviewModal {
+      position: fixed; inset: 0; background: rgba(5,6,10,0.96); z-index: 60; padding: 40px 56px;
+      display: none; flex-direction: column; gap: 24px; overflow: auto;
+    }
+    #overviewModal.open { display: flex; }
+    .ov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .ov-card { padding: 22px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); cursor: pointer; color: #fff; }
+    #laserDot { position: fixed; width: 16px; height: 16px; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 20px #0066FF; pointer-events: none; display: none; z-index: 80; transform: translate(-50%,-50%); }
+    #blackout { position: fixed; inset: 0; background: #000; z-index: 75; display: none; }
+    #blackout.on { display: block; }
+    body.export-mode #viewerBar, body.export-mode #notesDrawer, body.export-mode #hairline, body.rec-mode #viewerBar { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="hairline"></div>
+  <main id="viewport">
+    <div id="stage">
+      <!-- P01: DARK FLAGSHIP COVER -->
+      <section class="slide active" id="slide-1" data-tone="dark" data-layout="L01-hero-cover" data-title="一套通用工业内核，跑通传记、获客与年会三类定制视频" data-speak="开场直接交代核心定位：我们把之前散落的年会、人物传记和公域获客经验，彻底抽成了一套通用的 AIGC 视频生产引擎。">
+        <header class="chrome">
+          <span>CS AIGC VIDEO ENGINE</span>
+          <span>2026 FLAGSHIP · 01 / 06</span>
+        </header>
+        <div class="hero-grid">
+          <div>
+            <div class="badge">UNIVERSAL ARCHITECTURE · CORE + PACKS</div>
+            <h1 class="h1-hero" data-editable>一套通用内核<br>跑通<span class="grad-text">传记·获客·年会</span></h1>
+            <p class="hero-lead" data-editable>告别单点手搓提示词。将客户来稿澄清、台词账本、场景地图审图闸门与 MAGI-2 动态节点沉淀为统一底座，按需挂载行业题材包。</p>
+            <div style="display:flex; gap:32px; margin-top:42px; padding-top:24px; border-top:1px solid var(--line-dark); font-size:14px; color:var(--ink-dark-2);">
+              <span><strong style="color:#60A5FA;">MAGI-2</strong> · 0–45s 动态节点</span>
+              <span><strong style="color:#A78BFA;">3 PACKS</strong> · 传记 / 获客 / 年会</span>
+              <span><strong style="color:#38BDF8;">0 误扣</strong> · 人工逐关确认</span>
+            </div>
+          </div>
+          <div class="glass-board">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:13px; color:var(--ink-dark-2);">
+              <span>SYSTEM ARCHITECTURE</span>
+              <span style="color:#60A5FA;">$cs-aigc-video</span>
+            </div>
+            <div class="core-pill-box">
+              <div style="font-family:var(--font-mono); font-size:12px; color:#93C5FD; letter-spacing:0.12em;">SHARED CORE ENGINE · 70% REUSE</div>
+              <div style="font-size:28px; font-weight:800; letter-spacing:-0.02em; margin:8px 0 8px;">core/ 通用工业生产内核</div>
+              <div style="font-size:15px; color:rgba(248,250,252,0.78); line-height:1.58;">来稿澄清 · 台词账本 · @场景地图 · 逐图过目闸门 · MAGI-2 9+1 · A4 PDF 三件套</div>
+            </div>
+            <div class="mini-packs">
+              <div class="mini-pack">
+                <span style="font-family:var(--font-mono); font-size:12px; color:#60A5FA;">PACK 01</span>
+                <strong style="font-size:19px;">人物传记</strong>
+                <span style="font-size:14px; color:var(--ink-dark-2); line-height:1.5;">履历核查 · 合影站位 · 音轨对轨</span>
+              </div>
+              <div class="mini-pack">
+                <span style="font-family:var(--font-mono); font-size:12px; color:#A78BFA;">PACK 02</span>
+                <strong style="font-size:19px;">公域获客</strong>
+                <span style="font-size:14px; color:var(--ink-dark-2); line-height:1.5;">9:16 安全区 · 强 Hook · 防限流卡</span>
+              </div>
+              <div class="mini-pack">
+                <span style="font-family:var(--font-mono); font-size:12px; color:#38BDF8;">PACK 03</span>
+                <strong style="font-size:19px;">企业年会</strong>
+                <span style="font-size:14px; color:var(--ink-dark-2); line-height:1.5;">双造型三视图 · 15s/135s 手册</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid var(--line-dark); font-family:var(--font-mono); font-size:12px; color:var(--ink-dark-2);">
+              <span>DELIVERY: .MD / .HTML / .PDF / .SRT</span>
+              <span style="color:#34D399;">● ALL QA VERIFIED</span>
+            </div>
+          </div>
+        </div>
+        <footer class="ftr">
+          <span>陈硕 · CS Skills 通用视频生产系统</span>
+          <span>01 / 06</span>
+        </footer>
+      </section>
+
+      <!-- P02: CLEAN APPLE WHITE BENTO KPI -->
+      <section class="slide" id="slide-2" data-tone="light" data-layout="L02-swiss-ledger" data-title="复用 70% 通用底座，单条策划周期从 3 天压缩至 2 小时" data-speak="第二页用干净通透的 Bento 指标网格讲清重构收益：70% 底座复用、2 小时出首版、全能参考上限 10 张且零误扣费。">
+        <header class="chrome">
+          <span>ENGINEERING ROI</span>
+          <span>ACT I · 02 / 06</span>
+        </header>
+        <div class="bento-wrap">
+          <div>
+            <div class="badge">WHY WE REFACTORED</div>
+            <h2 class="h2-title" data-editable>复用 <span class="grad-text">70%</span> 通用底座<br>策划从 3 天压至 2 小时</h2>
+            <p style="margin-top:26px; font-size:20px; line-height:1.72; color:var(--ink-light-2);" data-editable>定制视频能不能规模化接单，从不取决于抽卡运气，而取决于前期来稿澄清、台词时码闭合与资产一致性的工程纪律。</p>
+            <div style="margin-top:38px; padding:24px 28px; border-radius:18px; background:var(--surface); border:1px solid rgba(11,15,25,0.06);">
+              <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; letter-spacing:0.14em; color:var(--blue); margin-bottom:8px;">CORE PRINCIPLE</div>
+              <div style="font-size:18px; font-weight:700; line-height:1.58; color:var(--ink-light);">把创意空间留给导演审美，把一致性与零返工交给确定性脚本校验。</div>
+            </div>
+          </div>
+          <div class="bento-grid">
+            <div class="bento-card primary">
+              <div class="kpi-val grad-text">70%</div>
+              <strong style="font-size:22px; margin-top:6px;">通用内核复用率</strong>
+              <span style="font-size:15.5px; color:var(--ink-dark-2); line-height:1.55;">来稿澄清、台词账本、审图闸门与 A4 手册全题材共享维护</span>
+            </div>
+            <div class="bento-card beat-el" data-beat="1">
+              <div class="kpi-val" style="color:var(--blue);">2h</div>
+              <strong style="font-size:22px; margin-top:6px;">首版方案产出</strong>
+              <span style="font-size:15.5px; color:var(--ink-light-2); line-height:1.55;">脚本自动校验时长闭合与漏句，彻底告别手工拼提示词</span>
+            </div>
+            <div class="bento-card beat-el" data-beat="1">
+              <div class="kpi-val" style="color:var(--indigo);">≤10</div>
+              <strong style="font-size:22px; margin-top:6px;">全能参考图上限</strong>
+              <span style="font-size:15.5px; color:var(--ink-light-2); line-height:1.55;">MAGI-2 动态 2–45s 场景节点，跨镜人物体态稳如磐石</span>
+            </div>
+            <div class="bento-card beat-el" data-beat="2">
+              <div class="kpi-val" style="color:#0891B2;">0</div>
+              <strong style="font-size:22px; margin-top:6px;">自动误扣费风险</strong>
+              <span style="font-size:15.5px; color:var(--ink-light-2); line-height:1.55;">逐图过目 approved 才入册，定稿只入画布由人触发</span>
+            </div>
+          </div>
+        </div>
+        <footer class="ftr">
+          <span>基准来源：cs-aigc-video 9 项自动化回归与真实金融高管传记交付复盘</span>
+          <span>02 / 06</span>
+        </footer>
+      </section>
+
+      <!-- P03: 50/50 ICE WHITE vs DEEP SPACE SPLIT -->
+      <section class="slide" id="slide-3" data-tone="split" data-layout="L03-split-5050" data-title="告别作坊式抽卡，用四道工程闸门锁死商业交付质量" data-speak="第三页用冰瓷白与极夜黑 50/50 强烈视觉对撞，拆解传统作坊手搓的三大返工深坑与工业级流水线的对应解法。">
+        <div class="split-bg-l"></div>
+        <div class="split-bg-r"></div>
+        <div class="split-line" id="splitLine"><div class="split-knob">⇆</div></div>
+        <div class="split-shell">
+          <header class="chrome" style="border-bottom-color:rgba(128,128,128,0.20); color:#64748B;">
+            <span>PARADIGM SHIFT</span>
+            <span style="color:#94A3B8;">ACT II · 03 / 06</span>
+          </header>
+          <div class="split-cols">
+            <div style="color:var(--ink-light);">
+              <div class="badge" style="background:rgba(11,15,25,0.06); color:#475569; border-color:rgba(11,15,25,0.10);">OLD WAY · 传统作坊痛点</div>
+              <h2 class="h2-title" style="margin-bottom:28px;" data-editable>作坊式逐条手搓</h2>
+              <div class="cmp-card">
+                <div class="cmp-dot">01</div>
+                <div><strong style="font-size:20px; display:block; margin-bottom:5px;">来稿未审清就盲目出图</strong><span style="font-size:16px; color:var(--ink-light-2); line-height:1.58;">客户中途修改履历年份或人设，前期烧掉的算力与分镜全部作废。</span></div>
+              </div>
+              <div class="cmp-card">
+                <div class="cmp-dot">02</div>
+                <div><strong style="font-size:20px; display:block; margin-bottom:5px;">机械按 15 秒平分镜头</strong><span style="font-size:16px; color:var(--ink-light-2); line-height:1.58;">台词塞不下被静默截断，跨场景切镜导致人物变脸、身材走样。</span></div>
+              </div>
+              <div class="cmp-card">
+                <div class="cmp-dot">03</div>
+                <div><strong style="font-size:20px; display:block; margin-bottom:5px;">后期字幕与片头手工硬对</strong><span style="font-size:16px; color:var(--ink-light-2); line-height:1.58;">片头替换后全片时间轴错位，英文标点与专有名词大小写频频翻车。</span></div>
+              </div>
+            </div>
+            <div class="split-right" style="color:var(--ink-dark);">
+              <div class="badge">NEW ENGINE · 工业级四道闸门</div>
+              <h2 class="h2-title" style="margin-bottom:28px;" data-editable>确定性生产流水线</h2>
+              <div class="cmp-card">
+                <div class="cmp-dot">01</div>
+                <div><strong style="font-size:20px; display:block; margin-bottom:5px;">模式 C 来稿澄清写入 PDF PART 00</strong><span style="font-size:16px; color:var(--ink-dark-2); line-height:1.58;">先输出疑问清单与需求确认签字栏，事实锁死后再启动生图。</span></div>
+              </div>
+              <div class="cmp-card">
+                <div class="cmp-dot">02</div>
+                <div><strong style="font-size:20px; display:block; margin-bottom:5px;">台词账本 + @场景地图双锁</strong><span style="font-size:16px; color:var(--ink-dark-2); line-height:1.58;">按语速定量反推 2–45s 动态节点，俯瞰动线图改走位零积分。</span></div>
+              </div>
+              <div class="cmp-card">
+                <div class="cmp-dot">03</div>
+                <div><strong style="font-size:20px; display:block; margin-bottom:5px;">bio_srt_cleaner 一键精准对轨</strong><span style="font-size:16px; color:var(--ink-dark-2); line-height:1.58;">自动去标点、一键顺延片头时间轴并按白名单锁定专有名词大小写。</span></div>
+              </div>
+            </div>
+          </div>
+          <footer class="ftr" style="border-top-color:rgba(128,128,128,0.20); color:#64748B;">
+            <span>现场可左右拖动中轴分割线</span>
+            <span style="color:#94A3B8;">03 / 06</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- P04: AURORA DEEP SPACE PACKS -->
+      <section class="slide" id="slide-4" data-tone="accent" data-layout="L09-visual-triptych" data-title="三大标准题材包，一套底座覆盖获客到高客单交付" data-speak="第四页采用深空极光玻璃三联卡，展示首批三大标准题材包：人物传记、公域获客与企业年会。">
+        <header class="chrome">
+          <span>MODULAR PACKS</span>
+          <span>ACT II · 04 / 06</span>
+        </header>
+        <div style="display:flex; flex-direction:column; min-height:0;">
+          <div>
+            <div class="badge">THREE PRODUCTION-READY PACKS</div>
+            <h2 class="h2-title" data-editable>三大标准题材包，覆盖<span class="grad-text">获客到高客单交付</span></h2>
+          </div>
+          <div class="pack-grid">
+            <div class="pack-glass hi">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+                  <span style="font-family:var(--font-num); font-size:46px; font-weight:800;" class="grad-text">01</span>
+                  <span style="font-family:var(--font-mono); font-size:13px; color:#93C5FD;">packs/biography</span>
+                </div>
+                <h3 style="font-size:30px; font-weight:800; letter-spacing:-0.02em; margin-bottom:16px;">人物传记 · 致敬纪念</h3>
+                <p style="font-size:17px; line-height:1.68; color:var(--ink-dark-2);">沉淀自金融高管荣休实战：真实履历时间线核查、多年代体态与历史合影 3D 站位精准锁死、真实照片墙回忆杀收尾。</p>
+              </div>
+              <div style="padding-top:22px; border-top:1px solid var(--line-dark);">
+                <span class="chip">事实核查表</span><span class="chip">音轨对轨表</span><span class="chip">无标点 SRT</span>
+              </div>
+            </div>
+            <div class="pack-glass beat-el" data-beat="1">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+                  <span style="font-family:var(--font-num); font-size:46px; font-weight:800; color:#A78BFA;">02</span>
+                  <span style="font-family:var(--font-mono); font-size:13px; color:var(--ink-dark-2);">packs/leadgen</span>
+                </div>
+                <h3 style="font-size:30px; font-weight:800; letter-spacing:-0.02em; margin-bottom:16px;">通用公域热点获客</h3>
+                <p style="font-size:17px; line-height:1.68; color:var(--ink-dark-2);">从年会彻底解耦，服务全行业引流：15–45s 强 Hook 骨架、9:16 锁纵向 22%–78% 安全区、同题多画风 A/B 测流。</p>
+              </div>
+              <div style="padding-top:22px; border-top:1px solid var(--line-dark);">
+                <span class="chip">9:16 安全区</span><span class="chip">多画风对比</span><span class="chip">防限流收单卡</span>
+              </div>
+            </div>
+            <div class="pack-glass beat-el" data-beat="2">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+                  <span style="font-family:var(--font-num); font-size:46px; font-weight:800; color:#38BDF8;">03</span>
+                  <span style="font-family:var(--font-mono); font-size:13px; color:var(--ink-dark-2);">packs/gala</span>
+                </div>
+                <h3 style="font-size:30px; font-weight:800; letter-spacing:-0.02em; margin-bottom:16px;">企业年会私域成交</h3>
+                <p style="font-size:17px; line-height:1.68; color:var(--ink-dark-2);">保留 B1 15s 老板专属逼单 Demo 与 B2 60/90/135s 全流程定制成交手册，双造型工装/礼服三视图强绑定。</p>
+              </div>
+              <div style="padding-top:22px; border-top:1px solid var(--line-dark);">
+                <span class="chip">B1/B2 成交档位</span><span class="chip">双造型绑定</span><span class="chip">6 行业人设</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="ftr">
+          <span>未来扩展品牌故事片或剧情广告，仅需在 packs/ 新增独立目录</span>
+          <span>04 / 06</span>
+        </footer>
+      </section>
+
+      <!-- P05: CLEAN WHITE QUANTIFIED BENCHMARK -->
+      <section class="slide" id="slide-5" data-tone="light" data-layout="L08-editorial-ledger" data-title="全流程耗时从 32 小时压缩至 6 小时，降幅 81%" data-speak="第五页用干净现代的横向渐变进度对比卡与右侧深空数据卡，直观量化从 32 小时压缩到 6 小时的真实提效。">
+        <header class="chrome">
+          <span>QUANTIFIED BENCHMARK</span>
+          <span>ACT III · 05 / 06</span>
+        </header>
+        <div style="display:flex; flex-direction:column; min-height:0; gap:28px;">
+          <div>
+            <div class="badge">MEASURED DELIVERY SPEED</div>
+            <h2 class="h2-title" data-editable>全流程耗时从 32 小时压至 <span class="grad-text">6 小时</span></h2>
+          </div>
+          <div class="bench-grid">
+            <div class="bar-stack">
+              <div class="bar-card">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <strong style="font-size:20px;">01 · 客户来稿澄清与事实建档</strong>
+                  <span style="font-family:var(--font-mono); font-size:15px;"><span style="color:#94A3B8; text-decoration:line-through; margin-right:12px;">6.0h</span><strong style="color:var(--blue);">1.0h</strong></span>
+                </div>
+                <div class="track"><div class="fill-old" style="width:43%;"></div></div>
+                <div class="track" style="margin-top:6px;"><div class="fill-new" style="width:7%;"></div></div>
+              </div>
+              <div class="bar-card">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <strong style="font-size:20px;">02 · 连续剧本、台词账本与 9+1 提示词</strong>
+                  <span style="font-family:var(--font-mono); font-size:15px;"><span style="color:#94A3B8; text-decoration:line-through; margin-right:12px;">14.0h</span><strong style="color:var(--blue);">3.0h</strong></span>
+                </div>
+                <div class="track"><div class="fill-old" style="width:100%;"></div></div>
+                <div class="track" style="margin-top:6px;"><div class="fill-new" style="width:21%;"></div></div>
+              </div>
+              <div class="bar-card">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <strong style="font-size:20px;">03 · @场景地图动线与字幕音轨对轨</strong>
+                  <span style="font-family:var(--font-mono); font-size:15px;"><span style="color:#94A3B8; text-decoration:line-through; margin-right:12px;">8.0h</span><strong style="color:var(--blue);">1.5h</strong></span>
+                </div>
+                <div class="track"><div class="fill-old" style="width:57%;"></div></div>
+                <div class="track" style="margin-top:6px;"><div class="fill-new" style="width:11%;"></div></div>
+              </div>
+              <div class="bar-card">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <strong style="font-size:20px;">04 · A4 审校与制作手册三件套导出</strong>
+                  <span style="font-family:var(--font-mono); font-size:15px;"><span style="color:#94A3B8; text-decoration:line-through; margin-right:12px;">4.0h</span><strong style="color:var(--blue);">0.5h</strong></span>
+                </div>
+                <div class="track"><div class="fill-old" style="width:29%;"></div></div>
+                <div class="track" style="margin-top:6px;"><div class="fill-new" style="width:4%;"></div></div>
+              </div>
+            </div>
+            <div class="hero-metric-card">
+              <div>
+                <div style="font-family:var(--font-mono); font-size:13px; letter-spacing:0.18em; color:#60A5FA; font-weight:700;">TOTAL TIME SAVED</div>
+                <div style="font-family:var(--font-num); font-size:118px; font-weight:800; line-height:0.98; letter-spacing:-0.04em; margin:18px 0;" class="grad-text">-81%</div>
+                <p style="font-size:19px; line-height:1.68; color:var(--ink-dark-2);">单条定制视频前期策划与审校准备时间，从平均 32 小时压缩至 6 小时以内，且一次过审率翻倍。</p>
+              </div>
+              <div style="padding-top:24px; border-top:1px solid var(--line-dark); display:flex; flex-direction:column; gap:12px; font-size:15.5px;">
+                <span style="color:var(--ink-dark-2);">● 浅灰条：传统人工逐镜手搓（合计 32.0h）</span>
+                <span style="color:#60A5FA; font-weight:600;">● 极光条：cs-aigc-video 引擎（合计 6.0h）</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="ftr">
+          <span>测试基准：90–150 秒企业级定制视频前期策划与审校交付全过程</span>
+          <span>05 / 06</span>
+        </footer>
+      </section>
+
+      <!-- P06: FLAGSHIP CLOSING -->
+      <section class="slide" id="slide-6" data-tone="dark" data-layout="L12-closing-manifesto" data-title="用工程确定性，放大每一条定制视频的商业溢价" data-speak="最后一页收束：现在即可在新会话调用 $cs-aigc-video 与 $cs-ppt v3 启动下一个商业项目。">
+        <header class="chrome">
+          <span>READY TO SHIP</span>
+          <span>ACT III · 06 / 06</span>
+        </header>
+        <div class="closing-wrap">
+          <div class="badge">ONE CORE · INFINITE PACKS</div>
+          <h2 class="h1-hero" style="max-width:1360px;" data-editable>用工程确定性<br>放大定制视频的<span class="grad-text">商业溢价</span></h2>
+          <p style="font-size:21px; color:var(--ink-dark-2); max-width:880px; line-height:1.68; margin-top:6px;" data-editable>
+            已全部同步推送至 github.com/ChenShuo2004/cs-skills · 即刻调用开干
+          </p>
+          <div class="cta-pill">
+            <span>$cs-aigc-video</span>
+            <span style="opacity:0.45;">|</span>
+            <span>$cs-ppt (v3)</span>
+          </div>
+        </div>
+        <footer class="ftr">
+          <span>陈硕 · CS Skills 21 技能生态</span>
+          <span>06 / 06</span>
+        </footer>
+      </section>
+    </div>
+  </main>
+<nav id="viewerBar" aria-label="演示控制栏">
+    <button class="vb-btn" id="vbPrev" type="button">←</button>
+    <span id="hudPage">01 / 06</span>
+    <button class="vb-btn" id="vbNext" type="button">→</button>
+    <button class="vb-btn" id="vbAuto" type="button">▶ 自动</button>
+    <button class="vb-btn" id="vbPresenter" type="button">双屏控台 (P)</button>
+    <button class="vb-btn" id="vbOver" type="button">总览 (O)</button>
+    <button class="vb-btn" id="vbNotes" type="button">提词 (N)</button>
+    <button class="vb-btn" id="vbEdit" type="button">改字 (E)</button>
+    <button class="vb-btn" id="vbFull" type="button">全屏 (F)</button>
+  </nav>
+
+  <aside id="notesDrawer" aria-label="演讲者提词器">
+    <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:12px; color:var(--accent-hi);">
+      <span id="notesMeta">P01 / 06 · 00:00</span>
+      <div style="display:flex; gap:6px;">
+        <button class="vb-btn" id="dlHtmlBtn" type="button">下载 HTML</button>
+        <button class="vb-btn" id="notesClose" type="button">✕</button>
+      </div>
+    </div>
+    <div id="notesBody"></div>
+  </aside>
+
+  <section id="overviewModal" aria-label="幻灯片总览">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-family:var(--font-mono); font-size:14px; letter-spacing:0.15em; color:var(--accent-hi);">SLIDE OVERVIEW · 点击直达</span>
+      <button class="vb-btn" id="ovClose" type="button">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </section>
+
+  <div id="laserDot"></div>
+  <div id="blackout"></div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      if (params.get("export") === "1") document.body.classList.add("export-mode");
+      if (params.get("record") === "1") document.body.classList.add("rec-mode");
+
+      const stage = document.getElementById("stage");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      const hudPage = document.getElementById("hudPage");
+      const hairline = document.getElementById("hairline");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesMeta = document.getElementById("notesMeta");
+      const notesBody = document.getElementById("notesBody");
+      const overviewModal = document.getElementById("overviewModal");
+      const ovGrid = document.getElementById("ovGrid");
+      const laserDot = document.getElementById("laserDot");
+      const blackout = document.getElementById("blackout");
+      const editables = Array.from(document.querySelectorAll("[data-editable]"));
+      const themes = ["ikb", "vermilion", "emerald", "amber"];
+      const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("cs-ppt-sync") : null;
+
+      let cur = 0, curBeat = 0, editMode = false, autoTimer = null, idleTimer = null;
+      const startTs = Date.now();
+      const fmt2 = (n) => String(n).padStart(2, "0");
+
+      function fitStage() {
+        const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stage.style.transform = `scale(${s})`;
+      }
+      window.addEventListener("resize", fitStage);
+
+      function maxBeatOf(idx) {
+        let m = 0;
+        slides[idx].querySelectorAll(".beat-el").forEach((el) => {
+          const b = parseInt(el.dataset.beat || "0", 10);
+          if (b > m) m = b;
+        });
+        return m;
+      }
+
+      function syncBeats() {
+        const exportAll = document.body.classList.contains("export-mode");
+        slides[cur].querySelectorAll(".beat-el").forEach((el) => {
+          const b = parseInt(el.dataset.beat || "0", 10);
+          el.classList.toggle("revealed", exportAll || b <= curBeat);
+        });
+      }
+
+      function updateNotes() {
+        const sec = Math.floor((Date.now() - startTs) / 1000);
+        notesMeta.textContent = `P${fmt2(cur + 1)} / ${fmt2(total)} · ${fmt2(Math.floor(sec / 60))}:${fmt2(sec % 60)}`;
+        notesBody.textContent = slides[cur].dataset.speak || "";
+      }
+      setInterval(() => { if (notesDrawer.classList.contains("open")) updateNotes(); }, 1000);
+
+      function goTo(idx, beat = 0, broadcast = true) {
+        cur = Math.max(0, Math.min(total - 1, idx));
+        const mb = maxBeatOf(cur);
+        curBeat = document.body.classList.contains("export-mode") ? mb : Math.max(0, Math.min(mb, beat));
+        slides.forEach((s, i) => s.classList.toggle("active", i === cur));
+        syncBeats();
+        hudPage.textContent = `${fmt2(cur + 1)} / ${fmt2(total)}`;
+        hairline.style.width = `${((cur + 1) / total) * 100}%`;
+        history.replaceState(null, "", `#slide-${cur + 1}`);
+        updateNotes();
+        if (broadcast && channel) channel.postMessage({ type: "sync", slide: cur, beat: curBeat, theme: document.documentElement.dataset.theme });
+      }
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev.data?.type === "sync") {
+            if (ev.data.theme) document.documentElement.dataset.theme = ev.data.theme;
+            goTo(ev.data.slide, ev.data.beat, false);
+          }
+        };
+      }
+
+      function openPresenterPopup() {
+        const win = window.open("", "cs-ppt-presenter", "width=1100,height=740");
+        if (!win) return;
+        win.document.write(`<!doctype html><html lang="zh-CN"><head><title>演讲者双屏控台</title><style>
+          body{margin:0;background:#090c14;color:#f1f5f9;font-family:-apple-system,"PingFang SC",sans-serif;display:grid;grid-template-columns:1.15fr 0.85fr;height:100vh;gap:20px;padding:20px;box-sizing:border-box;}
+          .frames{display:flex;flex-direction:column;gap:16px;}
+          iframe{width:100%;aspect-ratio:16/9;border:1px solid rgba(255,255,255,0.2);background:#000;}
+          .panel{display:flex;flex-direction:column;justify-content:space-between;background:#111624;padding:24px;border:1px solid rgba(255,255,255,0.14);}
+          .timer{font-family:monospace;font-size:44px;color:#60a5fa;font-weight:700;}
+          .notes{font-size:22px;line-height:1.68;color:#f8fafc;flex:1;margin:20px 0;overflow-y:auto;}
+          button{background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.25);padding:10px 18px;cursor:pointer;font-size:15px;}
+        </style></head><body>
+          <div class="frames">
+            <div><div style="font-size:12px;opacity:.7;margin-bottom:6px;">CURRENT SLIDE · 当前观众屏</div><iframe id="curF" src="${location.pathname}?record=1#slide-${cur + 1}"></iframe></div>
+            <div><div style="font-size:12px;opacity:.7;margin-bottom:6px;">NEXT SLIDE · 下一页预览</div><iframe id="nxtF" src="${location.pathname}?export=1#slide-${Math.min(total, cur + 2)}"></iframe></div>
+          </div>
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span id="pMeta" style="font-family:monospace;font-size:16px;">P01 / ${fmt2(total)}</span><span class="timer" id="pTimer">00:00</span></div>
+            <div class="notes" id="pNotes"></div>
+            <div style="display:flex;gap:10px;"><button id="pPrev">← 上一步</button><button id="pNext">下一步 →</button></div>
+          </div>
+        </body></html>`);
+        win.document.close();
+        const syncPopup = () => {
+          if (win.closed) return;
+          win.document.getElementById("pMeta").textContent = `P${fmt2(cur + 1)} / ${fmt2(total)}`;
+          win.document.getElementById("pNotes").textContent = slides[cur].dataset.speak || "";
+          const nxt = win.document.getElementById("nxtF");
+          if (nxt) nxt.src = `${location.pathname}?export=1#slide-${Math.min(total, cur + 2)}`;
+        };
+        setTimeout(() => {
+          win.document.getElementById("pPrev")?.addEventListener("click", () => { prevStep(); syncPopup(); });
+          win.document.getElementById("pNext")?.addEventListener("click", () => { nextStep(); syncPopup(); });
+          syncPopup();
+        }, 250);
+        const t0 = Date.now();
+        setInterval(() => {
+          if (win.closed) return;
+          const s = Math.floor((Date.now() - t0) / 1000);
+          const el = win.document.getElementById("pTimer");
+          if (el) el.textContent = `${fmt2(Math.floor(s / 60))}:${fmt2(s % 60)}`;
+          syncPopup();
+        }, 800);
+      }
+
+      function nextStep() {
+        if (curBeat < maxBeatOf(cur)) { curBeat++; syncBeats(); if (channel) channel.postMessage({ type: "sync", slide: cur, beat: curBeat }); return true; }
+        if (cur < total - 1) { goTo(cur + 1, 0); return true; }
+        return false;
+      }
+      function prevStep() {
+        if (curBeat > 0) { curBeat--; syncBeats(); if (channel) channel.postMessage({ type: "sync", slide: cur, beat: curBeat }); return true; }
+        if (cur > 0) { goTo(cur - 1, maxBeatOf(cur - 1)); return true; }
+        return false;
+      }
+
+      function toggleOverview(force) {
+        const open = typeof force === "boolean" ? force : !overviewModal.classList.contains("open");
+        if (open) {
+          ovGrid.innerHTML = "";
+          slides.forEach((s, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "ov-card";
+            if (i === cur) btn.setAttribute("aria-current", "true");
+            btn.innerHTML = `<div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-hi);margin-bottom:6px;">P${fmt2(i + 1)} · ${(s.dataset.tone || "").toUpperCase()}</div><div style="font-size:15px;font-weight:700;">${s.dataset.title || ""}</div>`;
+            btn.addEventListener("click", () => { goTo(i, maxBeatOf(i)); toggleOverview(false); });
+            ovGrid.appendChild(btn);
+          });
+        }
+        overviewModal.classList.toggle("open", open);
+      }
+
+      function toggleEdit(force) {
+        editMode = typeof force === "boolean" ? force : !editMode;
+        document.body.classList.toggle("edit-mode", editMode);
+        document.getElementById("vbEdit").classList.toggle("active", editMode);
+        editables.forEach((el) => { el.contentEditable = editMode ? "true" : "false"; });
+      }
+
+      const vbAuto = document.getElementById("vbAuto");
+      function setAutoPlay(on) {
+        clearInterval(autoTimer); autoTimer = null;
+        vbAuto.classList.toggle("active", on);
+        vbAuto.textContent = on ? "❚❚ 暂停" : "▶ 自动";
+        if (on) autoTimer = setInterval(() => { if (!nextStep()) setAutoPlay(false); }, 3200);
+      }
+
+      // Split Drag
+      let splitDrag = false;
+      document.getElementById("splitLine")?.addEventListener("mousedown", (e) => { e.stopPropagation(); splitDrag = true; });
+      window.addEventListener("mouseup", () => { splitDrag = false; });
+      window.addEventListener("mousemove", (e) => {
+        laserDot.style.left = `${e.clientX}px`; laserDot.style.top = `${e.clientY}px`;
+        if (splitDrag) {
+          const rect = stage.getBoundingClientRect();
+          const pct = Math.max(18, Math.min(82, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+          document.documentElement.style.setProperty("--split-x", `${pct.toFixed(1)}%`);
+        }
+        document.body.classList.remove("idle");
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => { if (!overviewModal.classList.contains("open") && !editMode) document.body.classList.add("idle"); }, 3200);
+      });
+
+      document.getElementById("vbPrev").addEventListener("click", (e) => { e.stopPropagation(); setAutoPlay(false); prevStep(); });
+      document.getElementById("vbNext").addEventListener("click", (e) => { e.stopPropagation(); setAutoPlay(false); nextStep(); });
+      vbAuto.addEventListener("click", (e) => { e.stopPropagation(); setAutoPlay(!autoTimer); });
+      document.getElementById("vbPresenter").addEventListener("click", (e) => { e.stopPropagation(); openPresenterPopup(); });
+      document.getElementById("vbOver").addEventListener("click", (e) => { e.stopPropagation(); toggleOverview(); });
+      document.getElementById("ovClose").addEventListener("click", () => toggleOverview(false));
+      document.getElementById("vbNotes").addEventListener("click", (e) => { e.stopPropagation(); notesDrawer.classList.toggle("open"); updateNotes(); });
+      document.getElementById("notesClose").addEventListener("click", () => notesDrawer.classList.remove("open"));
+      document.getElementById("dlHtmlBtn").addEventListener("click", () => {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll("[contenteditable]").forEach((el) => el.removeAttribute("contenteditable"));
+        const blob = new Blob(["<!doctype html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "stage-deck.html"; a.click();
+      });
+      document.getElementById("vbEdit").addEventListener("click", (e) => { e.stopPropagation(); toggleEdit(); });
+      document.getElementById("vbFull").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      });
+      blackout.addEventListener("click", () => blackout.classList.remove("on"));
+
+      document.addEventListener("click", (e) => {
+        if (editMode || e.target.closest("#viewerBar, #notesDrawer, #overviewModal, #blackout, a, button, .split-line")) return;
+        nextStep();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.getAttribute?.("contenteditable") === "true") { if (e.key === "Escape") toggleEdit(false); return; }
+        const k = e.key;
+        if (k === "Escape") { blackout.classList.remove("on"); toggleOverview(false); document.body.classList.remove("laser-on"); return; }
+        if (k === "b" || k === "B") { e.preventDefault(); blackout.classList.toggle("on"); return; }
+        if (["1", "2", "3", "4"].includes(k)) {
+          const th = themes[parseInt(k, 10) - 1];
+          document.documentElement.dataset.theme = th;
+          if (channel) channel.postMessage({ type: "sync", slide: cur, beat: curBeat, theme: th });
+          return;
+        }
+        if (["ArrowRight", "ArrowDown", " ", "Enter"].includes(k)) { e.preventDefault(); setAutoPlay(false); nextStep(); }
+        else if (["ArrowLeft", "ArrowUp", "Backspace"].includes(k)) { e.preventDefault(); setAutoPlay(false); prevStep(); }
+        else if (k === "p" || k === "P") { e.preventDefault(); openPresenterPopup(); }
+        else if (k === "n" || k === "N") { e.preventDefault(); notesDrawer.classList.toggle("open"); updateNotes(); }
+        else if (k === "o" || k === "O" || k === "g" || k === "G") { e.preventDefault(); toggleOverview(); }
+        else if (k === "l" || k === "L") { e.preventDefault(); document.body.classList.toggle("laser-on"); }
+        else if (k === "e" || k === "E") { e.preventDefault(); toggleEdit(); }
+        else if (k === "f" || k === "F") {
+          e.preventDefault();
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+          else document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      window.__csDeck = {
+        version: "2.0",
+        count: total,
+        current: () => ({ slide: cur, beat: curBeat }),
+        maxBeat: (idx) => maxBeatOf(idx),
+        goTo: (idx, beat = 0) => goTo(idx, beat, false),
+        nextStep: () => nextStep(),
+        getNotes: () => slides.map((s) => s.dataset.speak || ""),
+      };
+
+      fitStage();
+      const hm = location.hash.match(/slide-(\d+)/);
+      const initIdx = hm ? Math.max(0, Math.min(total - 1, parseInt(hm[1], 10) - 1)) : 0;
+      goTo(initIdx, document.body.classList.contains("export-mode") ? maxBeatOf(initIdx) : 0, false);
+      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("no-transition")));
+    })();
+  </script>
+</body>
+</html>
+
