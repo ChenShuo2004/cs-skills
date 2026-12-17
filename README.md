@@ -100,7 +100,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 | 下载视频链接并统一归档 | [$cs-video-download](cs-video-download/SKILL.md) | 已验证 MP4 与来源记录，默认 ~/Downloads/Videdown |
 | 使用 Codex 内置生图，或接入 Claude 本地 MCP | [$cs-codex-image](cs-codex-image/SKILL.md) | 真实 PNG、参考图编辑与可检查的本地 MCP |
 | 设计海报、社媒组图、封面，或风格化宣传图文包 | [$cs-poster](cs-poster/SKILL.md) | 实际 PNG、设计配方、源文件及可选标题/正文/标签文案包，含 10 种可选封面构图 |
-| 写自媒体剧本/分镜/逐图提示词，或 ChatCut 策划与上手 | [$cs-chatcut-video-blueprint](cs-chatcut-video-blueprint/SKILL.md) | 完整制作文本包、两轮策划模板与零到一指南 |
+| 做通用 AIGC 定制视频（人物传记、公域获客、企业年会等） | [$cs-aigc-video](cs-aigc-video/SKILL.md) | 通用内核 `core` + `packs/`（biography / leadgen / gala）、MAGI-2 9+1 提示词、传记对轨与 A4 PDF 三件套 |
 | 制作代码动画、KAI 教程、Vibe 科普，及暗夜/像素预设 | [$cs-code-video](cs-code-video/SKILL.md) | 风格卡、分镜、样片、可重渲视频与 `presets/` 预设 |
 | 用最终口播做角色 A/B-roll 叙事片 | [$cs-code-story-video](cs-code-story-video/SKILL.md) | Remotion 工程、样片、全片与双比例封面 |
 | 真人竖屏口播按字剪气口与人后大字/圆窗关系图包装 | [$cs-talking-head-pack](cs-talking-head-pack/SKILL.md) | 波谷精剪 EDL、`phrase-timeline.json`、9:16 Remotion 成片与封面 |
@@ -140,7 +140,7 @@ $cs-ppt 把这份业务材料做成一套 16:9 互动路演 PPT：一页一个�
 **写个人 IP 口播并附逐镜分镜与图片提示词：**
 
 ```text
-$cs-run 用这段真实经历先用 $cs-writer 写一条 60–90 秒个人 IP 口播（含四轨开头包），再交给 $cs-chatcut-video-blueprint 补齐逐镜分镜和完整可复制的图片提示词。台词与演绎标注分开，先交文本包。
+$cs-run 用这段真实经历先用 $cs-writer 写一条 60–90 秒个人 IP 口播（含四轨开头包），再交给 $cs-aigc-video（packs/leadgen）补齐 MAGI-2 分镜与逐图提示词。台词与演绎标注分开，先交文本包。
 ```
 
 **按参考风格做宣传组图 + 可复制文案包：**

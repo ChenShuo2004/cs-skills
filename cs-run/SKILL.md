@@ -36,7 +36,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 
 | 用户目标 | 主路由 | 典型交付 |
 | --- | --- | --- |
-| 自媒体剧本、逐镜分镜、逐图/动作提示词，以及 ChatCut 两轮策划与零到一上手指引 | `$cs-chatcut-video-blueprint` | 中文剧本、分镜与逐图提示词文本包 / ChatCut 上手与交接 |
+| 通用 AIGC 定制视频全流程（人物传记/致敬纪念、通用公域热点获客、企业年会私域成交，MAGI-2 9+1 提示词与 A4 审校手册） | `$cs-aigc-video` | 通用内核 `core/` + `packs/`（biography 履历核查与音轨对轨 / leadgen 9:16 公域获客 / gala 年会成交）、逐图过目闸门、A4 PDF 三件套与传记无标点 SRT |
 | 用代码做动画、KAI 教程、Vibe 科普，以及内置暗夜星空知识片 / 像素解说预设（`presets/`） | `$cs-code-video` | 风格卡、分镜、样片与可重渲 `render(t)` 工程及 MP4 |
 | 用最终口播与角色制作 16:9 代码叙事视频（独立 A/B-roll 与双比例封面） | `$cs-code-story-video` | Remotion 工程、真实音频时间轴、样片/全片与 3:4/4:3 封面 |
 | 真人实拍竖屏口播按字波谷剪气口并做 9:16 Remotion 包装（人后大字 / 圆窗关系图） | `$cs-talking-head-pack` | 能量波谷精剪 EDL、`phrase-timeline.json`、9:16 Remotion 成片与封面 |
@@ -97,8 +97,8 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | 调研后写文章 / 做 PPT | 宿主 Agent 联网拿到有来源、带日期的证据与对比后，直接交给 `$cs-writer` 或 `$cs-ppt` 完成交付。 |
 | 宣传图附带发布文案 | 直接用 `$cs-poster`（宣传图文包模式）；需要强个人表达口吻时配合 `$cs-writer`。 |
 | PPT 内嵌品牌角色插画 | 先由 `$cs-xiaohuang-skill` 或 `$cs-kai-cover`（需 `ip` 包）产出无字角色图，再由 `$cs-ppt` 确定性排版入页。 |
-| 真实项目个人 IP 口播附分镜分图提示词 | `$cs-writer`（个人 IP 口播模式）成稿后，直接交接 `$cs-chatcut-video-blueprint` 补分镜、逐图与动作提示词；保留已定稿件。 |
-| 已有自媒体稿件补分镜或提示词 | 直接用 `$cs-chatcut-video-blueprint`，只补点名内容，不重写稿件、不生成媒体。 |
+| 真实项目个人 IP 口播附分镜分图提示词 | `$cs-writer`（个人 IP 口播模式）成稿后，直接交接 `$cs-aigc-video`（`packs/leadgen`）补分镜、逐图与视频提示词；保留已定稿件。 |
+| 已有剧本/人物履历做定制视频 | 直接用 `$cs-aigc-video`（按题材走 `packs/biography` / `packs/leadgen` / `packs/gala`），先模式 C 澄清再出提示词与手册，不自动生成视频。 |
 | 真人口播原片精剪竖屏包装并过审预检 | `$cs-talking-head-pack` 完成后，由 `$cs-guoshen` 对成片与字幕做目标平台风险预检。 |
 | 先保存再大改 | `$cs-checkpoint-version` 验证快照后，继续约定的实现。 |
 | 改完后提交 / 推送 / 部署 | 本地验证通过后，由 `$cs-ending-time` 按会话已有授权执行提交、推送核验或部署。 |
@@ -109,7 +109,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 
 ## 相近视频入口
 
-- 自媒体稿件、分镜分图提示词、ChatCut 策划与上手：`$cs-chatcut-video-blueprint`。
+- 通用 AIGC 定制视频（人物传记 / 公域获客 / 年会）：`$cs-aigc-video`。
 - 真人实拍竖屏口播按字波谷剪气口 + 人后大字/圆窗关系图：`$cs-talking-head-pack`。
 - 真实网页产品演示宣传片：`$cs-web-promo-film`。
 - 代码动画、KAI 教程、Vibe 科普，以及暗夜星空/像素固定系列预设：`$cs-code-video`（含 `presets/`）。

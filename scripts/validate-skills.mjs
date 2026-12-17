@@ -128,7 +128,7 @@ function validateCoreContracts(coreContracts, registryNames) {
   const expectedChains = new Set([
     "routing",
     "engineering-delivery",
-    "chatcut-blueprint",
+    "aigc-video",
     "digital-human-product-video-pipeline",
     "xiaohuang",
   ]);

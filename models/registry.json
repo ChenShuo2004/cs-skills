@@ -143,13 +143,6 @@
         "代码排版按项目配置导出工具（例如浏览器与 Playwright）；不自动下载模型或改用付费 API"
       ]
     },
-    "cs-chatcut-video-blueprint": {
-      "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [],
-      "configuration": []
-    },
     "cs-code-video": {
       "agent_model": "沿用宿主 Agent 模型，无固定型号要求",
       "required_local_models": [],
@@ -288,6 +281,20 @@
       "services": [],
       "configuration": [
         "离线对话与框架分析无外部依赖；涉及最新职务、市场、估值或融资核验时按需使用宿主联网搜索工具"
+      ]
+    },
+    "cs-aigc-video": {
+      "agent_model": "沿用宿主 Agent 模型；通用内核 core + 题材包 packs（biography 人物传记 / leadgen 公域获客 / gala 企业年会）；支持模式 C 来稿澄清、独立台词账本与传记事实核查/音轨对轨，默认输出 MAGI-2 9+1 提示词与 A4 PDF 三件套，不擅自生图或生视频",
+      "required_local_models": [],
+      "optional_profiles": [],
+      "services": [
+        "仅在用户明确下达出图指令时按需使用宿主图像生成工具（可联动 huichang-skill）",
+        "按授权分批生产角色、空景母版、@场景地图与人物入景分镜图并执行逐图过目闸门；审定后仅摆放入画布，人工触发视频生成"
+      ],
+      "configuration": [
+        "资产建档、提示词编译、台词完整性校验、传记 SRT 清洗（bio_srt_cleaner.py）与自检脚本仅需 Python 3 标准库",
+        "A4 审校手册 PDF 与缩略验收图按需复用本机 Chrome/Chromium、macOS Swift PDFKit 及可选 Pillow；无浏览器环境支持 --skip-pdf 输出 MD + 离线 HTML",
+        ".docx 导出在 macOS 上优先调用系统 textutil，其他环境自动回退纯 Python 标准库 OOXML 写入"
       ]
     }
   }

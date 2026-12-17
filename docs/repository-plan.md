@@ -247,6 +247,10 @@ CS Skills 当前共 **21 个注册技能**（从 `30 + 1` 精简重构后新增 
 
 `cs-talking-head-pack` 以 MIT 纯自研实现声明式四符号断句稿能量波谷精剪（输出帧精确 EDL、`-13 LUFS` 音频与 Schema v2 `phrase-timeline.json`）、macOS Vision 人物前景分割头顶高度测量人后大字排版、主讲人人脸防抖圆窗 + 对焦关系图，以及五阶段证据闸门（抽帧 4 位视觉校验码、HDR→SDR 预检、FFT 互相关音画偏移自愈与合成微音效）。同步升级 `cs-personal-ip-script` / `cs-chatcut-video-blueprint` 四轨开头包与完播四诊，以及 `cs-code-video` / `cs-code-story-video` 视觉校验码与音画同步校准。main 更新为 27 个任务技能与 1 个辅助技能；旧 Release 包保持原发布内容。
 
+## main 新增：通用 AIGC 视频生产引擎（cs-aigc-video）
+
+`cs-aigc-video` 归入 `core` 包（同步下线旧版 `cs-chatcut-video-blueprint`）。采用「通用内核 `core/` + 可扩展题材包 `packs/`」架构：内核复用 `client_qa.py`、台词/旁白账本、角色→空景→`@场景地图`→人物入景逐图过目闸门、MAGI-2（`0–45s`）9+1 模块提示词与 A4 PDF 三件套；内置 `packs/biography`（人物传记/致敬纪念，含事实核查表、音轨字幕对轨表与 `bio_srt_cleaner.py`）、`packs/leadgen`（通用公域热点获客，从年会解耦）与 `packs/gala`（企业年会私域成交）。
+
 ## main 新增：企业年会视频提示词生产系统（cs-nh-skill）
 
 `cs-nh-skill` 归入可选包 `extras`。模式 C 支持客户来稿逐项审读、集中提问、需求确认与变更记录，确认后再制作；交付 PDF 时自带“客户疑问与需求确认”页，修改轮次与收费只引用本机团队规则或报价单。覆盖公域热点获客短视频提示词包、私域逼单 15s 预告 Demo，以及 60s/90s/135s 全流程定制成交 MAGI-2 9+1 模块制作手册，支持 S1–S5 五套视觉画风并可按需联动 `huichang-skill`。默认输出版本对齐的 A4 审校与制作手册 PDF 三件套（`export_pdf_bible.py`：`.md` + 内联离线 `.html` + 双主题 A4 `.pdf` 与整本缩略验收图），全程人工逐关确认；图片按授权分批生产角色定妆、空景母版与人物入景分镜图，逐图审定后入画布，视频采用全能参考与动作/运镜/声音自然衔接，不使用首尾帧或尾帧截图接力、不自动运行视频；配套 `gala_prompt_builder.py`、`validate_gala_sop.py`、`export_docx.py` 与 `selftest.py`。

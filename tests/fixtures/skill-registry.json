@@ -49,10 +49,10 @@
       "releaseLevel": "contract"
     },
     {
-      "name": "cs-chatcut-video-blueprint",
-      "displayName": "CS 自媒体剧本与制作蓝图",
+      "name": "cs-aigc-video",
+      "displayName": "CS 通用 AIGC 视频生产引擎",
       "pack": "core",
-      "releaseLevel": "core"
+      "releaseLevel": "script-regression"
     },
     {
       "name": "cs-code-video",

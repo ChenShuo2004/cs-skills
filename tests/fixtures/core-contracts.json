@@ -36,32 +36,6 @@
       ]
     },
     {
-      "name": "chatcut-blueprint",
-      "checks": [
-        {
-          "path": "cs-chatcut-video-blueprint/references/blueprint-format.md"
-        },
-        {
-          "path": "cs-chatcut-video-blueprint/references/self-media-script.md"
-        },
-        {
-          "path": "cs-chatcut-video-blueprint/references/shot-prompts.md"
-        },
-        {
-          "path": "cs-chatcut-video-blueprint/references/planning-templates.md"
-        },
-        {
-          "path": "cs-chatcut-video-blueprint/references/zero-to-one-guide.html"
-        },
-        {
-          "path": "cs-chatcut-video-blueprint/assets/self-media-package.md"
-        },
-        {
-          "path": "cs-chatcut-video-blueprint/references/product-handoff.md"
-        }
-      ]
-    },
-    {
       "name": "digital-human-product-video-pipeline",
       "checks": [
         {
@@ -83,6 +57,38 @@
         },
         {
           "path": "cs-xiaohuang-skill/references/qa-checklist.md"
+        }
+      ]
+    },
+    {
+      "name": "aigc-video",
+      "checks": [
+        {
+          "path": "cs-aigc-video/SKILL.md"
+        },
+        {
+          "path": "cs-aigc-video/core/references/magi2-dynamic-nodes.md"
+        },
+        {
+          "path": "cs-aigc-video/core/references/scene-production.md"
+        },
+        {
+          "path": "cs-aigc-video/packs/biography/pack.md"
+        },
+        {
+          "path": "cs-aigc-video/packs/biography/templates/biography-fact-sheet.md"
+        },
+        {
+          "path": "cs-aigc-video/packs/biography/templates/audio-subtitle-sync.md"
+        },
+        {
+          "path": "cs-aigc-video/packs/biography/scripts/bio_srt_cleaner.py"
+        },
+        {
+          "path": "cs-aigc-video/packs/leadgen/pack.md"
+        },
+        {
+          "path": "cs-aigc-video/packs/gala/pack.md"
         }
       ]
     }
