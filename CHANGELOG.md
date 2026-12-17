@@ -11,6 +11,12 @@
 
 ## 未发布
 
+### 2026-12-17：全面升级 `cs-ppt` 至 v3（三轨交付 + 旧 PPTX 解构 + Visual-First QA）
+
+- 新增 `cs-ppt/scripts/unpack_pptx.py`（纯 Python 标准库）：一键解构任意旧 `.pptx` 的逐页标题、正文、表格、演讲者备注与嵌入图片，输出字墙/缺标题/缺备注体检报告，打通 `upgrade` 重构闭环。
+- 新增 `cs-ppt/scripts/build_native_pptx.py`：从声明式 `deck-spec.json` 构建纯原生可编辑 16:9 `.pptx`（支持 4 套瑞士主题、原生形状/表格/柱状图/KPI/演讲者备注），形成「互动 HTML 舞台 + Retina/Hybrid PPTX + 纯原生可编辑 PPTX」三轨交付。
+- 新增 `cs-ppt/references/storyline-and-charts.md`：沉淀麦肯锡 Action Title 结论句规范、4 套黄金叙事骨架与 8 种零依赖 SVG 数据可视化组件，并在 `SKILL.md` 固化 Visual-First QA 强制审图闭环。
+
 ### 2026-12-17：新增通用 AIGC 视频生产引擎 `cs-aigc-video`，下线 `cs-chatcut-video-blueprint`
 
 - 新增 `cs-aigc-video`（归入 `core` 包）：采用「通用工业内核 `core/` + 可扩展题材包 `packs/`」架构，统一沉淀客户来稿澄清、台词/旁白账本、角色→空景→`@场景地图`→人物入景逐图过目闸门、MAGI-2（`0–45s`）9+1 动态节点提示词与 A4 PDF 三件套交付。

@@ -1,6 +1,6 @@
 interface:
   display_name: "CS 演示文稿与互动 PPT"
-  short_description: "制作舞台级互动 HTML PPT、档案手册与带演讲备注的 .pptx/.pdf/.mp4"
-  default_prompt: "使用 $cs-ppt 把这份材料做成结论清晰、支持全屏与提词器的高审美互动 PPT，通过视口溢出质检并按需导出单文件 HTML、带备注 .pptx 或高清 PDF。"
+  short_description: "麦肯锡叙事骨架 + 舞台互动 HTML + 纯原生可编辑 PPTX + 旧 PPTX 解构 + Visual-First QA。"
+  default_prompt: "使用 $cs-ppt：若提供旧 .pptx 先跑 unpack_pptx.py 解构体检；基于 storyline-and-charts.md 锁定 Action Title 结论句与叙事骨架，严格遵循 design-system.md 底色呼吸与版式锁，按需交付单文件互动 HTML、2x Retina/Hybrid .pptx 或 build_native_pptx.py 纯原生可编辑 .pptx、零边距 PDF 与 1080p MP4，并强制通过 deck_qa.py 与 contact-sheet.png 视觉审图闭环。"
 policy:
   allow_implicit_invocation: true

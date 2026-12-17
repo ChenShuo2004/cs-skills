@@ -107,6 +107,73 @@ class DeckToolsTests(unittest.TestCase):
             self.assertIn("连续 3 页使用相同底色", joined_warnings)
             self.assertIn("连续重复使用同一版式", joined_warnings)
 
+    def test_native_pptx_build_and_unpack_roundtrip(self):
+        import build_native_pptx
+        import unpack_pptx
+
+        spec = {
+            "brand": "CS PPT V3 TEST",
+            "theme": "ikb",
+            "slides": [
+                {
+                    "layout": "cover",
+                    "tone": "dark",
+                    "kicker": "ROUNDTRIP",
+                    "title": "纯原生可编辑 PPTX 往返验证",
+                    "subtitle": "标题、KPI、表格、图表与演讲者备注全量还原",
+                    "notes": "封面演讲者备注测试",
+                },
+                {
+                    "layout": "kpi_grid",
+                    "tone": "light",
+                    "kicker": "METRICS",
+                    "title": "交付效率提升 3.4 倍且保持零溢出",
+                    "kpis": [
+                        {"value": "3.4x", "label": "策划提速", "detail": "从 3 天压到 2 小时"},
+                        {"value": "100%", "label": "原生可编辑", "detail": "形状表格图表均可改"},
+                    ],
+                    "notes": "KPI 页备注",
+                },
+                {
+                    "layout": "table",
+                    "tone": "light",
+                    "kicker": "MATRIX",
+                    "title": "三轨交付覆盖所有演示与客户二次编辑场景",
+                    "headers": ["交付轨道", "核心优势", "适用场景"],
+                    "rows": [
+                        ["互动 HTML", "双屏提词+Beat 揭示", "现场发布会/路演"],
+                        ["原生 PPTX", "PowerPoint 直接改字改表", "大厂汇报/咨询提案"],
+                    ],
+                    "notes": "表格页备注",
+                },
+                {
+                    "layout": "bar_chart",
+                    "tone": "light",
+                    "kicker": "GROWTH",
+                    "title": "三季度客户复购率持续攀升至 68%",
+                    "chart": {
+                        "categories": ["Q1", "Q2", "Q3"],
+                        "series": [{"name": "复购率", "values": [32, 51, 68]}],
+                    },
+                    "points": ["通用内核显著降低二次定制成本", "传记与获客双线带动转介绍"],
+                    "notes": "图表页备注",
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            out_pptx = Path(tmp) / "native.pptx"
+            build_native_pptx.build_native_pptx(spec, out_pptx)
+            self.assertTrue(out_pptx.exists() and out_pptx.stat().st_size > 10000)
+
+            report = unpack_pptx.unpack_pptx(out_pptx)
+            self.assertEqual(report["slide_count"], 4)
+            self.assertEqual(report["summary"]["table_count"], 1)
+            self.assertEqual(report["summary"]["missing_notes_slides"], [])
+            self.assertIn("纯原生可编辑 PPTX 往返验证", report["slides"][0]["title"])
+            self.assertEqual(report["slides"][2]["notes"], "表格页备注")
+            md = unpack_pptx.render_markdown_report(report)
+            self.assertIn("PPTX 解构与体检报告", md)
+
 
 if __name__ == "__main__":
     unittest.main()
