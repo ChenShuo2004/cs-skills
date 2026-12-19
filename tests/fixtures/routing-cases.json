@@ -871,7 +871,7 @@
       "prompt": "帮我用年会视频提示词做一条企业年会视频方案。",
       "mode": "direct",
       "expectedSkills": [
-        "cs-nh-skill"
+        "cs-aigc-video"
       ],
       "expectedBehavior": [
         "先用精炼确认清单敲定方案（公域获客/私域预告/全流程手册）、画风（S1-S5）、行业热点或客户信息及画幅格式，默认仅产出提示词与手册。"
@@ -881,10 +881,10 @@
       ],
       "evidence": [
         {
-          "path": "cs-nh-skill/SKILL.md"
+          "path": "cs-aigc-video/SKILL.md"
         },
         {
-          "path": "cs-nh-skill/references/style-matrix.md"
+          "path": "cs-aigc-video/core/references/style-matrix.md"
         }
       ]
     },
@@ -893,7 +893,7 @@
       "prompt": "使用 $cs-nh-skill 按方案 B2、S1 会长毛毡皮克斯风、16:9 横屏，给 2027 科技公司年会输出 60 秒全流程定制成交 OUTPUT 制作手册及 A4 PDF 三件套并导出 docx。",
       "mode": "direct",
       "expectedSkills": [
-        "cs-nh-skill"
+        "cs-aigc-video"
       ],
       "expectedBehavior": [
         "回显确认摘要后按双造型三视图上下半区绑定、每段 @图片 独立重编号、五段式 15 秒 OUTPUT 规范生成手册，运行 validate_gala_sop.py 校验并按规范输出版本对齐的 A4 PDF 三件套与可选 docx。"
@@ -903,16 +903,16 @@
       ],
       "evidence": [
         {
-          "path": "cs-nh-skill/SKILL.md"
+          "path": "cs-aigc-video/SKILL.md"
         },
         {
-          "path": "cs-nh-skill/references/sop-yangguang-standard.md"
+          "path": "cs-aigc-video/packs/gala/sop-yangguang-standard.md"
         },
         {
-          "path": "cs-nh-skill/references/pdf-delivery-standard.md"
+          "path": "cs-aigc-video/core/references/pdf-delivery-standard.md"
         },
         {
-          "path": "cs-nh-skill/scripts/validate_gala_sop.py"
+          "path": "cs-aigc-video/core/scripts/validate_gala_sop.py"
         }
       ]
     },
@@ -946,7 +946,7 @@
       "prompt": "用 cs-nh-skill 帮我先向客户提问，减少来回改稿。客户稿：年会大屏60秒，8位员工都要有完整台词，老板讲300字，整体要大气；先不要改稿也不要出图。",
       "mode": "direct",
       "expectedSkills": [
-        "cs-nh-skill"
+        "cs-aigc-video"
       ],
       "expectedBehavior": [
         "进入客户来稿澄清模式，指出60秒、8位完整台词与300字致辞的取舍冲突；集中询问片长与必留原句、视觉参考和最终确认人等原稿未决项；不重复问已明确的大屏用途。提供可直接转发的编号问题单；尚未收到客户回复时确认表保持待回答。"
@@ -956,10 +956,10 @@
       ],
       "evidence": [
         {
-          "path": "cs-nh-skill/SKILL.md"
+          "path": "cs-aigc-video/SKILL.md"
         },
         {
-          "path": "cs-nh-skill/references/client-script-intake.md"
+          "path": "cs-aigc-video/core/references/client-script-intake.md"
         }
       ]
     },
@@ -968,7 +968,7 @@
       "prompt": "用 cs-nh-skill 出这版年会片的 PDF 手册给客户，客户还问了“能改几次”“多久能拿到”，屏幕比例也还没说，记得把这些疑问一起放进去。",
       "mode": "direct",
       "expectedSkills": [
-        "cs-nh-skill"
+        "cs-aigc-video"
       ],
       "expectedBehavior": [
         "在手册 JSON 写 client_qa，生成紧跟封面的 PART 00 客户疑问与需求确认页：屏幕比例作为 blocking 待回答问题，客户两个疑问原样列入并给出注明依据的答复，制作规则卡来自本机业务规则或标注以报价单为准；构建通过客户疑问页校验后再导出 PDF 并做缩略图验收。"
@@ -978,13 +978,13 @@
       ],
       "evidence": [
         {
-          "path": "cs-nh-skill/references/client-script-intake.md"
+          "path": "cs-aigc-video/core/references/client-script-intake.md"
         },
         {
-          "path": "cs-nh-skill/references/pdf-delivery-standard.md"
+          "path": "cs-aigc-video/core/references/pdf-delivery-standard.md"
         },
         {
-          "path": "cs-nh-skill/scripts/client_qa.py"
+          "path": "cs-aigc-video/core/scripts/client_qa.py"
         }
       ]
     },
@@ -993,7 +993,7 @@
       "prompt": "用 cs-nh-skill 规划办公室里老板和骨干从工位汇合再走向大门的镜头，需要先出一张场景俯瞰的用圆形作为参照的启动图，再安排入景图和全能参考指令。",
       "mode": "direct",
       "expectedSkills": [
-        "cs-nh-skill"
+        "cs-aigc-video"
       ],
       "expectedBehavior": [
         "按场景俯瞰圆形动线启动图两步法推进：先基于已审空景给出干净90度俯瞰空景底图提示词（零圆点/箭头/文字），再用 blocking_map.py 叠加实心圆起点、虚线圆落点、平滑箭头与机位视锥，产出审稿版（嵌PDF）与无底栏汉字的视频纯净版；配合混合模式入景图（默认全能参考喂起点+落点2张、复杂转折最多3张，连环格须先裁切），且在 OUTPUT 限制块中明确禁止成片出现俯视图、圆点与箭头。"
@@ -1003,13 +1003,13 @@
       ],
       "evidence": [
         {
-          "path": "cs-nh-skill/references/scene-production.md"
+          "path": "cs-aigc-video/core/references/scene-production.md"
         },
         {
-          "path": "cs-nh-skill/scripts/blocking_map.py"
+          "path": "cs-aigc-video/core/scripts/blocking_map.py"
         },
         {
-          "path": "cs-nh-skill/scripts/validate_gala_sop.py"
+          "path": "cs-aigc-video/core/scripts/validate_gala_sop.py"
         }
       ]
     },

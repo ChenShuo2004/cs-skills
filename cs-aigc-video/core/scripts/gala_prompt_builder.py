@@ -25,13 +25,13 @@ VIDEO_MODELS: Dict[str, Dict[str, Any]] = {
         "id": "magi-2",
         "label": "MAGI-2",
         "max_ref_images": 10,
-        "capability_duration_range": [0, 45],
-        "duration_range": [2, 45],
+        "capability_duration_range": [4, 30],
+        "duration_range": [4, 30],
         "resolution": "1080p",
         "fps": 25,
         "aspects": SUPPORTED_ASPECTS,
         "note": (
-            "MAGI-2（model: \"magi-2\"）：能力上限 0–45 秒（实战单视频节点推荐 2–45 秒整数秒，按 S0–S5 剧本场景动态设定且 ∑T_i 严格闭合），"
+            "MAGI-2（model: \"magi-2\"）：本机规格 4–30 秒（实战单视频节点推荐 4–30 秒整数秒，按 S0–S5 剧本场景动态设定且 ∑T_i 严格闭合），"
             "原生 1080p（25fps）自带同步音频，支持 16:9 / 9:16 / 21:9 / 4:3 / 3:4 / 1:1；"
             "多图全能参考单节点最多 10 张 refImages，不使用首尾帧模式，无独立负向提示词与尾帧返回，所有排除项直接写入正文【约束】"
         ),
@@ -53,8 +53,8 @@ SHOT_STYLES: Dict[str, Dict[str, Any]] = {
     "S0": {
         "code": "S0",
         "name": "极速闪切 / 呼吸锚点",
-        "min_sec": 2,
-        "max_sec": 4,
+        "min_sec": 4,
+        "max_sec": 6,
         "desc": "开场第一秒痛点暴击特写、章节间情绪断口、单句口号定格；单镜单动作 + 1 个标志性音效",
     },
     "S1": {
@@ -82,14 +82,14 @@ SHOT_STYLES: Dict[str, Dict[str, Any]] = {
         "code": "S4",
         "name": "完整戏剧场 / 多人调度",
         "min_sec": 23,
-        "max_sec": 34,
+        "max_sec": 30,
         "desc": "同一物理空间完整起承转合、多角色接力演完不拆碎；必挂 @场景地图，时间轴阶段数 K >= max(4, ceil(T/8))",
     },
     "S5": {
         "code": "S5",
         "name": "史诗一镜到底 / 高潮重头大戏",
-        "min_sec": 35,
-        "max_sec": 45,
+        "min_sec": 23,
+        "max_sec": 30,
         "desc": "全片情感最高潮长独白+反打+全场举杯或连通空间一镜到底；必挂 @场景地图，时间轴阶段数 K >= ceil(T/8)",
     },
 }
@@ -117,7 +117,7 @@ def recommend_shot_styles(duration_sec: int, empty_scene: bool = False) -> List[
     matches = [
         code
         for code, meta in SHOT_STYLES.items()
-        if meta["min_sec"] <= duration_sec <= meta["max_sec"] and (empty_scene or code != "S1" or duration_sec <= 6)
+        if meta["min_sec"] <= duration_sec <= meta["max_sec"] and (empty_scene or code != "S1")
     ]
     if not matches:
         for code, meta in SHOT_STYLES.items():
@@ -135,16 +135,16 @@ def estimate_node_duration(
     buffer_sec: float = 1.0,
     empty_scene: bool = False,
 ) -> Dict[str, Any]:
-    """按语速定量反推单视频节点的整数秒数（2–45s）与推荐镜头样式 S0–S5。"""
+    """按语速定量反推单视频节点的整数秒数（4–30s）与推荐镜头样式 S0–S5。"""
     rate = float(custom_rate) if custom_rate and custom_rate > 0 else SPEECH_PACE_RATES.get(pace, 3.8)
     if empty_scene:
         dialogue_chars = 0
     dlg_sec = dialogue_chars / rate if dialogue_chars > 0 else 0.0
     nar_sec = narration_chars / NARRATION_RATE if narration_chars > 0 else 0.0
     raw_sec = dlg_sec + nar_sec + max(0.0, float(action_sec)) + max(0.0, float(buffer_sec))
-    overflow = raw_sec > 45.0
-    required_sec = max(2, int(math.ceil(raw_sec - 1e-9)))
-    recommended_sec = min(45, required_sec)
+    overflow = raw_sec > 30.0
+    required_sec = max(4, int(math.ceil(raw_sec - 1e-9)))
+    recommended_sec = min(30, required_sec)
     if empty_scene and recommended_sec < 4:
         recommended_sec = 4
     min_stages = max(4, int(math.ceil(recommended_sec / 8.0))) if recommended_sec > 20 else (1 if recommended_sec <= 5 else 3)
@@ -162,7 +162,7 @@ def estimate_node_duration(
         "required_duration_sec": required_sec,
         "recommended_duration_sec": None if overflow else recommended_sec,
         "single_node_feasible": not overflow,
-        "overflow_45s": overflow,
+        "overflow_30s": overflow,
         "recommended_shot_styles": [] if overflow else styles,
         "primary_shot_style": "需拆分节点" if overflow else f"{styles[0]}｜{SHOT_STYLES[styles[0]]['name']}",
         "min_timeline_stages": None if overflow else min_stages,
@@ -191,8 +191,8 @@ def resolve_video_model(explicit: Optional[str] = None) -> Dict[str, Any]:
         "id": low,
         "label": raw,
         "max_ref_images": 10,
-        "capability_duration_range": [0, 45],
-        "duration_range": [2, 45],
+        "capability_duration_range": [4, 30],
+        "duration_range": [4, 30],
         "resolution": "1080p",
         "fps": 25,
         "aspects": SUPPORTED_ASPECTS,
@@ -203,26 +203,11 @@ def resolve_video_model(explicit: Optional[str] = None) -> Dict[str, Any]:
 STYLES: Dict[str, Dict[str, str]] = {
     "S1": {
         "code": "clay-pixar",
-        "name": "会长毛毡皮克斯 3D 风",
-        "video_spec": "皮克斯式电影级3D手工黏土定格动画，成人漫画比例、毛毡与织物纹理、暖金光影。",
-        "image_lock_zh": (
-            "画风：皮克斯式电影级 3D 手工黏土与毛毡定格动画风格（Pixar / Laika 电影级角色与微缩场景设计）——"
-            "大胆鲜明的成人漫画几何体型剪影比例，有表演力的眉眼与立体雕塑感五官；"
-            "高触感真实手工织物微肌理（清晰可见羊毛毡绒毛、粗棒针织罗纹、压纹丝绒光泽与哑光缝线皮革细节），"
-            "温暖柔和的次表面散射（SSS）哑光黏土桃米肌肤（鼻尖、耳廓与脸颊带自然暖色血色，绝无油腻塑料反光），"
-            "成簇雕塑块面感发丝；柔和电影级暖金轮廓光与地面自然接触投影。"
-        ),
-        "scene_lock_zh": (
-            "画风：皮克斯式电影级 3D 手工黏土与毛毡微缩布景定格动画风格（Pixar / Laika 电影级场景美术）——"
-            "高触感手工毛毡、原木纹理、丝绒幕布与黄铜微缩质感，灯光服从场景时段与现场光源，暖金体积光层次丰富，拒绝平面贴图感与油腻塑料反光。"
-        ),
-        "image_lock_en": (
-            "Style: Pixar and Laika feature-film 3D handcrafted claymation and felt stop-motion aesthetic, "
-            "stylized adult comic silhouette proportions, expressive sculpted facial features; "
-            "tactile miniature fabric micro-textures (fuzzy wool felt, chunky knit weave, crushed velvet, matte leather), "
-            "warm matte clay-like SSS skin with subtle rosy blush (zero glossy plastic shine); chunky sculpted hair locks; "
-            "warm cinematic rim lighting and grounded contact shadows."
-        ),
+        "name": "电影感细绒毛毡 3D 风",
+        "video_spec": "电影感细绒毛毡 3D，成人漫画剪影，短绒哑光面部与成束发卷稳定。视线先行，眉眼、嘴角和肩颈依次响应，群像错拍表演。保持手指接触与道具重量，避免绒毛闪烁、五官漂移和同步摆动。",
+        "image_lock_zh": "电影感手工毛毡 3D，成人漫画造型，头部适度放大。按本人特征拉开脸宽、下颌、鼻形、肩宽和颈长，保留年龄感。脸部像压实的细密短绒，轮廓逆光处才显极细纤维，鼻尖、耳缘和面颊透暖红。眉弓有厚度，眼睑包住眼球，嘴角轻微不对称。头发成束起伏，卷梢有细丝。服装依款式呈现织物纹理，柔光塑形，避免幼态同脸、粗毛覆盖五官和塑料亮面。",
+        "scene_lock_zh": "电影感手工微缩布景，按物件区分材质：丝绒暗部吸光、缎面褶皱有宽柔亮带、金属边缘有清晰小高光。只表现现场已有物件。主光服从实际光源，保留接触阴影和前中远景层次，避免全场毛绒化。",
+        "image_lock_en": "Cinematic handcrafted felt 3D, stylized adults with slightly enlarged heads and distinct jaws, noses, necks and shoulders. Preserve age and likeness. Dense matte short nap, tiny rim-lit fibers, warm cheeks, ear rims and nose tips. Sculpted brows, defined lids, asymmetric smiles, grouped curls with fine flyaways. Tailored fabric, soft modeling light. Avoid identical baby faces, shaggy facial fibers and glossy plastic.",
     },
     "S2": {
         "code": "blackgold-cinema",
@@ -449,8 +434,8 @@ def validate_video_nodes(pack: Dict[str, Any], vmeta: Dict[str, Any]) -> None:
     for idx, node in enumerate(nodes, 1):
         nid = node.get("id") or f"N{idx:02d}"
         dur = node.get("duration_sec")
-        if not isinstance(dur, int) or isinstance(dur, bool) or not (0 < dur <= 45):
-            raise ValueError(f"{nid}: duration_sec 必须为 1–45 之间的整数秒（实战推荐 2–45s），当前为 {dur!r}")
+        if not isinstance(dur, int) or isinstance(dur, bool) or not (4 <= dur <= 30):
+            raise ValueError(f"{nid}: duration_sec 必须为 4–30 之间的整数秒（实战推荐 4–30s），当前为 {dur!r}")
         durations.append(dur)
 
         sstyle = str(node.get("shot_style", "")).upper().strip()
@@ -642,7 +627,7 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
         f"# {pack['project']} · 全套生图资产与动态节点规划清单（零积分预编译版）",
         "",
         f"- **所属方案**：`{pack['plan']}` ｜ **视觉画风**：`{pack['style']} {style_meta['name']}` ｜ **目标画幅**：`{pack['aspect']}`{dur_label}",
-        f"- **目标视频模型**：`{vmeta['label']}`（单节点参考图上限 `{vmeta['max_ref_images']}` 张，实战单节点 `2–45 秒` 整数动态时长）",
+        f"- **目标视频模型**：`{vmeta['label']}`（单节点参考图上限 `{vmeta['max_ref_images']}` 张，实战单节点 `4–30 秒` 整数动态时长）",
         f"- **模型说明**：{vmeta['note']}",
         f"- **企业与主题**：`{pack['company']}` — 《{pack['year']} · {pack['theme']}》",
     ]
@@ -765,6 +750,9 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
         dep_list = [scene["id"]] + ([bmap_id] if bmap_id else []) + list(shot["character_ids"])
         bmap_hint = f"严格对照俯瞰圆形启动图 {bmap_id}（{bmaps[bmap_id].get('review_file', bmap_id)}）中的点位与路线关系；" if bmap_id else ""
 
+        shot_style_text = style_meta["scene_lock_zh"]
+        if style_meta["code"] == "clay-pixar":
+            shot_style_text = style_meta["image_lock_zh"] + shot_style_text
         if mode == "sheet":
             grid = shot.get("grid", "1x3")
             lines.extend([
@@ -775,7 +763,7 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
                 f"以已审角色双造型图锁定身份与体型：{cast_desc}。共{len(cast)}人。",
                 f"站位与路线：{shot['blocking']}。各格连续动作：{shot['action']}。景别与机位：{shot['camera']}。",
                 "所有格子必须保持同一人物面容、体型、服装与空间透视连续变化；禁止文字、编号框、粗边框、水印与额外人物。审图通过后裁切为无边框单张图再入画布，严禁带格线直接喂视频模型。",
-                style_meta["scene_lock_zh"], "```", "",
+                shot_style_text, "```", "",
             ])
         elif mode == "sequence":
             kfs = shot.get("keyframes", [])
@@ -795,7 +783,7 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
                     f"以已审角色双造型图锁定身份与体型：{cast_desc}。共{len(cast)}人。",
                     f"本节点站位与视线：{kf.get('blocking', shot['blocking'])}。本节点动作：{kf.get('action', shot['action'])}。机位：{kf.get('camera', shot['camera'])}。",
                     "保持人物透视、脚底接触阴影与材质一致；禁止三视图拼贴、圆点箭头覆盖、文字或水印。用于全能参考空间与姿态锚定，不绑定首尾帧模式。",
-                    style_meta["scene_lock_zh"], "```", "",
+                    shot_style_text, "```", "",
                 ])
                 prev_file = kfile
         else:
@@ -807,7 +795,7 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
                 f"以已审角色双造型图锁定身份与体型：{cast_desc}。共{len(cast)}人。",
                 f"站位与视线：{shot['blocking']}。当前动作：{shot['action']}。景别与机位：{shot['camera']}。",
                 "保持人物透视、接触阴影与光照一致，为后续动作和运镜留白；禁止三视图拼贴、额外人物、文字、水印。这是表演参考，不是指定起止帧。",
-                style_meta["scene_lock_zh"], "```", "",
+                shot_style_text, "```", "",
             ])
 
     lines.extend(["---", "", "## 三、核心道具三视图与首尾主视觉海报提示词", ""])
@@ -835,6 +823,7 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
         )
 
     if pack.get("video_nodes"):
+        lines.extend(["【整体设定】画风与运动：" + style_meta["video_spec"], ""])
         total_sec = sum(int(n["duration_sec"]) for n in pack["video_nodes"])
         lines.extend([
             "---",
@@ -869,7 +858,7 @@ def main() -> int:
     p_styles = sub.add_parser("styles", help="列出内置视觉画风 S1-S5、镜头样式 S0-S5 与行业原型")
     p_styles.add_argument("--json", action="store_true", help="以 JSON 输出")
 
-    p_calc = sub.add_parser("calc-duration", help="按角色台词/旁白字数、语速档位与动作留白定量反推 MAGI-2 节点整数时长（2–45s）与推荐镜头样式 S0-S5")
+    p_calc = sub.add_parser("calc-duration", help="按角色台词/旁白字数、语速档位与动作留白定量反推 MAGI-2 节点整数时长（4–30s）与推荐镜头样式 S0-S5")
     p_calc.add_argument("--dialogue-text", default="", help="本节点角色台词原文（自动统计有效发声字数）")
     p_calc.add_argument("--dialogue-chars", type=int, default=0, help="直接指定角色台词字数（未传 --dialogue-text 时生效）")
     p_calc.add_argument("--pace", choices=["fast", "normal", "warm"], default="normal", help="角色语速档位：fast=4.2字/s，normal=3.8字/s，warm=3.4字/s")
@@ -887,7 +876,7 @@ def main() -> int:
     p_init.add_argument("--year", default="2027 羊年", help="年份或生肖届次")
     p_init.add_argument("--theme", default="羊光之下，皆是主角", help="年会主标题口号")
     p_init.add_argument("--plan", choices=["A", "B1", "B2", "a", "b1", "b2"], default="B2", help="方案类型：A公域获客 / B1逼单15s预告 / B2成交全流程手册")
-    p_init.add_argument("--style", default="S1", help="视觉画风 S1-S5")
+    p_init.add_argument("--style", required=True, help="已确认的视觉画风 S1-S5（无默认；先询问用户）")
     p_init.add_argument("--industry", choices=["tech", "trade"], default="tech", help="预设行业原型（可在生成 JSON 后自由增改）")
     p_init.add_argument("--cast-count", type=int, default=0, help="截取角色数量（0为使用该行业默认全员）")
     p_init.add_argument("--aspect", choices=SUPPORTED_ASPECTS, default="16:9", help="目标画幅（支持 16:9/9:16/21:9/4:3/3:4/1:1）")
@@ -915,7 +904,7 @@ def main() -> int:
             print("=== 视觉画风矩阵（S1–S5）===")
             for k, v in STYLES.items():
                 print(f"  {k} ({v['code']}): {v['name']} -> {v['video_spec']}")
-            print("\n=== MAGI-2 动态节点镜头样式矩阵（S0–S5，0–45s）===")
+            print("\n=== MAGI-2 动态节点镜头样式矩阵（S0–S5，4–30s）===")
             for k, v in SHOT_STYLES.items():
                 print(f"  {k} ({v['min_sec']}–{v['max_sec']}s): {v['name']} -> {v['desc']}")
         return 0
@@ -934,14 +923,14 @@ def main() -> int:
         )
         if args.json:
             print(json.dumps(res, ensure_ascii=False, indent=2))
-        elif res["overflow_45s"]:
-            print(f"[ERROR] 完整台词与动作至少需要 {res['required_duration_sec']} 秒，超过单节点上限；请拆分相邻节点，不能截词或强行压成 45 秒。")
+        elif res["overflow_30s"]:
+            print(f"[ERROR] 完整台词与动作至少需要 {res['required_duration_sec']} 秒，超过单节点上限；请拆分相邻节点，不能截词或强行压成 30 秒。")
         else:
             print(
                 f"定量反推结果：推荐节点时长 = {res['recommended_duration_sec']} 秒（原始核算 {res['raw_total_sec']}s）｜"
                 f"推荐镜头样式 = {res['primary_shot_style']}｜最少时间轴段数 K >= {res['min_timeline_stages']}"
             )
-        return 1 if res["overflow_45s"] else 0
+        return 1 if res["overflow_30s"] else 0
 
     if args.cmd == "init":
         pack = build_default_pack(args)

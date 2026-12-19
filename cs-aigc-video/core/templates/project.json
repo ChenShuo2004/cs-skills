@@ -1,0 +1,17 @@
+{
+  "name": "项目名称",
+  "version": "v1.0",
+  "scope": "完整制作手册，不含视频生成、画布提交与外发",
+  "notes": [],
+  "stages": [
+    {"id":"brief","label":"需求确认","files":["brief.md"],"depends":[]},
+    {"id":"script","label":"编剧","files":["script.md","speech-ledger.json"],"depends":["brief"]},
+    {"id":"director","label":"导演","files":["director.md"],"depends":["script"]},
+    {"id":"art","label":"美术","files":["art-direction.json"],"depends":["director"]},
+    {"id":"shots","label":"分镜","files":["shot-plan.json"],"depends":["director","art"],"check":"shots"},
+    {"id":"assets","label":"图片资产","files":["asset-manifest.json"],"depends":["shots"],"check":"assets"},
+    {"id":"prompts","label":"视频提示词","files":["video-direction.json","video-prompts.json"],"depends":["assets","script"],"check":"prompts"},
+    {"id":"manual","label":"制作手册","files":["project-bible.json","05_制作资料/{name}_完整剧本与分镜脚本_{version}.md","05_制作资料/{name}_完整剧本与分镜脚本_{version}.html","{name}_完整剧本与分镜脚本_{version}.pdf"],"depends":["prompts"]}
+  ],
+  "deliver": ["05_制作资料/{name}_完整剧本与分镜脚本_{version}.md","05_制作资料/{name}_完整剧本与分镜脚本_{version}.html","{name}_完整剧本与分镜脚本_{version}.pdf"]
+}

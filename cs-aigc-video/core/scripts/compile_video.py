@@ -1,0 +1,160 @@
+"""Compile a local MAGI-2 prompt pack. Never submit media."""
+import argparse
+import json
+from pathlib import Path
+
+from video_risk import audit
+from asset_plan import inspect
+from check_shot_plan import require, seconds
+from speech_integrity import validate_ledger
+
+
+def field(obj, key):
+    value = obj[key]
+    require(isinstance(value, str) and value.strip(), f"缺少 {key}")
+    return value.strip()
+
+
+def sound_text(info, duration, cues):
+    rows = [field(info, "sound")]
+    layers = {"music":"配乐", "ambience":"环境", "foley":"拟音", "effect":"事件", "pause":"留白"}
+    for event in sorted(info.get("audio_events", []), key=lambda e: seconds(e["start"])):
+        a, b = seconds(event["start"]), seconds(event["end"])
+        layer = event["layer"]
+        require(layer in layers and 0 <= a < b <= duration, "声音层或声点时间无效")
+        line = f"{a}–{b} 秒｜{layers[layer]}｜{field(event,'cue')}"
+        if layer == "music" and any(seconds(c["start"]) < b and seconds(c["end"]) > a for c in cues):
+            line += "，人声时段降低伴奏，保留字头与尾音"
+        rows.append(line)
+    return "\n".join(rows)
+
+
+def direct_step(step, sh, previous):
+    parts = []
+    if "transition" in step:
+        cut = step["transition"]
+        require(previous and previous != sh["id"] and cut["from"] == previous,
+                f"{sh['id']} 转场必须来自紧邻的不同镜头")
+        parts.append(f"从 {previous} {field(cut,'cue')}")
+    parts.append(field(step, "camera"))
+    if "move" in step:
+        move = step["move"]
+        parts.append(f"{field(move,'trigger')}时启动，{field(move,'path')}，{field(move,'stop')}")
+    parts.append(field(step, "action"))
+    for actor, note in step.get("acting", {}).items():
+        require(actor.startswith("C") and actor in sh["assets"], f"{sh['id']} 表演角色未出场 {actor}")
+        parts.append(f"{actor}：{field(step['acting'],actor)}")
+    return "｜".join(parts)
+
+
+def compile_pack(plan, manifest, direction, ledger, draft=False):
+    report = inspect(plan, manifest)
+    aspect = direction["aspect"]
+    require(aspect in ("16:9", "9:16", "21:9", "4:3", "3:4", "1:1"), "不支持的画幅")
+    require(set(direction["nodes"]) == set(report["nodes"]), "导演稿与分镜节点不一致")
+    actual, output = [], []
+    previous = None
+    for node in plan["nodes"]:
+        nid, refs, shots = node["id"], node["refs"], node["shots"]
+        info = direction["nodes"][nid]
+        gate = report["nodes"][nid]
+        require(draft or not gate["pending"], f"{nid} 图片未就绪 {gate['pending']}")
+        base = seconds(shots[0]["start"])
+        duration = int(seconds(shots[-1]["end"]) - base)
+        if len(shots) > 1 or duration > 20 or info.get("requires_map"):
+            require(any(k.startswith("D") for k in refs), f"{nid} 缺场景地图")
+        names = direction["assets"]
+        cast = sorted({k for sh in shots for k in sh["assets"] if k.startswith("C")})
+        ref_text = [f"@图{i}：{k} {field(names,k)}" for i,k in enumerate(refs, 1)]
+        timeline = []
+        pos = seconds(0)
+        for step in info["timeline"]:
+            end = seconds(step["end"])
+            sh = next((s for s in shots if seconds(s["start"]) <= base+pos < seconds(s["end"])), None)
+            require(sh and sh["id"] == step["shot"] and pos < end <= seconds(sh["end"])-base,
+                    f"{nid} {step['shot']} 时间轴越界或镜序错误")
+            text = direct_step(step, sh, previous)
+            timeline.append(f"{pos}–{end} 秒｜{sh['id']}｜{text}")
+            previous = sh["id"]
+            pos = end
+        require(pos == duration and (duration <= 20 or len(timeline) >= 4), f"{nid} 时间轴未闭合或长镜不足四段")
+        cues = []
+        for line in ledger["lines"]:
+            for part in line["parts"]:
+                if part["node"] == nid:
+                    cues.append(dict(part, channel=line["channel"], speaker=line["speaker"],
+                                     character=line.get("character"), id=line["id"]))
+        cues.sort(key=lambda p: seconds(p["start"]))
+        last = 0
+        audio = {"dialogue": [], "narration": []}
+        for cue in cues:
+            a,b = seconds(cue["start"]),seconds(cue["end"])
+            require(last <= a < b <= duration, f"{nid} 人声重叠或越界")
+            last = b
+            who = cue["speaker"]
+            if cue["channel"] == "dialogue":
+                require(cue["character"] in cast, f"{nid} 对白角色未出场")
+                who = f"{cue['character']} {who}"
+            audio[cue["channel"]].append(f"{a}–{b} 秒｜{who}：“{cue['text']}”")
+        for sh in shots:
+            active = [c for c in cues if seconds(c["start"])+base < seconds(sh["end"])
+                      and seconds(c["end"])+base > seconds(sh["start"])]
+            require(list(dict.fromkeys(c["id"] for c in active)) == sh["lines"],
+                    f"{sh['id']} 台词与分镜不符")
+            require(all(c["channel"] != "dialogue" or c["character"] in sh["assets"] for c in active),
+                    f"{sh['id']} 说话角色未出场")
+        actual.extend(cues)
+        def state(values):
+            return "、".join(f"{k} {v}" for k,v in values.items()) or "按本镜调度"
+        limits = field(info, "limits")
+        if duration > 20:
+            limits += " 后半程保持脸型、服装、主光方向和空间地标稳定。"
+        if aspect == "9:16":
+            limits += " 人脸、手势与关键道具保持在画高 22%–78% 范围。"
+        blocks = [
+            ("节点元数据", f"{nid}｜MAGI-2｜1080p 25fps 同步音频｜{aspect}｜{duration} 秒\n承接：{state(shots[0]['in'])}\n落点：{state(shots[-1]['out'])}"),
+            ("参考素材", "\n".join(ref_text)),
+            ("整体设定", field(direction,"style")),
+            ("场景", field(info,"scene")),
+            ("角色", "\n".join(f"{k} {field(names,k)}" for k in cast) or "无人空景"),
+            ("镜头时间轴", "\n".join(timeline)),
+            ("角色台词", "\n".join(audio["dialogue"]) or "无对白，人物如有出镜全程闭口。"),
+            ("旁白", "\n".join(audio["narration"]) or "无旁白。"),
+            ("声音设计", sound_text(info, duration, cues)),
+            ("限制", limits+" 仅指定角色在对白时段开口，旁白不驱动口型。保持身份、服装、主光与轴线一致。禁止地图标记、字幕、水印及额外人物。")]
+        output.append(dict(id=nid, model="magi-2", duration=duration, aspect=aspect,
+                           pending=gate["pending"], refImages=[] if draft else [r["file"] for r in gate["refs"]],
+                           prompt="\n\n".join(f"【{k}】\n{v}" for k,v in blocks)))
+        if "edit" in info:
+            output[-1]["edit"] = field(info, "edit")
+    errors = validate_ledger(ledger, actual)
+    require(not errors, "；".join(errors))
+    require(all("".join(p["text"] for p in l["parts"]) == l["text"] for l in ledger["lines"]),
+            "分段未逐字还原原文")
+    risks, _, _ = audit(plan, direction, ledger)
+    result = dict(status="草稿，未挂图" if draft else "待人工复核", script_version=ledger["script_version"], nodes=output)
+    if risks:
+        result["risks"] = risks
+        if not draft:
+            require(not any(r["level"] == "冲突" for r in risks),
+                    "提示词冲突，请运行 preflight_video.py：" + str(risks))
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("project", type=Path)
+    parser.add_argument("--draft", action="store_true")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    try:
+        inputs = [json.loads((args.project / (name+".json")).read_text(encoding="utf-8"))
+                  for name in ("shot-plan", "asset-manifest", "video-direction", "speech-ledger")]
+        result = json.dumps(compile_pack(*inputs, draft=args.draft), ensure_ascii=False, indent=2)
+        if args.out:
+            with args.out.open("x", encoding="utf-8") as f:
+                print(result, file=f)
+        else:
+            print(result)
+    except (KeyError, ValueError, TypeError, AttributeError, OSError) as exc:
+        parser.error(str(exc))

@@ -1,0 +1,128 @@
+{
+  "project_version": "v1",
+  "video_model": "magi-2",
+  "video_mode": "multimodal_reference",
+  "assets": [
+    {
+      "id": "C01",
+      "kind": "character",
+      "version": "v1",
+      "file": null,
+      "depends_on": [],
+      "source_versions": {},
+      "nodes": [
+        "N01"
+      ],
+      "status": "planned",
+      "review_note": ""
+    },
+    {
+      "id": "C02",
+      "kind": "character",
+      "version": "v1",
+      "file": null,
+      "depends_on": [],
+      "source_versions": {},
+      "nodes": [
+        "N01"
+      ],
+      "status": "planned",
+      "review_note": ""
+    },
+    {
+      "id": "S01",
+      "kind": "empty_scene",
+      "version": "v1",
+      "file": null,
+      "depends_on": [],
+      "source_versions": {},
+      "nodes": [
+        "N01"
+      ],
+      "status": "planned",
+      "review_note": ""
+    },
+    {
+      "id": "P01",
+      "kind": "prop",
+      "version": "v1",
+      "file": null,
+      "depends_on": [],
+      "source_versions": {},
+      "nodes": [
+        "N01"
+      ],
+      "status": "planned",
+      "review_note": ""
+    },
+    {
+      "id": "S01_top",
+      "kind": "topdown_empty",
+      "version": "v1",
+      "file": null,
+      "depends_on": [
+        "S01"
+      ],
+      "source_versions": {},
+      "nodes": [
+        "N01"
+      ],
+      "status": "planned",
+      "review_note": ""
+    },
+    {
+      "id": "D01",
+      "kind": "blocking_diagram",
+      "version": "v1",
+      "file": null,
+      "depends_on": [
+        "S01_top"
+      ],
+      "source_versions": {},
+      "nodes": [
+        "N01"
+      ],
+      "status": "planned",
+      "review_note": "",
+      "video_ref_file": null
+    },
+    {
+      "id": "SH01",
+      "kind": "populated_scene",
+      "version": "v1",
+      "file": null,
+      "depends_on": [
+        "C01",
+        "C02",
+        "S01",
+        "P01",
+        "D01"
+      ],
+      "source_versions": {},
+      "nodes": [
+        "N01"
+      ],
+      "status": "planned",
+      "review_note": ""
+    },
+    {
+      "id": "SH02",
+      "kind": "populated_scene",
+      "version": "v1",
+      "file": null,
+      "depends_on": [
+        "C01",
+        "C02",
+        "S01",
+        "P01",
+        "D01"
+      ],
+      "source_versions": {},
+      "nodes": [
+        "N01"
+      ],
+      "status": "planned",
+      "review_note": ""
+    }
+  ]
+}

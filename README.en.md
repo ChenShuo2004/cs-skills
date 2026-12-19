@@ -5,7 +5,7 @@
 **Keep the method. Let your agent carry it forward.**
 
 Reusable, script-backed agent workflows distilled from real **writing, interactive slide decks, compliance preflight, image/poster design, code-driven video, talking-head editing, and verified delivery** projects by Chen Shuo (KAI).<br/>
-Consolidated into **21 registered skills** organized in three install packs: **14 `core` (default)** + **3 `ip`** + **4 `extras`**.
+Consolidated into **20 registered skills** organized in three install packs: **14 `core` (default)** + **3 `ip`** + **3 `extras`**.
 
 [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-27272a?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-111111?style=for-the-badge&logo=readme&logoColor=white)](README.en.md)
@@ -25,10 +25,10 @@ Consolidated into **21 registered skills** organized in three install packs: **1
 > 🌐 **Official Page & Workflow Directory**: [CS Skills — Open-Source AI Agent Skills](https://aiyouwendu.com/products/cs-skills/) · Created & open-sourced by [Warmth Visual](https://aiyouwendu.com/).
 
 <div align="center">
-  <img src="assets/chenshuo-skills-cover.png" alt="CS Skills workflow overview (14 core + 3 ip + 2 extras)" width="100%" />
+  <img src="assets/chenshuo-skills-cover.png" alt="CS Skills workflow overview (14 core + 3 ip + 3 extras)" width="100%" />
   <p>
     <sub>
-      🧭 <b>CS Skills Architecture</b>: <b>21 skills total</b> — default <code>core</code> (<b>14</b>) + optional <code>--pack ip</code> (<b>3</b>) + optional <code>--pack extras</code> (<b>4</b>, with <code>cs-nh-skill</code> and <code>cs-sue-xu</code> added; cover graphic pending refresh); latest tagged archive: <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a>
+      🧭 <b>CS Skills Architecture</b>: <b>20 skills total</b> — default <code>core</code> (<b>14</b>) + optional <code>--pack ip</code> (<b>3</b>) + optional <code>--pack extras</code> (<b>3</b>; cover graphic pending refresh); latest tagged archive: <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a>
     </sub>
   </p>
 </div>
@@ -63,9 +63,9 @@ node scripts/install-skills.mjs --check
 ```bash
 # Optional packs (comma-separated supported)
 node scripts/install-skills.mjs --pack ip --update          # 3 brand IP character skills
-node scripts/install-skills.mjs --pack extras --update      # 4 specialized pipelines & persona advisor
+node scripts/install-skills.mjs --pack extras --update      # 3 specialized pipelines & persona advisor
 node scripts/install-skills.mjs --pack core,ip --update     # core + ip (17 skills)
-node scripts/install-skills.mjs --pack all --update         # all 21 skills
+node scripts/install-skills.mjs --pack all --update         # all 20 skills
 
 # Sync all detected hosts (Codex / Claude Code / Antigravity)
 node scripts/install-skills.mjs --all-hosts --update
@@ -100,6 +100,8 @@ See [skill-registry.json](tests/fixtures/skill-registry.json) for canonical meta
 | Recoverable local Git snapshot before major edits | [$cs-checkpoint-version](cs-checkpoint-version/SKILL.md) | Local checkpoint bundle & restore verification |
 | Verification, verified GitHub commit/push/PR & deployment | [$cs-ending-time](cs-ending-time/SKILL.md) | Scoped commit, remote SHA check, PR & deploy record |
 
+Gala workflows formerly in cs-nh-skill now ship with cs-aigc-video. See the [delivery guide](cs-aigc-video/packs/gala/delivery.md).
+
 ### `ip` Pack (`--pack ip` · 3 skills)
 
 | Goal | Skill | Primary Output |
@@ -108,13 +110,12 @@ See [skill-registry.json](tests/fixtures/skill-registry.json) for canonical meta
 | Xiaohuang brand IP & 16:9 inline article illustrations | [$cs-xiaohuang-skill](cs-xiaohuang-skill/SKILL.md) | Character DNA assets, shot list & illustrations |
 | Huichang Pixar 3D tactile character sheets & scenes | [$huichang-skill](huichang-skill/SKILL.md) | Silhouette-driven sheets, turnarounds & style archive |
 
-### `extras` Pack (`--pack extras` · 4 skills)
+### `extras` Pack (`--pack extras` · 3 skills)
 
 | Goal | Skill | Primary Output |
 | --- | --- | --- |
 | Douyin/TikTok e-commerce video replication & 9-grid pack | [$cs-auto-videl](cs-auto-videl/SKILL.md) | Storyboards, first frames & Seedance/Veo prompts |
 | Digital-human product video pipeline (plan/sample/batch) | [$cs-digital-human-product-video-pipeline](cs-digital-human-product-video-pipeline/SKILL.md) | Preflight report, sample approval & batch QA |
-| Corporate annual gala video prompt packs & A4 manuals | [$cs-nh-skill](cs-nh-skill/SKILL.md) | Client-script review, focused questions and scope confirmation (PDF includes a client Q&A page); `gala-pack.json`, independent speech ledgers with full-text coverage and ordering checks, character/empty-scene/populated-shot production and review, multimodal references with natural continuity, SOP QA & A4 PDF trio + `.docx` ([workflow](cs-nh-skill/assets/production-workflow-v2.png)) |
 | Dr. Sue Xu public-source startup, data-moat & career thinking advisor | [$cs-sue-xu](cs-sue-xu/SKILL.md) | Source-attributed reasoning separating personal views, fund strategy, and framework inference |
 
 > Shared phrase-alignment contract (formerly `cs-narration-phrase-timeline`): [docs/phrase-timeline-schema.md](docs/phrase-timeline-schema.md).

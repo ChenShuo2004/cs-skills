@@ -1,0 +1,161 @@
+{
+  "status": "文字预检，未验证实际画面",
+  "findings": [
+    {
+      "code": "MUSIC",
+      "level": "冲突",
+      "node": "N01",
+      "shot": null,
+      "time": [
+        0,
+        8
+      ],
+      "field": "nodes.N01.audio_events",
+      "evidence": "听觉贴近两人。全段无配乐，保留礼堂空间感。",
+      "advice": "按无配乐指令移除音乐事件，保留拟音和底声。"
+    },
+    {
+      "code": "LIPS",
+      "level": "复核",
+      "node": "N01",
+      "shot": "SH01",
+      "time": [
+        0,
+        3
+      ],
+      "field": "nodes.N01.timeline[0].acting.C02",
+      "evidence": "跟读",
+      "advice": "账本本拍无此人对白，改用眼神或重心回应，核对是否为无声表演。"
+    },
+    {
+      "code": "CAMERA",
+      "level": "冲突",
+      "node": "N01",
+      "shot": "SH02",
+      "time": [
+        3,
+        5.5
+      ],
+      "field": "nodes.N01.timeline[1].move",
+      "evidence": "固定机位 / 沿杯的方向短距离右移，保留同伴双眼与杯底",
+      "advice": "候选保留固定机位，动作由人物完成；若移动有叙事作用，改机位描述。"
+    },
+    {
+      "code": "HAND",
+      "level": "冲突",
+      "node": "N01",
+      "shot": "SH02",
+      "time": [
+        3,
+        5.5
+      ],
+      "field": "nodes.N01.timeline[1].action",
+      "evidence": "C01 左手握柄递近，C02 止步。",
+      "advice": "按道具设定恢复 C01 右手握柄。"
+    }
+  ],
+  "changes": [
+    {
+      "field": "nodes.N01.audio_events",
+      "before": [
+        {
+          "layer": "ambience",
+          "start": 0,
+          "end": 8,
+          "cue": "远处观众席轻微底声和礼堂短混响，换镜不重启"
+        },
+        {
+          "layer": "effect",
+          "start": 0,
+          "end": 1,
+          "cue": "掌声从两侧退远，在首字前收住"
+        },
+        {
+          "layer": "pause",
+          "start": 2.5,
+          "end": 5.5,
+          "cue": "只留空间底声和自然呼吸，让同伴的迟疑可读"
+        },
+        {
+          "layer": "foley",
+          "start": 5.5,
+          "end": 6.2,
+          "cue": "左手托底时袖口轻擦，无金属撞击"
+        },
+        {
+          "layer": "effect",
+          "start": 7.8,
+          "end": 8,
+          "cue": "画外摄影师按下一次快门"
+        },
+        {
+          "layer": "music",
+          "start": 0,
+          "end": 3,
+          "cue": "弦乐"
+        }
+      ],
+      "after": [
+        {
+          "layer": "ambience",
+          "start": 0,
+          "end": 8,
+          "cue": "远处观众席轻微底声和礼堂短混响，换镜不重启"
+        },
+        {
+          "layer": "effect",
+          "start": 0,
+          "end": 1,
+          "cue": "掌声从两侧退远，在首字前收住"
+        },
+        {
+          "layer": "pause",
+          "start": 2.5,
+          "end": 5.5,
+          "cue": "只留空间底声和自然呼吸，让同伴的迟疑可读"
+        },
+        {
+          "layer": "foley",
+          "start": 5.5,
+          "end": 6.2,
+          "cue": "左手托底时袖口轻擦，无金属撞击"
+        },
+        {
+          "layer": "effect",
+          "start": 7.8,
+          "end": 8,
+          "cue": "画外摄影师按下一次快门"
+        }
+      ]
+    },
+    {
+      "field": "nodes.N01.timeline[1].move",
+      "before": {
+        "trigger": "杯底向同伴移近",
+        "path": "沿杯的方向短距离右移，保留同伴双眼与杯底",
+        "stop": "同伴目光回到获奖者脸上时停稳"
+      },
+      "after": null
+    },
+    {
+      "field": "nodes.N01.timeline[1].action",
+      "before": "C01 左手握柄递近，C02 止步。",
+      "after": "C01 右手握柄递近，C02 止步。"
+    }
+  ],
+  "remaining": [
+    {
+      "code": "LIPS",
+      "level": "复核",
+      "node": "N01",
+      "shot": "SH01",
+      "time": [
+        0,
+        3
+      ],
+      "field": "nodes.N01.timeline[0].acting.C02",
+      "evidence": "跟读",
+      "advice": "账本本拍无此人对白，改用眼神或重心回应，核对是否为无声表演。"
+    }
+  ]
+}

@@ -619,7 +619,7 @@ def split_grid_image(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="cs-nh-skill 场景俯瞰圆形动线启动图与连环格裁切工具")
+    parser = argparse.ArgumentParser(description="cs-aigc-video 场景俯瞰圆形动线启动图与连环格裁切工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_init = sub.add_parser("init", help="生成俯瞰圆形启动图示例 JSON 配置")

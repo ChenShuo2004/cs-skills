@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""CS 年会视频提示词与全流程制作手册自动校验器（默认对齐 MAGI-2 0–45s 动态节点 & 9+1 模块规范）。
+"""CS 年会视频提示词与全流程制作手册自动校验器（默认对齐 MAGI-2 4–30s 动态节点 & 9+1 模块规范）。
 
 核心检查项：
 1. 节点完整性：检测升级版 9+1 模块节点（【节点元数据】【参考素材】【整体设定】【场景】【角色】【镜头时间轴】【角色台词】【旁白】【声音设计】【约束】），同时兼容旧版 Seedance 2.0 五段式 OUTPUT；
-2. 节点时长边界与闭合：单节点时长 T 必须满足 0 < T <= 45 整数秒（实战推荐 2–45s），禁止多节点全片一律 15s 机械平分；若文档或命令行声明了目标总片长，强制校验 ∑T_i == 目标总片长；
+2. 节点时长边界与闭合：单节点时长 T 必须满足 4 <= T <= 30 整数秒（实战推荐 4–30s），禁止多节点全片一律 15s 机械平分；若文档或命令行声明了目标总片长，强制校验 ∑T_i == 目标总片长；
 3. S0–S5 镜头样式匹配与空景纪律：校验【节点元数据】声明 S0–S5 且与节点时长区间一致；纯空景/无人节点严禁挂载人物参考图；未出场角色严禁挂载；
 4. T > 20s 长节点防漂移硬规则：时间轴分段数必须满足 K >= max(4, ceil(T/8))（严禁只粗写 3 段），必须挂载 @场景地图（俯瞰动线图），且【约束】须强化后半程防漂移；
 5. 参考素材槽位纪律：从 @图1（或 @图片1）独立连续递增无跳号重号，MAGI-2 单节点硬上限 <= 10 张，零悬空引用，双造型三视图显式绑定「上半部分/下半部分」，拦截首尾帧截图接力与未裁切移动连环格；
@@ -29,12 +29,12 @@ LOCAL_PREFS_PATH = Path("~/.config/cs-nh-skill/local-prefs.json")
 VIDEO_MODEL_ENV = "CS_NH_VIDEO_MODEL"
 
 SHOT_STYLE_RANGES: Dict[str, Tuple[int, int]] = {
-    "S0": (2, 4),
+    "S0": (4, 6),
     "S1": (4, 8),
     "S2": (7, 14),
     "S3": (12, 22),
-    "S4": (23, 34),
-    "S5": (35, 45),
+    "S4": (23, 30),
+    "S5": (23, 30),
 }
 
 KNOWN_MODULES = (
@@ -389,14 +389,14 @@ def _validate_magi9_segment(
     body_without_ref = "\n".join(v for k, v in mods.items() if k != "参考素材")
     decl_map = _check_common_ref_rules(tag, ref_text, body_without_ref, constraint_text, is_magi, errors, warnings)
 
-    # 1. 解析时长 T（0 < T <= 45 整数秒）与镜头样式 S0–S5
+    # 1. 解析时长 T（4 <= T <= 30 整数秒）与镜头样式 S0–S5
     dur_setting = _parse_duration_token(setting_text)
     dur_meta = _parse_duration_token(meta_text)
     target_dur: Optional[float] = None
 
     chosen_tok = dur_setting or dur_meta
     if not chosen_tok:
-        errors.append(f"{tag} 【整体设定】/【节点元数据】未写明节点时长（MAGI-2 需写明 2–45 秒整数时长）。")
+        errors.append(f"{tag} 【整体设定】/【节点元数据】未写明节点时长（MAGI-2 需写明 4–30 秒整数时长）。")
     else:
         raw_dur, val_dur = chosen_tok
         target_dur = val_dur
@@ -404,10 +404,8 @@ def _validate_magi9_segment(
             errors.append(f"{tag} 节点时长必须为整数秒，检测到非整数时长：{raw_dur} 秒。")
         int_dur = int(round(val_dur))
         if is_magi:
-            if not (0 < int_dur <= 45):
-                errors.append(f"{tag} MAGI-2 单节点时长必须满足 0 < T <= 45 整数秒（能力上限 0–45s，实战推荐 2–45s），当前为 {int_dur} 秒。")
-            elif int_dur < 2:
-                warnings.append(f"{tag} 当前节点时长为 1 秒，实战推荐 2–45 秒整数秒（S0 极速闪切建议 2–4 秒）。")
+            if not (4 <= int_dur <= 30):
+                errors.append(f"{tag} MAGI-2 单节点时长必须满足 4 <= T <= 30 整数秒（本机规格 4–30s，实战推荐 4–30s），当前为 {int_dur} 秒。")
         else:
             if int_dur != 15:
                 errors.append(f"{tag} Seedance 2.0 模式下单段标准时长需为 15 秒，当前为 {int_dur} 秒。")
@@ -422,7 +420,7 @@ def _validate_magi9_segment(
         style_m = re.search(r"镜头样式\s*[：:]\s*(S[0-5])\b", meta_text, re.I) or re.search(r"\b(S[0-5])\s*[｜|]", meta_text)
         if not style_m:
             errors.append(f"{tag} 【节点元数据】未标明镜头样式档位（S0–S5）。")
-        elif target_dur is not None and 0 < target_dur <= 45:
+        elif target_dur is not None and 4 <= target_dur <= 30:
             scode = style_m.group(1).upper()
             lo, hi = SHOT_STYLE_RANGES[scode]
             int_d = int(round(target_dur))
@@ -593,13 +591,13 @@ def _validate_legacy_segment(
         dur_tok = _parse_duration_token(spec_line)
         if is_magi:
             if not dur_tok:
-                errors.append(f"{tag} 【基础规格】未写明单节点时长（MAGI-2 支持 0–45 秒能力上限、实战 2–45 秒整数秒）。")
+                errors.append(f"{tag} 【基础规格】未写明单节点时长（MAGI-2 支持 4–30 秒能力上限、实战 4–30 秒整数秒）。")
             else:
                 raw_d, target_dur = dur_tok
                 if "." in raw_d or abs(target_dur - round(target_dur)) > 1e-6:
                     errors.append(f"{tag} 【基础规格】节点时长须为整数秒，当前为 {raw_d} 秒。")
-                elif not (0 < int(round(target_dur)) <= 45):
-                    errors.append(f"{tag} 【基础规格】MAGI-2 单节点时长需满足 0 < T <= 45 整数秒，当前为 {int(round(target_dur))} 秒。")
+                elif not (4 <= int(round(target_dur)) <= 30):
+                    errors.append(f"{tag} 【基础规格】MAGI-2 单节点时长需满足 4 <= T <= 30 整数秒，当前为 {int(round(target_dur))} 秒。")
             if not re.search(r"(?:16:9|9:16|21:9|4:3|3:4|1:1)", spec_line):
                 errors.append(f"{tag} 【基础规格】未写明画幅（MAGI-2 支持 16:9/9:16/21:9/4:3/3:4/1:1）。")
         else:
@@ -683,7 +681,7 @@ def validate_markdown(
     if is_magi and len(node_durations) >= 2 and all(abs(d - 15.0) < 1e-6 for d in node_durations):
         errors.append(
             f"检测到全片 {len(node_durations)} 个视频节点全部机械固定为 15 秒平分！"
-            "MAGI-2 模式下必须按具体剧本场景、语速与空间连通性动态设置 S0–S5 节点时长（2–45s 整数）。"
+            "MAGI-2 模式下必须按具体剧本场景、语速与空间连通性动态设置 S0–S5 节点时长（4–30s 整数）。"
         )
 
     actual_total = int(round(sum(node_durations))) if node_durations else 0

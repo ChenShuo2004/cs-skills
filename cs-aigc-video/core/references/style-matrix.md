@@ -1,38 +1,48 @@
 # 多视觉风格矩阵规范（Visual Style Matrix · S1–S5）
 
-> **命名消歧提示**：本文件的 `S1–S5` 指**全片统一视觉画风矩阵**（`clay-pixar` ~ `retro-funk`，对应 `gala_prompt_builder.py --style S1..S5`）；单个视频节点的时长与调度档位称为**镜头样式 `S0–S5`**（`2–45s`，见 [magi2-dynamic-nodes.md](magi2-dynamic-nodes.md)）。
+> **命名消歧提示**：本文件的 `S1–S5` 指**全片统一视觉画风矩阵**（`clay-pixar` ~ `retro-funk`，对应 `gala_prompt_builder.py --style S1..S5`）；单个视频节点的时长与调度档位称为**镜头样式 `S0–S5`**（`4–30s`，见 [magi2-dynamic-nodes.md](magi2-dynamic-nodes.md)）。
 
-公域获客不能只发单一画风（观众易审美疲劳，且不同行业老板偏好截然不同）；私域成交则需整片从角色设定图、空景、道具三视图到每个 MAGI-2 视频节点提示词 **100% 锁定同一套材质与光影语言**，严禁“皮克斯人物贴进写实照片背景”或跨幕画风漂移。
+不同获客项目可选不同画风，单片按已确认方案执行。未明确要求混合画风时，整片从角色设定图、空景、道具三视图到每个 MAGI-2 视频节点提示词 **100% 锁定同一套材质与光影语言**，严禁“皮克斯人物贴进写实照片背景”或跨幕画风漂移。
 
-所有画风共用 **`$huichang-skill` 的底层人物设计工程学**：
+所有画风只共用 **`$huichang-skill` 的人物辨识设计方法**，不自动继承其默认皮克斯/毛毡材质或风格锚图：
 1. 先定**差异化主剪影**（头身/肩腰/腿长反差，拒绝全员均码身材）；
 2. 定 **2–3 个缩略图可辨的标志特征**（发型轮廓、眼镜框型、胡须/眉毛、耳饰或脸型）；
 3. 定 **1 个可见性格表情**；
-4. 统一采用 **`3:4 竖版上下双栏双造型三视图`**（上排：日常工装+工牌+职业道具；下排：该画风对应的盛装礼服，正/90°侧/背三视角完整双脚入画，无文字无分隔线）。
+4. 年会双造型项目采用 **`3:4 竖版上下双栏双造型三视图`**（上排：日常工装+工牌+职业道具；下排：该画风对应的盛装礼服，正/90°侧/背三视角完整双脚入画，无文字无分隔线）。
 
 ---
 
-## S1｜会长毛毡皮克斯 3D 风（`clay-pixar` · 默认全行业通杀王牌）
+## S1｜电影感细绒毛毡 3D（历史代号 clay-pixar）
 
-> **来源**：深度融合 `$huichang-skill` 皮克斯触感 DNA 与《羊光之下》手工黏土/毛毡定格动画 SOP。适合互联网、医疗、教育、文创、企服等几乎所有行业，彻底规避真人 AI 恐怖谷与肖像尴尬。
+仅明确选用时加载。视觉 S1 与空景镜头 S1 分开记录。毛毡描述表面材质，定格抽帧须另行确认。用户当次参考优先于旧锚图。
 
-- **视频 `【整体设定】` 固定画风句**：
-  `皮克斯式电影级3D手工黏土定格动画，成人漫画比例、毛毡与织物纹理、暖金光影。`
-- **角色/道具/空景中文风格锁（生图用）**：
-  `画风：皮克斯式电影级 3D 手工黏土与毛毡定格动画风格（Pixar / Laika 电影级角色与微缩场景设计）——大胆鲜明的成人漫画几何体型剪影比例，有表演力的眉眼与立体雕塑感五官；高触感真实手工织物微肌理（清晰可见羊毛毡绒毛、粗棒针织罗纹、压纹丝绒光泽与哑光缝线皮革细节），温暖柔和的次表面散射（SSS）哑光黏土桃米肌肤（鼻尖、耳廓与脸颊带自然暖色血色，绝无油腻塑料反光），成簇雕塑块面感发丝；柔和电影级暖金轮廓光与地面自然接触投影。`
-- **English Style Lock**：
-  `Style: Pixar and Laika feature-film 3D handcrafted claymation and felt stop-motion aesthetic, stylized adult comic silhouette proportions, expressive sculpted facial features; tactile miniature fabric micro-textures (visible fuzzy wool felt, chunky cable-knit weave, crushed velvet sheen, matte stitched leather), warm matte peach clay-like skin with soft subsurface scattering and rosy blush on cheeks and nose (zero glossy plastic shine); chunky sculpted hair locks; warm cinematic rim lighting and grounded contact shadows.`
-- **上下双造型变装对照**：
-  - 上排（办公装）：粗针织毛衣/毛毡马甲/挽袖肌理衬衫/连帽卫衣 + 挂绳工牌 + 微缩职业道具（计算器/笔记本电脑/手绘板/文件夹）。
-  - 下排（盛典装）：高定黑丝绒金边燕尾服 / 祖母绿压纹丝绒曳地晚礼服 / 香槟金串珠礼服 / 酒红粗纺羊毛三件套。
-- **场景色彩锚点**：办公区暖夕阳原木琥珀调（`F02`/`P04`）→ 盛典红毯与剧院浓郁红金暖调（深酒红丝绒幕布 + 璀璨香槟金灯泡与星光粒子）。
-- **与 `$huichang-skill` 协同**：若用户下令直接生图，可传入 `$huichang-skill/assets/style-anchor-grid.jpg` 作材质参考，并附防串版声明（只锁材质光影，身份与版式服从当前提示词）。
+**角色**
+
+电影感手工毛毡 3D，成人漫画造型，头部适度放大。按本人特征拉开脸宽、下颌、鼻形、肩宽和颈长，保留年龄感。脸部像压实的细密短绒，轮廓逆光处才显极细纤维，鼻尖、耳缘和面颊透暖红。眉弓有厚度，眼睑包住眼球，嘴角轻微不对称。头发成束起伏，卷梢有细丝。服装依款式呈现织物纹理，柔光塑形，避免幼态同脸、粗毛覆盖五官和塑料亮面。
+
+**空景与道具**
+
+电影感手工微缩布景，按物件区分材质：丝绒暗部吸光、缎面褶皱有宽柔亮带、金属边缘有清晰小高光。只表现现场已有物件。主光服从实际光源，保留接触阴影和前中远景层次，避免全场毛绒化。
+
+**视频**
+
+电影感细绒毛毡 3D，成人漫画剪影，短绒哑光面部与成束发卷稳定。视线先行，眉眼、嘴角和肩颈依次响应，群像错拍表演。保持手指接触与道具重量，避免绒毛闪烁、五官漂移和同步摆动。
+
+**英文角色**
+
+Cinematic handcrafted felt 3D, stylized adults with slightly enlarged heads and distinct jaws, noses, necks and shoulders. Preserve age and likeness. Dense matte short nap, tiny rim-lit fibers, warm cheeks, ear rims and nose tips. Sculpted brows, defined lids, asymmetric smiles, grouped curls with fine flyaways. Tailored fabric, soft modeling light. Avoid identical baby faces, shaggy facial fibers and glossy plastic.
+
+### 颁奖群像参考的应用示例
+
+宽幅平视中景，前景下缘少量虚焦红椅背，中景六位成年人错落站立，后景留安静的暖灰舞台与一点琥珀灯光。左侧圆脸宽肩与瘦高长颈形成反差，中间方下颌笑脸与短发闭眼微笑相邻，右侧蓬松卷发与利落盘发收尾。有人侧目看同伴，有人仰头得意，有人低头抿笑。每人一座金色奖杯，握柄或托底，杯沿不遮脸。酒红、午夜蓝、祖母绿丝绒与香槟色亮片分开读，脸部亮度优先，杯上只留零星星芒。
+
+迁移到其他场景时只沿用造型、细绒尺度和材质对比。人数、服装、奖杯、红椅、暖色灯光按剧本确定。检查缩略图能否分人，放大核对眼睑、发际、手指与杯底接触。
 
 ---
 
 ## S2｜好莱坞黑金商业实拍风（`blackgold-cinema` · 传统实业/大老板排面王牌）
 
-> **来源**：《今年年会拜年，别再站白墙了》验证款。ARRI Alexa 电影实拍质感，最受制造业、外贸、金融、地产、商贸企业老板认可。
+> 年会示例采用商业实拍质感，是否适用取决于本次参考。
 
 - **视频 `【整体设定】` 固定画风句**：
   `好莱坞商业电影实拍质感（ARRI Alexa 电影摄影），真实东亚职场人物面容与自然皮肤纹理，高反差电影布光（暗部层次通透不死黑，高光琥珀香槟暖金）。`

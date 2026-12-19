@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""cs-aigc-video 自检回归套件：测试通用内核 core 与三大题材包（biography / leadgen / gala）的资产建档、定量时长反推、MAGI-2（0–45s）9+1 模块 SOP 正负样本校验、A4 PDF 三件套、DOCX 导出与传记字幕清洗。"""
+"""cs-aigc-video 自检回归套件：测试通用内核 core 与三大题材包（biography / leadgen / gala）的资产建档、定量时长反推、MAGI-2（4–30s）9+1 模块 SOP 正负样本校验、A4 PDF 三件套、DOCX 导出与传记字幕清洗。"""
 
 from __future__ import annotations
 
@@ -29,6 +29,8 @@ def run_cmd(cmd: list[str], expect_code: int = 0) -> subprocess.CompletedProcess
 
 
 def main() -> int:
+    for suite in ("test_shot_plan.py", "test_asset_plan.py", "test_compile_video.py", "test_video_risk.py", "test_project.py"):
+        run_cmd([sys.executable, "-m", "unittest", "discover", "-s", str(SCRIPTS_DIR), "-p", suite])
     print("1. 检查核心文件完整性（含 MAGI-2 动态节点规范与 9+1 模块模板）...")
     required_files = [
         SKILL_ROOT / "SKILL.md",
@@ -65,9 +67,17 @@ def main() -> int:
     for rf in required_files:
         assert rf.exists() and rf.stat().st_size > 100, f"缺失或空文件：{rf}"
 
-    print("2. 测试 S1-S5 视觉画风建档、默认 MAGI-2（0–45s）、语速定量反推与 video_nodes 闭合编译...")
+    print("2. 测试 S1-S5 视觉画风建档、默认 MAGI-2（4–30s）、语速定量反推与 video_nodes 闭合编译...")
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
+
+        # 未选风格时拒绝建档，不能静默生成 S1 项目。
+        missing_style_pack = tmp_path / "missing-style.json"
+        rejected = run_cmd([
+            sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"),
+            "init", "--project", "未确认风格", "--out", str(missing_style_pack),
+        ], expect_code=2)
+        assert "--style" in rejected.stderr and not missing_style_pack.exists()
 
         # 2a. 测试语速定量反推 calc-duration
         calc_proc = run_cmd([
@@ -80,7 +90,7 @@ def main() -> int:
             "--json",
         ])
         calc_res = json.loads(calc_proc.stdout)
-        assert 23 <= calc_res["recommended_duration_sec"] <= 34, calc_res
+        assert 23 <= calc_res["recommended_duration_sec"] <= 30, calc_res
         assert "S4" in calc_res["recommended_shot_styles"], calc_res
         assert calc_res["min_timeline_stages"] >= 4 and calc_res["requires_blocking_map"] is True, calc_res
 
@@ -109,8 +119,8 @@ def main() -> int:
             data = json.loads(pack_file.read_text(encoding="utf-8"))
             assert data["style"] == style and len(data["characters"]) >= 4
             assert data["video_model"] == "MAGI-2"
-            assert data["video_model_meta"]["capability_duration_range"] == [0, 45]
-            assert data["video_model_meta"]["duration_range"] == [2, 45]
+            assert data["video_model_meta"]["capability_duration_range"] == [4, 30]
+            assert data["video_model_meta"]["duration_range"] == [4, 30]
             assert data["video_model_meta"]["max_ref_images"] == 10
             assert data["target_duration_sec"] == 60
 
@@ -145,6 +155,11 @@ def main() -> int:
             pack_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             run_cmd([sys.executable, str(SCRIPTS_DIR / "gala_prompt_builder.py"), "render-prompts", str(pack_file), "--out", str(md_file)])
             rendered = md_file.read_text(encoding="utf-8")
+            if style == "S1":
+                assert "细密短绒" in rendered.split("人物入景分镜场景图。")[-1].split("```")[0]
+                assert "群像错拍表演" in rendered and "金属边缘" in rendered
+            else:
+                assert "细密短绒" not in rendered
             assert "3:4 竖版上下双栏角色换装三视图" in rendered
             assert "后期三行定格文案" in rendered
             assert "老板居左看向右侧门口" in rendered and "sh01_v1.png" in rendered
@@ -188,40 +203,40 @@ def main() -> int:
         print("3a. 台词全文与原稿覆盖正负样本回归...")
         run_cmd([sys.executable, str(SCRIPTS_DIR / "test_speech_integrity.py")])
 
-        print("3b. 验证 S5（45 秒上限 · 6 段锚点）正样本通过与各项 9+1 模块负样本精准拦截...")
+        print("3b. 验证 S5（30 秒上限 · 6 段锚点）正样本通过与各项 9+1 模块负样本精准拦截...")
         sys.path.insert(0, str(SCRIPTS_DIR))
         from validate_gala_sop import validate_markdown
 
-        s5_45s_ok = (
-            "- **目标总片长**：**45 秒**\n\n"
-            "### 节点 N01｜史诗一镜到底高潮（45 秒 · S5）\n"
+        s5_30s_ok = (
+            "- **目标总片长**：**30 秒**\n\n"
+            "### 节点 N01｜史诗一镜到底高潮（30 秒 · S5）\n"
             "```text\n"
             "【节点元数据】\n"
             "节点编号：N01\n"
             "戏剧段落：终章史诗高潮\n"
             "镜头样式：S5｜史诗一镜到底 / 高潮重头大戏\n"
-            "模型与规格：MAGI-2｜1080p 25fps｜画幅：16:9｜时长：45 秒\n"
+            "模型与规格：MAGI-2｜1080p 25fps｜画幅：16:9｜时长：30 秒\n"
             "前后衔接：开篇工位走廊起幅 → 末帧推门步入主舞台举杯定格\n\n"
             "【参考素材】\n"
             + "\n".join(f"@图{i}：角色{i}双造型三视图（下半部分·礼服）" for i in range(1, 9))
             + "\n@图9：走廊连通宴会厅空景母版\n"
             "@图10：走廊→大门→主舞台 @场景地图 纯净版（仅作空间布局与机位动线参照，不直接入成片）\n\n"
             "【整体设定】\n"
-            "风格：S2 好莱坞黑金商业实拍风\n画幅：16:9\n时长：45 秒\n色调与光线：琥珀暖金体积光\n整体氛围：震撼沸腾\n\n"
+            "风格：S2 好莱坞黑金商业实拍风\n画幅：16:9\n时长：30 秒\n色调与光线：琥珀暖金体积光\n整体氛围：震撼沸腾\n\n"
             "【场景】\n走廊直通宴会厅主舞台，空间布局参照 @图9 与 @图10，全程保持物理连通空间。\n\n"
             "【角色】\n8 位核心团队成员外形分别参照 @图1至@图8 下半部分盛典礼服，情绪激昂。\n\n"
             "【镜头时间轴】\n"
             "调度模式：全程一镜到底连续调度\n"
-            "0–7 秒｜起幅承接：开篇起幅｜中景跟拍 / 沿 @图10 点位 A 前行 / @图1至@图4 率先迈步汇合\n"
-            "7–15 秒｜衔接方式：一镜平滑汇流｜中全景 / 沿 @图10 点位 B 推进 / @图5至@图8 汇入队伍走向鎏金大门\n"
-            "15–23 秒｜衔接方式：一镜推门开阔｜全景 / 穿过 @图10 大门 / 宴会厅璀璨追光点亮全场\n"
-            "23–30 秒｜衔接方式：一镜贴近主角｜中近景 / 舞台前缘 / @图1 老板转身温情致辞\n"
-            "30–38 秒｜衔接方式：一镜环绕登台｜中全景 / 迈上主舞台 / 八人并肩举起香槟杯\n"
-            "38–45 秒｜衔接方式：一镜微退定格｜大全景 / 舞台正前 / 全员齐喊口号礼花绽放 / 结束画面：全员举杯定格于金色礼花之下\n\n"
+            "0–5 秒｜起幅承接：开篇起幅｜中景跟拍 / 沿 @图10 点位 A 前行 / @图1至@图4 率先迈步汇合\n"
+            "5–10 秒｜衔接方式：一镜平滑汇流｜中全景 / 沿 @图10 点位 B 推进 / @图5至@图8 汇入队伍走向鎏金大门\n"
+            "10–15 秒｜衔接方式：一镜推门开阔｜全景 / 穿过 @图10 大门 / 宴会厅璀璨追光点亮全场\n"
+            "15–20 秒｜衔接方式：一镜贴近主角｜中近景 / 舞台前缘 / @图1 老板转身温情致辞\n"
+            "20–25 秒｜衔接方式：一镜环绕登台｜中全景 / 迈上主舞台 / 八人并肩举起香槟杯\n"
+            "25–30 秒｜衔接方式：一镜微退定格｜大全景 / 舞台正前 / 全员齐喊口号礼花绽放 / 结束画面：全员举杯定格于金色礼花之下\n\n"
             "【角色台词】\n"
             "语言：普通话\n"
-            "23.5–29.5 秒｜老板 / 对全员 / 台词：“感谢大家这一年的并肩作战，今夜荣耀属于你们！” / 语气：深情昂扬 / 表达：沉稳有力 / 表演：举杯致敬 / 对方反应：众人微笑点头\n"
-            "39.0–43.0 秒｜全员 / 对镜头 / 台词：“新的一年，再创辉煌！” / 语气：洪亮 / 表达：铿锵齐整 / 表演：高举酒杯\n\n"
+            "15.5–19.5 秒｜老板 / 对全员 / 台词：“感谢大家这一年的并肩作战，今夜荣耀属于你们！” / 语气：深情昂扬 / 表达：沉稳有力 / 表演：举杯致敬 / 对方反应：众人微笑点头\n"
+            "25.0–29.0 秒｜全员 / 对镜头 / 台词：“新的一年，再创辉煌！” / 语气：洪亮 / 表达：铿锵齐整 / 表演：高举酒杯\n\n"
             "【旁白】\n"
             "磁性男中音 / 电影叙事 / 克制温暖 / 3.9字/秒\n"
             "1.0–6.0 秒｜旁白：“穿过无数个挑灯夜战的长廊，终于迎来属于我们的主场。”\n\n"
@@ -229,44 +244,44 @@ def main() -> int:
             "背景音乐：恢弘交响乐渐强 ｜ 环境音：大厅混响 ｜ 动作拟音：脚步与碰杯声 ｜ 特殊音效：推门与礼花轰鸣 ｜ 声音空间与层次：远近分明。\n\n"
             "【约束】\n"
             "1. 【本镜专属禁忌】：@图10 场景地图仅作走位参照，成片严禁出现俯视平面地图、圆点、虚线圆、箭头或标注；严禁串回办公装。\n"
-            "2. 45 秒长镜头后半程严禁发生角色脸部、体型与礼服漂移，角色外貌声音全程一致。\n"
+            "2. 30 秒长镜头后半程严禁发生角色脸部、体型与礼服漂移，角色外貌声音全程一致。\n"
             "3. 空间光源一致，不出现字幕、水印、Logo，避免画面闪烁、变形、穿模或瞬移，结尾保持举杯画面预留衔接。\n"
             "```\n"
         )
-        errs, warns, summ = validate_markdown(s5_45s_ok)
-        assert not errs, f"45s S5 满配正样本应通过：{errs}"
-        assert summ["node_durations_sec"] == [45] and summ["duration_closed"] is True
+        errs, warns, summ = validate_markdown(s5_30s_ok)
+        assert not errs, f"30s S5 满配正样本应通过：{errs}"
+        assert summ["node_durations_sec"] == [30] and summ["duration_closed"] is True
 
-        # 负样本 A：超过 45 秒上限（46 秒）
-        errs_46, _, _ = validate_markdown(
-            s5_45s_ok.replace("45 秒", "46 秒").replace("38–45 秒", "38–46 秒")
+        # 负样本 A：超过 30 秒上限（31 秒）
+        errs_31, _, _ = validate_markdown(
+            s5_30s_ok.replace("30 秒", "31 秒").replace("25–30 秒", "38–31 秒")
         )
-        assert any("0 < T <= 45" in e for e in errs_46), errs_46
+        assert any("4 <= T <= 30" in e for e in errs_31), errs_31
 
         # 负样本 B：非整数秒（12.5 秒）
         errs_dec, _, _ = validate_markdown(
-            s5_45s_ok.replace("45 秒", "12.5 秒").replace("S5｜", "S3｜").replace("38–45 秒", "38–12.5 秒")
+            s5_30s_ok.replace("30 秒", "12.5 秒").replace("S5｜", "S3｜").replace("25–30 秒", "38–12.5 秒")
         )
         assert any("整数秒" in e for e in errs_dec), errs_dec
 
-        # 负样本 C：T > 20s（36s）只粗写 3 段镜头时间轴
-        bad_3stage = s5_45s_ok.replace(
-            "0–7 秒｜起幅承接：开篇起幅｜中景跟拍 / 沿 @图10 点位 A 前行 / @图1至@图4 率先迈步汇合\n"
-            "7–15 秒｜衔接方式：一镜平滑汇流｜中全景 / 沿 @图10 点位 B 推进 / @图5至@图8 汇入队伍走向鎏金大门\n"
-            "15–23 秒｜衔接方式：一镜推门开阔｜全景 / 穿过 @图10 大门 / 宴会厅璀璨追光点亮全场\n"
-            "23–30 秒｜衔接方式：一镜贴近主角｜中近景 / 舞台前缘 / @图1 老板转身温情致辞\n"
-            "30–38 秒｜衔接方式：一镜环绕登台｜中全景 / 迈上主舞台 / 八人并肩举起香槟杯\n"
-            "38–45 秒｜衔接方式：一镜微退定格｜大全景 / 舞台正前 / 全员齐喊口号礼花绽放 / 结束画面：全员举杯定格于金色礼花之下",
-            "0–15 秒｜起幅承接：开篇起幅｜走廊汇合 @图1至@图8 参照 @图10\n"
-            "15–30 秒｜衔接方式：推门致辞｜步入 @图9 舞台老板讲话\n"
-            "30–45 秒｜衔接方式：举杯高潮｜齐喊口号 / 结束画面：全员举杯",
+        # 负样本 C：T > 20s（30s）只粗写 3 段镜头时间轴
+        bad_3stage = s5_30s_ok.replace(
+            "0–5 秒｜起幅承接：开篇起幅｜中景跟拍 / 沿 @图10 点位 A 前行 / @图1至@图4 率先迈步汇合\n"
+            "5–10 秒｜衔接方式：一镜平滑汇流｜中全景 / 沿 @图10 点位 B 推进 / @图5至@图8 汇入队伍走向鎏金大门\n"
+            "10–15 秒｜衔接方式：一镜推门开阔｜全景 / 穿过 @图10 大门 / 宴会厅璀璨追光点亮全场\n"
+            "15–20 秒｜衔接方式：一镜贴近主角｜中近景 / 舞台前缘 / @图1 老板转身温情致辞\n"
+            "20–25 秒｜衔接方式：一镜环绕登台｜中全景 / 迈上主舞台 / 八人并肩举起香槟杯\n"
+            "25–30 秒｜衔接方式：一镜微退定格｜大全景 / 舞台正前 / 全员齐喊口号礼花绽放 / 结束画面：全员举杯定格于金色礼花之下",
+            "0–10 秒｜起幅承接：开篇起幅｜走廊汇合 @图1至@图8 参照 @图10\n"
+            "10–20 秒｜衔接方式：推门致辞｜步入 @图9 舞台老板讲话\n"
+            "20–30 秒｜衔接方式：举杯高潮｜齐喊口号 / 结束画面：全员举杯",
         )
         errs_3st, _, _ = validate_markdown(bad_3stage)
         assert any("防漂移铁律" in e for e in errs_3st), errs_3st
 
         # 负样本 D：台词与旁白时间重叠
         errs_overlap, _, _ = validate_markdown(
-            s5_45s_ok.replace("1.0–6.0 秒｜旁白：", "24.0–28.0 秒｜旁白：")
+            s5_30s_ok.replace("1.0–6.0 秒｜旁白：", "16.0–19.0 秒｜旁白：")
         )
         assert any("时间段重叠" in e for e in errs_overlap), errs_overlap
 
@@ -326,7 +341,7 @@ def main() -> int:
         assert any("截图接力" in e for e in errs_tail), errs_tail
 
         errs_11refs, _, _ = validate_markdown(
-            s5_45s_ok.replace("@图10：走廊→大门→主舞台", "@图10：道具参考\n@图11：走廊→大门→主舞台").replace("参照 @图9 与 @图10", "参照 @图9、@图10 与 @图11")
+            s5_30s_ok.replace("@图10：走廊→大门→主舞台", "@图10：道具参考\n@图11：走廊→大门→主舞台").replace("参照 @图9 与 @图10", "参照 @图9、@图10 与 @图11")
         )
         assert any("硬上限为 10 张" in e for e in errs_11refs), errs_11refs
 
@@ -435,10 +450,10 @@ def main() -> int:
         bad_proc = run_cmd([sys.executable, exporter, "build", str(bad_json), "--skip-pdf"], expect_code=1)
         assert "命中禁止残留规则" in bad_proc.stderr
 
-        # PDF 分镜总表时长未闭合、超 45s、全 15s 机械平分负样本拦截
+        # PDF 分镜总表时长未闭合、超 30s、全 15s 机械平分负样本拦截
         dur_negatives = [
             ("总片长未闭合", lambda d: d["part4"]["storyboard_rows"][0].__setitem__(2, "7s")),
-            ("单节点超过45s", lambda d: (d["part4"]["storyboard_rows"][4].__setitem__(2, "48s"), d["meta"].__setitem__("target_duration_sec", 84))),
+            ("单节点超过30s", lambda d: (d["part4"]["storyboard_rows"][4].__setitem__(2, "48s"), d["meta"].__setitem__("target_duration_sec", 84))),
             ("非整数秒", lambda d: d["part4"]["storyboard_rows"][0].__setitem__(2, "4.5s")),
             ("机械全15s平分", lambda d: (
                 d["meta"].__setitem__("target_duration_sec", 60),

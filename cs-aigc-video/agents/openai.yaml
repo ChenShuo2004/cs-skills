@@ -1,6 +1,6 @@
 interface:
   display_name: "CS 通用 AIGC 视频生产引擎"
   short_description: "通用内核 core + 题材包 packs（人物传记/公域获客/企业年会），MAGI-2 动态节点、逐图审图与 A4 审校手册。"
-  default_prompt: "使用 $cs-aigc-video；若已有客户剧本或人物履历资料且需要澄清需求，先进入模式C客户来稿模式，按实际疑点生成一轮客户问题并记录确认范围，不先改稿出图；否则先与我明确所选题材包（packs/biography 人物传记致敬 / packs/leadgen 通用公域热点获客 / packs/gala 企业年会私域成交 / 通用自定义题材）、视觉画风（S1-S5）、画幅与目标片长；默认对齐 MAGI-2（0–45秒动态节点、refImages<=10、原生1080p 25fps同步音频、不用首尾帧），先完成台词/旁白账本（传记类同步锁定事实核查表与音轨字幕精确对轨表），遵循角色→空景→@场景地图→人物入景逐图过目闸门，严格按需生图且严禁自动生产视频，输出 9+1 模块镜头提示词包与 A4 PDF 审校三件套。"
+  default_prompt: "使用 $cs-aigc-video，先读已有决定和本轮范围，单阶段按需交付。进入视觉设计前确认风格，审读实际角色、场景和视频提示词。保留完整台词，按授权分批出图并逐张审图，不自动生成视频。查询进度只读。"
 policy:
   allow_implicit_invocation: true

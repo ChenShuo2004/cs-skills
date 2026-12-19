@@ -66,7 +66,7 @@ test("installer preserves conflicts, backs up updates, verifies files and skips 
     const multiCheck = spawnSync(process.execPath, [path.join(root, "scripts/install-skills.mjs"), "--all-hosts", "--check", "cs-run"], { encoding: "utf8", env: multiEnv, windowsHide: true });
     assert.equal(multiCheck.status, 0, multiCheck.stderr);
 
-    // --pack 分组安装：默认 core (14)、ip (3)、extras (4)、core,ip (17)、all (21)，非法 pack 返回 2。
+    // --pack 分组安装：默认 core (14)、ip (3)、extras (3)、core,ip (17)、all (20)，非法 pack 返回 2。
     const packTarget = path.join(temp, "pack-check");
     const runPack = (...args) => spawnSync(process.execPath, [path.join(root, "scripts/install-skills.mjs"), "--target", packTarget, ...args], { encoding: "utf8", windowsHide: true });
     assert.equal(runPack("--dry-run", "--pack", "unknown").status, 2);
@@ -76,9 +76,9 @@ test("installer preserves conflicts, backs up updates, verifies files and skips 
     const ipPack = JSON.parse(runPack("--dry-run", "--pack", "ip").stdout).skills.map((s) => s.name).sort();
     assert.deepEqual(ipPack, ["cs-kai-cover", "cs-xiaohuang-skill", "huichang-skill"]);
     const extrasPack = JSON.parse(runPack("--dry-run", "--pack", "extras").stdout).skills.map((s) => s.name).sort();
-    assert.deepEqual(extrasPack, ["cs-auto-videl", "cs-digital-human-product-video-pipeline", "cs-nh-skill", "cs-sue-xu"]);
+    assert.deepEqual(extrasPack, ["cs-auto-videl", "cs-digital-human-product-video-pipeline", "cs-sue-xu"]);
     assert.equal(JSON.parse(runPack("--dry-run", "--pack", "core,ip").stdout).skills.length, 17);
-    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "all").stdout).skills.length, 21);
+    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "all").stdout).skills.length, 20);
     assert.equal(runPack("huichang-skill").status, 0);
   } finally {
     assert.ok(path.dirname(temp) === os.tmpdir() && path.basename(temp).startsWith("cs-install-test-"));

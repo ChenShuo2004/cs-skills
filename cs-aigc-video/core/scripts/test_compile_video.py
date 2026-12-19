@@ -1,0 +1,131 @@
+import json
+import unittest
+import tempfile
+from pathlib import Path
+
+from compile_video import compile_pack
+
+
+class VideoTest(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[1] / "templates"
+        self.args = [json.loads((root / (n+".json")).read_text(encoding="utf-8"))
+                     for n in ("shot-plan", "asset-manifest", "video-direction", "speech-ledger")]
+        self.plan, self.manifest, self.direct, self.ledger = self.args
+
+    def draft(self):
+        return compile_pack(*self.args, draft=True)["nodes"]
+
+    def test_example(self):
+        n = self.draft()[0]
+        self.assertEqual(n["refImages"], [])
+        self.assertEqual(n["prompt"].count("你也有份。"), 1)
+        self.assertIn("【限制】", n["prompt"])
+
+    def test_review_pack(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for a in self.manifest["assets"]:
+                f = Path(tmp) / a["id"]
+                f.write_text("test only")
+                a.update(status="approved", review_note="test", file=str(f),
+                         source_versions={k:"v1" for k in a["depends_on"]})
+            clean = Path(tmp) / "clean"
+            clean.write_text("test only")
+            next(a for a in self.manifest["assets"] if a["id"]=="D01")["video_ref_file"] = str(clean)
+            node = compile_pack(*self.args)["nodes"][0]
+            self.assertEqual([Path(f).name for f in node["refImages"]],
+                             ["C01","C02","S01","P01","clean","SH01","SH02"])
+
+    def test_conflict_blocks_formal(self):
+        self.direct["nodes"]["N01"]["timeline"][1]["camera"] = "固定机位"
+        self.assertEqual(compile_pack(*self.args,draft=True)["risks"][0]["code"], "CAMERA")
+        from unittest.mock import patch
+        gate = {"nodes":{"N01":{"pending":[],"refs":[]}}}
+        with patch("compile_video.inspect", return_value=gate):
+            with self.assertRaisesRegex(ValueError,"提示词冲突"):
+                compile_pack(*self.args)
+
+    def test_overlap(self):
+        part = self.ledger["lines"][0]["parts"][0]
+        self.ledger["lines"].append(dict(id="L02", speaker="旁白", channel="narration",
+                                          text="此刻", parts=[dict(part, text="此刻")]))
+        with self.assertRaisesRegex(ValueError, "重叠"):
+            self.draft()
+
+    def test_block(self):
+        with self.assertRaisesRegex(ValueError, "图片未就绪"):
+            compile_pack(*self.args)
+
+    def test_missing(self):
+        self.ledger["lines"] = []
+        with self.assertRaisesRegex(ValueError, "台词"):
+            self.draft()
+
+    def test_wrong_speaker(self):
+        self.ledger["lines"][0]["character"] = "C99"
+        with self.assertRaisesRegex(ValueError, "未出场"):
+            self.draft()
+
+    def test_map(self):
+        self.plan["nodes"][0]["refs"].remove("D01")
+        with self.assertRaisesRegex(ValueError, "地图"):
+            self.draft()
+
+    def test_empty(self):
+        node = self.plan["nodes"][0]
+        node["refs"] = ["S01"]
+        node["shots"] = [dict(node["shots"][0], end=8, assets=["S01"], lines=[])]
+        self.ledger["lines"] = []
+        self.direct["nodes"]["N01"]["timeline"] = [dict(shot="SH01",end=8,camera="固定",action="幕布微动")]
+        self.assertIn("无人空景", self.draft()[0]["prompt"])
+
+    def test_split(self):
+        node = self.plan["nodes"][0]
+        shots = node["shots"]
+        shots[0]["end"] = shots[1]["start"] = 4
+        shots[1]["lines"] = ["L01"]
+        self.plan["nodes"] = [dict(node,id=f"N0{i}",shots=[sh],refs=sh["assets"])
+                              for i,sh in enumerate(shots,1)]
+        info = self.direct["nodes"]["N01"]
+        self.direct["nodes"] = {n["id"]:dict(info,audio_events=[],timeline=[dict(shot=n["shots"][0]["id"],
+            end=4,camera="固定",action="看向同伴")]) for n in self.plan["nodes"]}
+        self.ledger["lines"][0]["parts"] = [dict(node="N01",start=3,end=4,text="你也"),
+                                             dict(node="N02",start=0,end=1,text="有份。")]
+        nodes = self.draft()
+        self.assertIn("0–1 秒", nodes[1]["prompt"])
+        self.assertIn("有份。", nodes[1]["prompt"])
+
+    def test_directing(self):
+        n = self.draft()[0]
+        for phrase in ("顺视线切", "前臂略沉", "短距离右移", "袖口轻擦"):
+            self.assertIn(phrase, n["prompt"])
+        self.assertIn("快门瞬态", n["edit"])
+        self.assertNotIn("快门瞬态", n["prompt"])
+
+    def test_wrong_actor(self):
+        self.direct["nodes"]["N01"]["timeline"][0]["acting"]["C99"] = "点头"
+        with self.assertRaisesRegex(ValueError, "表演角色"):
+            self.draft()
+
+    def test_false_cut(self):
+        steps = self.direct["nodes"]["N01"]["timeline"]
+        steps[2]["transition"] = dict(steps[1]["transition"], **{"from":"SH02"})
+        with self.assertRaisesRegex(ValueError, "转场"):
+            self.draft()
+
+    def test_sound_limit(self):
+        self.direct["nodes"]["N01"]["audio_events"][0]["end"] = 9
+        with self.assertRaisesRegex(ValueError, "声点"):
+            self.draft()
+
+    def test_music(self):
+        self.direct["nodes"]["N01"]["audio_events"] = [dict(layer="music",start=0,end=3,cue="钢琴")]
+        self.assertIn("降低伴奏",self.draft()[0]["prompt"])
+
+    def test_old_format(self):
+        info = self.direct["nodes"]["N01"]
+        del info["edit"], info["audio_events"]
+        for step in info["timeline"]:
+            for key in ("acting", "move", "transition"):
+                step.pop(key, None)
+        self.assertNotIn("edit", self.draft()[0])

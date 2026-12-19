@@ -260,20 +260,6 @@
         "本地 Fish/TTS 版本、checkpoint、声音授权或原声；没有通用可下载型号"
       ]
     },
-    "cs-nh-skill": {
-      "agent_model": "沿用宿主 Agent 模型；支持客户来稿诊断、集中问题与需求确认/变更表；连续剧本配独立台词全文清单，拆镜后核对全文覆盖、角色、时码与顺序；制作方案默认输出提示词与 A4 PDF 三件套手册，不擅自生成图片或视频",
-      "required_local_models": [],
-      "optional_profiles": [],
-      "services": [
-        "仅在用户明确下达出图指令时按需使用宿主图像生成工具（可联动 huichang-skill）",
-        "按授权生产角色、空景母版与人物入景分镜图并逐图审核；视频 OUTPUT 采用全能参考与动作/运镜/声音自然衔接，不绑定首尾帧、不导出尾帧接力；审定后只入画布，人工触发视频生成"
-      ],
-      "configuration": [
-        "资产建档、提示词编译、SOP 校验与自检脚本仅需 Python 3 标准库",
-        "A4 审校手册 PDF 与整本缩略验收图按需复用本机 Chrome/Chromium、macOS Swift PDFKit 及可选 Pillow；无浏览器环境支持 --skip-pdf 输出 MD + 离线 HTML",
-        ".docx 导出在 macOS 上优先调用系统 textutil，其他环境自动回退纯 Python 标准库 OOXML 写入"
-      ]
-    },
     "cs-sue-xu": {
       "agent_model": "沿用宿主 Agent 模型，随包附带公开材料蒸馏档案与证据账本，无本地模型权重依赖",
       "required_local_models": [],

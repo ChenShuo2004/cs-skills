@@ -98,11 +98,11 @@ class SpeechIntegrityTests(unittest.TestCase):
         result = estimate_node_duration(dialogue_chars=300, pace="warm")
         self.assertFalse(result["single_node_feasible"])
         self.assertIsNone(result["recommended_duration_sec"])
-        self.assertGreater(result["required_duration_sec"], 45)
+        self.assertGreater(result["required_duration_sec"], 30)
         proc = subprocess.run([sys.executable, str(SCRIPTS / 'gala_prompt_builder.py'),
                                'calc-duration', '--dialogue-chars', '300', '--json'], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 1)
-        self.assertTrue(json.loads(proc.stdout)["overflow_45s"])
+        self.assertTrue(json.loads(proc.stdout)["overflow_30s"])
 
     def test_export_rejects_missing_dialogue_before_writing_files(self):
         from export_pdf_bible import make_sample_data

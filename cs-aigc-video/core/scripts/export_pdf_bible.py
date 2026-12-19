@@ -313,15 +313,15 @@ def _build_closed_sample_shots(title: str, sb_rows: List[List[str]]) -> List[Dic
 def _build_closed_sample_rows(title: str, target_sec: int) -> List[List[str]]:
     if target_sec == 15:
         return [
-            ["N01", "0:00–0:03", "3s", "S0｜极速闪切\n霸气定调", "老板扶镜开口痛点金句并重拳拍桌激起金色涟漪", "角色台词：老板金句", "低频重拍 + 砸桌拟音", "已就绪"],
-            ["N02", "0:03–0:15", "12s", "S2｜高燃蒙太奇\n破壁冲锋", "响指召唤场记板穿越胶片隧道，全员冲锋撞出主视觉片名", f"定版片名：{title}", "高燃放克铜管鼓点", "已就绪"],
+            ["N01", "0:00–0:04", "4s", "S0｜极速闪切\n霸气定调", "老板扶镜开口痛点金句并重拳拍桌激起金色涟漪", "角色台词：老板金句", "低频重拍 + 砸桌拟音", "已就绪"],
+            ["N02", "0:04–0:15", "11s", "S2｜高燃蒙太奇\n破壁冲锋", "响指召唤场记板穿越胶片隧道，全员冲锋撞出主视觉片名", f"定版片名：{title}", "高燃放克铜管鼓点", "已就绪"],
         ]
     if target_sec == 30:
         return [
             ["N01", "0:00–0:04", "4s", "S0｜极速闪切\n痛点暴击", "冷灰白墙尴尬拜年喊停，金光劈裂墙面瞬间反转", "前 3.8s 痛点吐槽花字", "冷场底噪 → 重鼓破壁", "已就绪"],
             ["N02", "0:04–0:30", "26s", "S4｜完整戏剧场\n变装举杯", "四宫格换高定礼服，沿红毯步出连通摩天露台烟花举杯（4段锚点）", f"齐喊口号 + 错开旁白\n主标：{title}", "高燃贺岁管弦 + 礼花轰鸣", "已就绪"],
         ]
-    # 默认 60s（或其他自定义秒数按比例弹性闭合至 1–45s 整数）
+    # 默认 60s（或其他自定义秒数按比例弹性闭合至 4–30s 整数）
     base = [4, 6, 12, 8, 24, 6]  # 合计 60s
     diff = target_sec - sum(base)
     idx_order = [4, 2, 3, 1, 5, 0]
@@ -330,14 +330,14 @@ def _build_closed_sample_rows(title: str, target_sec: int) -> List[List[str]]:
         guard += 1
         progressed = False
         for ix in idx_order:
-            if diff > 0 and base[ix] < 45:
-                step = min(diff, 45 - base[ix])
+            if diff > 0 and base[ix] < 30:
+                step = min(diff, 30 - base[ix])
                 base[ix] += step
                 diff -= step
                 progressed = True
                 break
-            if diff < 0 and base[ix] > 2:
-                step = min(-diff, base[ix] - 2)
+            if diff < 0 and base[ix] > 4:
+                step = min(-diff, base[ix] - 4)
                 base[ix] -= step
                 diff += step
                 progressed = True
@@ -391,7 +391,7 @@ def _build_closed_sample_rows(title: str, target_sec: int) -> List[List[str]]:
 
 
 def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
-    """校验 PDF 手册 JSON 中的分镜节点时长（0 < T <= 45 整数秒、反机械 15s 平分、总时长闭合、T>20s 分段锚点密度）。"""
+    """校验 PDF 手册 JSON 中的分镜节点时长（4 <= T <= 30 整数秒、反机械 15s 平分、总时长闭合、T>20s 分段锚点密度）。"""
     errors: List[str] = []
     meta = data.get("meta", {})
     vmodel = str(meta.get("video_model", "MAGI-2")).strip().lower()
@@ -408,7 +408,7 @@ def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
         m = re.match(r"^([+-]?\d+(?:\.\d+)?)\s*(?:s|秒)?$", raw_dur, re.I)
         if not m:
             errors.append(
-                f"PART 04 分镜总表 [{code}] 时长格式非法：{raw_dur!r}（须为 1–45 精确整数秒如 '12s'，禁止写模糊估值或非数字）。"
+                f"PART 04 分镜总表 [{code}] 时长格式非法：{raw_dur!r}（须为 4–30 精确整数秒如 '12s'，禁止写模糊估值或非数字）。"
             )
             continue
         tok = m.group(1)
@@ -417,13 +417,13 @@ def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
             errors.append(f"PART 04 分镜总表 [{code}] 时长必须为整数秒，当前为 {raw_dur!r}。")
             continue
         ival = int(round(val))
-        if is_magi and not (0 < ival <= 45):
-            errors.append(f"PART 04 分镜总表 [{code}] MAGI-2 单节点时长必须满足 0 < T <= 45 整数秒，当前为 {ival} 秒。")
+        if is_magi and not (4 <= ival <= 30):
+            errors.append(f"PART 04 分镜总表 [{code}] MAGI-2 单节点时长必须满足 4 <= T <= 30 整数秒，当前为 {ival} 秒。")
         row_durs.append(ival)
 
     if is_magi and len(row_durs) >= 2 and all(d == 15 for d in row_durs):
         errors.append(
-            f"PART 04 分镜总表共 {len(row_durs)} 个节点全部机械设为 15 秒平分，违反 MAGI-2 场景驱动动态时长（S0–S5，2–45s）规范。"
+            f"PART 04 分镜总表共 {len(row_durs)} 个节点全部机械设为 15 秒平分，违反 MAGI-2 场景驱动动态时长（S0–S5，4–30s）规范。"
         )
 
     if target_total is not None and int(target_total) > 0 and len(row_durs) == len(sb_rows) and row_durs:
@@ -448,8 +448,8 @@ def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
             errors.append(f"PART 05 逐镜脚本 [{code}] 时长必须为整数秒，当前为 {sdur_raw!r}。")
             continue
         ival = int(round(val))
-        if is_magi and not (0 < ival <= 45):
-            errors.append(f"PART 05 逐镜脚本 [{code}] MAGI-2 单节点时长必须满足 0 < T <= 45 整数秒，当前为 {ival} 秒。")
+        if is_magi and not (4 <= ival <= 30):
+            errors.append(f"PART 05 逐镜脚本 [{code}] MAGI-2 单节点时长必须满足 4 <= T <= 30 整数秒，当前为 {ival} 秒。")
         tl = sc.get("timeline", [])
         if is_magi and ival > 20:
             min_k = max(4, int(math.ceil(ival / 8.0)))
@@ -694,7 +694,7 @@ def make_sample_data(title: str, org: str, theme: str, version: str, target_dura
             "meta_right": f"共 {len(sb_rows)} 个 S0–S5 动态视频节点<br>全片节点时长严格闭合 ∑T_i == {target_duration_sec}s",
             "storyboard_rows": sb_rows,
             "duration_banner": (
-                f"<strong>* MAGI-2 动态节点闭合铁律：</strong>单节点按剧本场景与语速动态设定 2–45s 整数秒（严禁一律 15s 平分），"
+                f"<strong>* MAGI-2 动态节点闭合铁律：</strong>单节点按剧本场景与语速动态设定 4–30s 整数秒（严禁一律 15s 平分），"
                 f"当前 {len(sb_rows)} 个节点总和严格等于 <b>{target_duration_sec} 秒</b>；超过 20s 的长节点时间轴锚点数满足 K &gt;= max(4, ceil(T/8))。"
             ),
             "contrast_left": {
@@ -743,7 +743,7 @@ def make_sample_data(title: str, org: str, theme: str, version: str, target_dura
         "shots": _build_closed_sample_shots(title, sb_rows),
         "signoff": {
             "global_rules": [
-                "<b>MAGI-2 动态节点与闭合铁律：</b>单视频节点按剧本场景、台词字数与空间连通性动态设定 2–45s 整数秒（严禁一律 15s 平分），全片节点总和严格等于目标总片长；T &gt; 20s 节点时间轴至少 K &gt;= max(4, ceil(T/8)) 段锚点。",
+                "<b>MAGI-2 动态节点与闭合铁律：</b>单视频节点按剧本场景、台词字数与空间连通性动态设定 4–30s 整数秒（严禁一律 15s 平分），全片节点总和严格等于目标总片长；T &gt; 20s 节点时间轴至少 K &gt;= max(4, ceil(T/8)) 段锚点。",
                 "<b>角色一致性与按需挂载（refImages ≤ 10）：</b>严格锚定双造型三视图上下半区；未出场角色严禁挂载，S1 纯空景节点严禁挂载任何人物参考图。",
                 "<b>空间防跳轴与 @场景地图 防污染：</b>多子镜头及长调度必挂无汉字纯净版 <code>@场景地图</code>，并在【约束】第 1 条置顶禁止俯视图/圆点/箭头入成片。",
                 "<b>台词与旁白物理隔离及条件折叠：</b>角色口型同步对白与独立画外音旁白时间错开；无对白或无旁白时直接折叠写“无”，清除残留口型引导词。",
@@ -759,7 +759,7 @@ def make_sample_data(title: str, org: str, theme: str, version: str, target_dura
                 "【角色台词】{语言 + 起–止秒｜说话角色/对象/台词/语气/表演/反应；无对白写“无（全程闭口不说话）”并删口型引导词}\n"
                 "【旁白】{声音特征 + 起–止秒｜旁白：“…”（与角色台词错开，不触发口型）；无旁白写“无（全程无画外音旁白）”}\n"
                 "【声音设计】背景音乐 / 环境音 / 动作拟音 / 特殊音效 / 声音空间与层次\n"
-                "【约束】1. 【本镜专属禁忌】：{置顶排雷}；2–15. 完整保留 14 条硬约束 + 20–45s 长镜头后半程防脸部/体型/服装漂移。"
+                "【约束】1. 【本镜专属禁忌】：{置顶排雷}；2–15. 完整保留 14 条硬约束 + 20–30s 长镜头后半程防脸部/体型/服装漂移。"
             ),
             "workflow_steps": (
                 "<b>第 1 步（素材齐套与来稿确认）：</b>收齐甲方实景照、人物照、定稿文案/致辞录音及矢量 Logo，锁死目标总片长与 S0–S5 动态节点闭合表。<br>"
@@ -1684,8 +1684,7 @@ def export_pdf(html_path: Path, pdf_path: Path, chrome_path: Optional[str]) -> N
             chrome,
             "--headless=new",
             "--disable-gpu",
-            "--no-sandbox",
-            "--allow-file-access-from-files",
+            "--no-pdf-header-footer",
             "--run-all-compositor-stages-before-draw",
             f"--print-to-pdf={pdf_path}",
             html_path.resolve().as_uri(),
@@ -1701,7 +1700,7 @@ def export_pdf(html_path: Path, pdf_path: Path, chrome_path: Optional[str]) -> N
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="cs-nh-skill A4 审校与制作手册 PDF 生成器（公域获客 A & 私域成交 B 通用）")
+    parser = argparse.ArgumentParser(description="cs-aigc-video A4 审校与制作手册 PDF 生成器（公域获客 A & 私域成交 B 通用）")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_init = sub.add_parser("init", help="生成通用手册 JSON 模板（内置 MAGI-2 S0-S5 动态时长闭合示例）")

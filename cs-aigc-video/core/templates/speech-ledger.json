@@ -1,0 +1,7 @@
+{
+  "script_version":"合影-v1-待审",
+  "lines":[
+    {"id":"L01","speaker":"获奖者","character":"C01","channel":"dialogue","text":"你也有份。",
+     "parts":[{"node":"N01","start":1,"end":2.5,"text":"你也有份。"}]}
+  ]
+}

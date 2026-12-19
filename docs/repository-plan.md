@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-CS Skills 当前共 **21 个注册技能**（从 `30 + 1` 精简重构后新增 `cs-nh-skill` 与 `cs-sue-xu`），采用单入口 + 三分组架构（默认安装 `core` 14 个，可选 `--pack ip` 3 个与 `--pack extras` 4 个）：
+CS Skills 当前共 **20 个注册技能**，采用单入口 + 三分组架构（默认安装 `core` 14 个，可选 `--pack ip` 3 个与 `--pack extras` 3 个）：
 
 ```text
 用户目标 → cs-run → 按 pack 与阶段选择所需 skill → 验证结果
@@ -10,7 +10,7 @@ CS Skills 当前共 **21 个注册技能**（从 `30 + 1` 精简重构后新增 
 
 主入口 `$cs-run` 采用显式优先：用户明确调用、需要选择 Skill、需要规划跨域任务或目标无法归类时使用；明确的专项请求直接进入对应 Skill。
 
-## Active Skills（21）
+## Active Skills（20）
 
 ### 核心包 `core`（默认安装 · 14）
 
@@ -24,9 +24,9 @@ CS Skills 当前共 **21 个注册技能**（从 `30 + 1` 精简重构后新增 
 
 - `cs-kai-cover`、`cs-xiaohuang-skill`、`huichang-skill`
 
-### 可选包 `extras`（`--pack extras` · 4）
+### 可选包 `extras`（`--pack extras` · 3）
 
-- `cs-auto-videl`、`cs-digital-human-product-video-pipeline`、`cs-nh-skill`、`cs-sue-xu`
+- `cs-auto-videl`、`cs-digital-human-product-video-pipeline`、`cs-sue-xu`
 
 ### 2026-12-09 精简重构说明
 
@@ -249,16 +249,15 @@ CS Skills 当前共 **21 个注册技能**（从 `30 + 1` 精简重构后新增 
 
 ## main 新增：通用 AIGC 视频生产引擎（cs-aigc-video）
 
-`cs-aigc-video` 归入 `core` 包（同步下线旧版 `cs-chatcut-video-blueprint`）。采用「通用内核 `core/` + 可扩展题材包 `packs/`」架构：内核复用 `client_qa.py`、台词/旁白账本、角色→空景→`@场景地图`→人物入景逐图过目闸门、MAGI-2（`0–45s`）9+1 模块提示词与 A4 PDF 三件套；内置 `packs/biography`（人物传记/致敬纪念，含事实核查表、音轨字幕对轨表与 `bio_srt_cleaner.py`）、`packs/leadgen`（通用公域热点获客，从年会解耦）与 `packs/gala`（企业年会私域成交）。
+`cs-aigc-video` 归入 `core` 包（同步下线旧版 `cs-chatcut-video-blueprint`）。采用「通用内核 `core/` + 可扩展题材包 `packs/`」架构：内核复用 `client_qa.py`、台词/旁白账本、角色→空景→`@场景地图`→人物入景逐图过目闸门、MAGI-2（`本机单节点 4–30s`）9+1 模块提示词与 A4 PDF 三件套；内置 `packs/biography`（人物传记/致敬纪念，含事实核查表、音轨字幕对轨表与 `bio_srt_cleaner.py`）、`packs/leadgen`（通用公域热点获客，从年会解耦）与 `packs/gala`（企业年会私域成交）。
 
-## main 新增：企业年会视频提示词生产系统（cs-nh-skill）
+## main 新增：企业年会视频提示词生产系统（cs-aigc-video）
 
-`cs-nh-skill` 归入可选包 `extras`。模式 C 支持客户来稿逐项审读、集中提问、需求确认与变更记录，确认后再制作；交付 PDF 时自带“客户疑问与需求确认”页，修改轮次与收费只引用本机团队规则或报价单。覆盖公域热点获客短视频提示词包、私域逼单 15s 预告 Demo，以及 60s/90s/135s 全流程定制成交 MAGI-2 9+1 模块制作手册，支持 S1–S5 五套视觉画风并可按需联动 `huichang-skill`。默认输出版本对齐的 A4 审校与制作手册 PDF 三件套（`export_pdf_bible.py`：`.md` + 内联离线 `.html` + 双主题 A4 `.pdf` 与整本缩略验收图），全程人工逐关确认；图片按授权分批生产角色定妆、空景母版与人物入景分镜图，逐图审定后入画布，视频采用全能参考与动作/运镜/声音自然衔接，不使用首尾帧或尾帧截图接力、不自动运行视频；配套 `gala_prompt_builder.py`、`validate_gala_sop.py`、`export_docx.py` 与 `selftest.py`。
 
 ### 年会台词全文防遗漏
 
-`cs-nh-skill` 写提示词前先完成连续剧本和独立 `speech-ledger.json`，保留原句后逐句分配节点；跨段拼接还原全文，不用摘要代替对白。SOP 校验与 PDF 导出支持 `--speech-ledger`，核对全文、角色、声道、节点时码与顺序，拦截空正文、占位文字、人声重叠和明显超速；未提供清单时明确全文覆盖未核验。画布交接分别回读提示词和平台对白字段，自动检查不代替人工内容审定。
+`cs-aigc-video` 写提示词前先完成连续剧本和独立 `speech-ledger.json`，保留原句后逐句分配节点；跨段拼接还原全文，不用摘要代替对白。SOP 校验与 PDF 导出支持 `--speech-ledger`，核对全文、角色、声道、节点时码与顺序，拦截空正文、占位文字、人声重叠和明显超速；未提供清单时明确全文覆盖未核验。画布交接分别回读提示词和平台对白字段，自动检查不代替人工内容审定。
 
 ## main 新增：徐霄羽公开材料人物思维顾问（cs-sue-xu）
 
-`cs-sue-xu` 归入可选包 `extras`（`14 core + 3 ip + 4 extras = 21`）。基于徐霄羽（Sue Xu / 硅谷徐博士）公开访谈与发文蒸馏出 C1–C4 核心机制（可积累优势、需求与交付、人与信任网络、动机与匹配）与 H1–H8 情境启发式，附完整证据账本、决策备忘录模板与防漂移评估集，严格区分本人公开观点、基金策略、采访摘要与框架推断。
+`cs-sue-xu` 归入可选包 `extras`（`14 core + 3 ip + 3 extras = 20`）。基于徐霄羽（Sue Xu / 硅谷徐博士）公开访谈与发文蒸馏出 C1–C4 核心机制（可积累优势、需求与交付、人与信任网络、动机与匹配）与 H1–H8 情境启发式，附完整证据账本、决策备忘录模板与防漂移评估集，严格区分本人公开观点、基金策略、采访摘要与框架推断。

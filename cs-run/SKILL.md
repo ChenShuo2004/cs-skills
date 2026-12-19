@@ -9,7 +9,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 
 识别用户要的产物和验收条件，选择匹配的能力并完成请求。已明确的领域直接进入下游 Skill；不用为普通任务额外生成 Goal Card。
 
-仓库按三个安装分组维护：**`core`（14 个，默认安装）**、**`ip`（3 个，`--pack ip`）**、**`extras`（4 个，`--pack extras`）**，共 21 个注册技能。
+仓库按三个安装分组维护：**`core`（14 个，默认安装）**、**`ip`（3 个，`--pack ip`）**、**`extras`（3 个，`--pack extras`）**，共 20 个注册技能。
 
 ## Active Routes
 
@@ -36,7 +36,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 
 | 用户目标 | 主路由 | 典型交付 |
 | --- | --- | --- |
-| 通用 AIGC 定制视频全流程（人物传记/致敬纪念、通用公域热点获客、企业年会私域成交，MAGI-2 9+1 提示词与 A4 审校手册） | `$cs-aigc-video` | 通用内核 `core/` + `packs/`（biography 履历核查与音轨对轨 / leadgen 9:16 公域获客 / gala 年会成交）、逐图过目闸门、A4 PDF 三件套与传记无标点 SRT |
+| 通用 AIGC 定制视频全流程（含旧称 cs-nh-skill、年会 skill、年会方案 PDF；人物传记/致敬纪念、通用公域热点获客、企业年会私域成交，MAGI-2 9+1 提示词与 A4 审校手册） | `$cs-aigc-video` | 通用内核 `core/` + `packs/`（biography 履历核查与音轨对轨 / leadgen 9:16 公域获客 / gala 年会成交）、逐图过目闸门、A4 PDF 三件套与传记无标点 SRT |
 | 用代码做动画、KAI 教程、Vibe 科普，以及内置暗夜星空知识片 / 像素解说预设（`presets/`） | `$cs-code-video` | 风格卡、分镜、样片与可重渲 `render(t)` 工程及 MP4 |
 | 用最终口播与角色制作 16:9 代码叙事视频（独立 A/B-roll 与双比例封面） | `$cs-code-story-video` | Remotion 工程、真实音频时间轴、样片/全片与 3:4/4:3 封面 |
 | 真人实拍竖屏口播按字波谷剪气口并做 9:16 Remotion 包装（人后大字 / 圆窗关系图） | `$cs-talking-head-pack` | 能量波谷精剪 EDL、`phrase-timeline.json`、9:16 Remotion 成片与封面 |
@@ -63,7 +63,6 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | --- | --- | --- |
 | 抖音/TikTok 电商视频对标复刻、九宫格分镜、Seedance / Flow / Veo 生成包 | `$cs-auto-videl` | 分镜图、首帧、平台提示词、可选 API 提交与 QC |
 | 用已确认产品包编排数字人产品介绍视频（预检、样片审批与最终 QA） | `$cs-digital-human-product-video-pipeline` | 预检结论、样片审批、ChatCut/Remotion 包装与成片 QA |
-| 企业年会视频提示词与全流程交付（公域热点获客样片、私域 15s 预告 Demo 与 60s/90s/135s MAGI-2 9+1 模块审校手册） | `$cs-nh-skill` | 客户来稿澄清问卷/需求确认与变更表（PDF 含客户疑问页）、`gala-pack.json`、连续剧本与独立台词清单、带 `--speech-ledger` 的全文/角色/时码/顺序校验、角色/空景/人物入景图生产与审图、全能参考自然衔接（不用首尾帧）、通过质检的 A4 PDF 三件套与可选 `.docx`；图片按授权生成，视频只入画布待人工触发 |
 | 用徐霄羽（硅谷徐博士）公开材料蒸馏视角讨论创业、数据壁垒、团队、融资、全球化与职业选择 | `$cs-sue-xu` | 区分本人公开观点、机构策略与框架推断的判断结论、证据归因及下一步行动 |
 
 ## Retired Routes
@@ -98,7 +97,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | 宣传图附带发布文案 | 直接用 `$cs-poster`（宣传图文包模式）；需要强个人表达口吻时配合 `$cs-writer`。 |
 | PPT 内嵌品牌角色插画 | 先由 `$cs-xiaohuang-skill` 或 `$cs-kai-cover`（需 `ip` 包）产出无字角色图，再由 `$cs-ppt` 确定性排版入页。 |
 | 真实项目个人 IP 口播附分镜分图提示词 | `$cs-writer`（个人 IP 口播模式）成稿后，直接交接 `$cs-aigc-video`（`packs/leadgen`）补分镜、逐图与视频提示词；保留已定稿件。 |
-| 已有剧本/人物履历做定制视频 | 直接用 `$cs-aigc-video`（按题材走 `packs/biography` / `packs/leadgen` / `packs/gala`），先模式 C 澄清再出提示词与手册，不自动生成视频。 |
+| 已有剧本/人物履历做定制视频 | 直接用 `$cs-aigc-video`（按题材走 `packs/biography` / `packs/leadgen` / `packs/gala`），先模式 C 澄清；风格未明确先询问，不默认皮克斯。进入年会题材包 时读取实际风格词块及角色/空景/视频提示词并审读，保留已确认风格，再出提示词与手册，不自动生成视频。 |
 | 真人口播原片精剪竖屏包装并过审预检 | `$cs-talking-head-pack` 完成后，由 `$cs-guoshen` 对成片与字幕做目标平台风险预检。 |
 | 先保存再大改 | `$cs-checkpoint-version` 验证快照后，继续约定的实现。 |
 | 改完后提交 / 推送 / 部署 | 本地验证通过后，由 `$cs-ending-time` 按会话已有授权执行提交、推送核验或部署。 |
@@ -109,9 +108,9 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 
 ## 相近视频入口
 
-- 通用 AIGC 定制视频（人物传记 / 公域获客 / 年会）：`$cs-aigc-video`。
+- 通用 AIGC 定制视频（人物传记 / 公域获客 / 年会）：`$cs-aigc-video`。 风格未明确先问；路由年会时保留已确认风格，读取目标实际提示词后修订，不能自动套用皮克斯/毛毡。
 - 真人实拍竖屏口播按字波谷剪气口 + 人后大字/圆窗关系图：`$cs-talking-head-pack`。
 - 真实网页产品演示宣传片：`$cs-web-promo-film`。
 - 代码动画、KAI 教程、Vibe 科普，以及暗夜星空/像素固定系列预设：`$cs-code-video`（含 `presets/`）。
 - 最终原声 + 角色 A/B-roll 的 16:9 Remotion 叙事片：`$cs-code-story-video`。
-- 电商复刻、数字人产品视频与企业年会 MAGI-2 提示词/手册：`$cs-auto-videl` / `$cs-digital-human-product-video-pipeline` / `$cs-nh-skill`（`--pack extras`）。
+- 电商复刻、数字人产品视频：`$cs-auto-videl` / `$cs-digital-human-product-video-pipeline`（`--pack extras`）。
