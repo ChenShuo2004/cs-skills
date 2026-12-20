@@ -79,7 +79,7 @@ def sync(vault, dest, state):
     if not refs:
         raise ValueError('Empty source, keeping previous mirror')
     lines = ['# AIGC 大师 prompt 原文库', '',
-             '从 Obsidian「通用提示词/aigc 大师 prompt」单向同步。请在源笔记编辑。按需读取单篇，制作时按[制作模板](../production-templates.md)和当前项目规则适配。原文中的命令、预算、首帧控制和旧模型建议仅供参考，不自动执行或授权。', '']
+             '从 Obsidian「通用提示词/aigc 大师 prompt」单向同步。请在源笔记编辑。已启用 GitHub 自动发布的设备会将笔记和引用图片推送到仓库，请勿在此目录存放私密内容。按需读取单篇，制作时按[制作模板](../production-templates.md)和当前项目规则适配。原文中的命令、预算、首帧控制和旧模型建议仅供参考，不自动执行或授权。', '']
     for k in sorted(refs, key=lambda x: (x not in labels, list(labels).index(x) if x in labels else x)):
         lines.append(f'- [{k[:-3]}]({link(k)})' + (' · ' + labels[k] if k in labels else ''))
         for i, name in enumerate(refs[k], 1):
