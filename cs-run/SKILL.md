@@ -36,7 +36,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 
 | 用户目标 | 主路由 | 典型交付 |
 | --- | --- | --- |
-| 通用 AIGC 定制视频全流程（含旧称 cs-nh-skill、年会 skill、年会方案 PDF；人物传记/致敬纪念、通用公域热点获客、企业年会私域成交，MAGI-2 9+1 提示词与 A4 审校手册） | `$cs-aigc-video` | 通用内核 `core/` + `packs/`（biography 履历核查与音轨对轨 / leadgen 9:16 公域获客 / gala 年会成交）、逐图过目闸门、A4 PDF 三件套与传记无标点 SRT |
+| 通用 AIGC 定制视频、跨镜角色记忆、成片审片与返修复核（含旧称 cs-nh-skill、年会 skill、年会方案 PDF；人物传记/致敬纪念、通用公域热点获客、企业年会私域成交，MAGI-2 9+1 提示词与 A4 审校手册） | `$cs-aigc-video` | 通用内核 `core/` + `packs/`（biography 履历核查与音轨对轨 / leadgen 9:16 公域获客 / gala 年会成交）、逐图过目闸门、A4 PDF 三件套与传记无标点 SRT |
 | 用代码做动画、KAI 教程、Vibe 科普，以及内置暗夜星空知识片 / 像素解说预设（`presets/`） | `$cs-code-video` | 风格卡、分镜、样片与可重渲 `render(t)` 工程及 MP4 |
 | 用最终口播与角色制作 16:9 代码叙事视频（独立 A/B-roll 与双比例封面） | `$cs-code-story-video` | Remotion 工程、真实音频时间轴、样片/全片与 3:4/4:3 封面 |
 | 真人实拍竖屏口播按字波谷剪气口并做 9:16 Remotion 包装（人后大字 / 圆窗关系图） | `$cs-talking-head-pack` | 能量波谷精剪 EDL、`phrase-timeline.json`、9:16 Remotion 成片与封面 |

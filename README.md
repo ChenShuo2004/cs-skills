@@ -130,6 +130,24 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 
 ---
 
+## AIGC 视频 · 跨镜连续性与成片复审
+
+[`$cs-aigc-video`](cs-aigc-video/SKILL.md) 随核心包安装。已有剧本、分镜或成片时，可以直接从对应阶段开始。
+
+| 当前任务 | 工作方式 | 参考资料 |
+|---|---|---|
+| 生成前核对角色 | 按出镜顺序继承服装、声线、站位和左右手持物，标出未交代的变化与台词归属冲突。 | [角色档案示例](cs-aigc-video/core/templates/character-memory.json) · [跨镜记忆](cs-aigc-video/core/references/character-memory.md) |
+| 修订视频提示词 | 对照分镜、资产和台词账本检查风险，另存修复候选，保留原稿。 | [预检与修复](cs-aigc-video/core/references/video-stability.md) |
+| 审片与返修 | 使用 FFmpeg 和 ffprobe 解码、逐镜取帧并截取带声回放。新版可继承问题单，逐项记录复核结果。 | [审片操作](cs-aigc-video/core/references/film-review.md) · [返修单](cs-aigc-video/core/templates/film-issue.json) |
+
+从仓库根目录运行《合影》示例，查看两位角色在交接奖杯时的状态变化。需要 Python 3.9+，无需生成视频。
+
+```bash
+python3 cs-aigc-video/core/scripts/character_memory.py cs-aigc-video/core/templates --memory cs-aigc-video/core/templates/character-memory.json
+```
+
+自动检查只核对记录和文件。人物是否变脸、口型与原声是否同步，仍需回看原片。启用[项目交付检查](cs-aigc-video/core/references/project-delivery.md)的 film 阶段后，未复核的问题会阻止打包。
+
 ## 直接复制使用
 
 **做路演与汇报 PPT（含提词器与 `.pptx` / `.pdf` 双栖交付）：**

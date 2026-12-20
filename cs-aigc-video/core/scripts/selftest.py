@@ -29,7 +29,7 @@ def run_cmd(cmd: list[str], expect_code: int = 0) -> subprocess.CompletedProcess
 
 
 def main() -> int:
-    for suite in ("test_shot_plan.py", "test_asset_plan.py", "test_compile_video.py", "test_video_risk.py", "test_project.py"):
+    for suite in ("test_shot_plan.py", "test_asset_plan.py", "test_compile_video.py", "test_video_risk.py", "test_character_memory.py", "test_project.py", "test_film_review.py"):
         run_cmd([sys.executable, "-m", "unittest", "discover", "-s", str(SCRIPTS_DIR), "-p", suite])
     print("1. 检查核心文件完整性（含 MAGI-2 动态节点规范与 9+1 模块模板）...")
     required_files = [

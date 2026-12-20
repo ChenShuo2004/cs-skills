@@ -122,6 +122,24 @@ Gala workflows formerly in cs-nh-skill now ship with cs-aigc-video. See the [del
 
 ---
 
+## AIGC video · Cast continuity and cut review
+
+[`$cs-aigc-video`](cs-aigc-video/SKILL.md) ships in the default core pack. Start with an existing script, shot plan, or video cut.
+
+| Task | What the workflow does | Resources |
+|---|---|---|
+| Check continuity | Track wardrobe, voice, position, and props in each hand across appearances. Flag unexplained changes and speaker mismatches. | [Cast example](cs-aigc-video/core/templates/character-memory.json) · [Continuity guide](cs-aigc-video/core/references/character-memory.md) |
+| Revise prompts | Check the shot plan, assets, and dialogue ledger. Save proposed changes separately from the original. | [Preflight and repair](cs-aigc-video/core/references/video-stability.md) |
+| Review a cut | Use FFmpeg and ffprobe to decode footage, sample shots, and extract clips with audio. Carry issues into the next review and record each resolution. | [Review guide](cs-aigc-video/core/references/film-review.md) · [Issue template](cs-aigc-video/core/templates/film-issue.json) |
+
+Run the *Group Photo* example from the repository root with Python 3.9+ to trace how two characters hold a trophy across shots. This runs locally without generating video.
+
+```bash
+python3 cs-aigc-video/core/scripts/character_memory.py cs-aigc-video/core/templates --memory cs-aigc-video/core/templates/character-memory.json
+```
+
+Automated checks cover files and records. Watch and listen to the footage to judge facial consistency and lip sync. With the film stage enabled in [project delivery](cs-aigc-video/core/references/project-delivery.md), unresolved issues block packaging.
+
 ## Models and Verification
 
 No model weights are ever downloaded during installation. Optional Chinese WhisperX alignment weights (~4.37 GB) are hashed in [models/registry.json](models/registry.json) and documented in [docs/model-dependencies.md](docs/model-dependencies.md).

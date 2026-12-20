@@ -278,6 +278,7 @@
         "按授权分批生产角色、空景母版、@场景地图与人物入景分镜图并执行逐图过目闸门；审定后仅摆放入画布，人工触发视频生成"
       ],
       "configuration": [
+        "跨镜角色记忆使用 Python 3.9+，成片取证与回放需要 FFmpeg 和 ffprobe",
         "资产建档、提示词编译、台词完整性校验、传记 SRT 清洗（bio_srt_cleaner.py）与自检脚本仅需 Python 3 标准库",
         "A4 审校手册 PDF 与缩略验收图按需复用本机 Chrome/Chromium、macOS Swift PDFKit 及可选 Pillow；无浏览器环境支持 --skip-pdf 输出 MD + 离线 HTML",
         ".docx 导出在 macOS 上优先调用系统 textutil，其他环境自动回退纯 Python 标准库 OOXML 写入"

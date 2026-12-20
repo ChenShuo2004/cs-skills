@@ -40,6 +40,13 @@ def verify(root, mode, hashes):
         return load(local(root, name))
     if not mode:
         return
+    if mode == "film":
+        from film_review import pending
+        records = [f for f in hashes if f.endswith("/review.json")]
+        require(len(records)==1, "成片阶段需一份版本审片记录")
+        tasks = pending(root,records[0],hashes)
+        require(not tasks, "；".join(tasks))
+        return
     if mode == "manual":
         record = read("project-bible.json")
         require(record["format"] == "text-manual-v1", "未知手册格式")
@@ -96,6 +103,10 @@ def scan(root):
         issue = "缺少 " + "、".join(missing) if missing else ""
         if not issue:
             try:
+                if stage.get("check") == "film":
+                    record = load(local(root, f"review/{ver}/review.json"))
+                    require(f"review/{ver}/review.json" in paths and record["movie"] in paths,
+                            "当前阶段必须包含本版审片记录和对应成片")
                 if stage.get("check") == "manual":
                     record = load(local(root, "project-bible.json"))
                     require(set(record["files"]) == (set(paths)-{"project-bible.json"}) |
@@ -167,6 +178,11 @@ def package(root):
     require(deliver and all(r["status"] == "已确认" for r in rows.values()), "未完成审核或未指定交付项")
     require(all(Path(f).suffix.lower() in {".md",".pdf",".html",".docx",".srt",".txt",".png",".jpg",".mp4"}
                 for f in deliver), "仅允许明确登记的成品格式")
+    checked_films = {load(local(root.resolve(),f))["movie"] for stage in cfg["stages"]
+                     if stage.get("check")=="film" for f in rows[stage["id"]]["files"]
+                     if f.endswith("/review.json")}
+    require(not checked_films or all(not f.lower().endswith(".mp4") or f in checked_films for f in deliver),
+            "外发 MP4 必须匹配已审成片")
     target = local(root.resolve(), f"delivery-{cfg['version']}.zip")
     contents = {}
     for f in deliver:

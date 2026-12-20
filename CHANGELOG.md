@@ -11,6 +11,8 @@
 
 ## 未发布
 
+- cs-aigc-video 新增跨镜角色状态回放、成片取证、返修问题继承与交付版本检查。
+
 ### AIGC 视频统一工作流
 
 - 将 cs-nh-skill 并入默认安装的 cs-aigc-video。年会获客走 leadgen，预告与手册走 gala。脚本迁至 core/scripts，沿用原本机配置。

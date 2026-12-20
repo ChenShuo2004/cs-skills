@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from video_risk import audit
+from character_memory import replay, describe
 from asset_plan import inspect
 from check_shot_plan import require, seconds
 from speech_integrity import validate_ledger
@@ -52,6 +53,7 @@ def compile_pack(plan, manifest, direction, ledger, draft=False):
     aspect = direction["aspect"]
     require(aspect in ("16:9", "9:16", "21:9", "4:3", "3:4", "1:1"), "不支持的画幅")
     require(set(direction["nodes"]) == set(report["nodes"]), "导演稿与分镜节点不一致")
+    history, continuity = replay(plan, direction, ledger)
     actual, output = [], []
     previous = None
     for node in plan["nodes"]:
@@ -74,10 +76,14 @@ def compile_pack(plan, manifest, direction, ledger, draft=False):
             require(sh and sh["id"] == step["shot"] and pos < end <= seconds(sh["end"])-base,
                     f"{nid} {step['shot']} 时间轴越界或镜序错误")
             text = direct_step(step, sh, previous)
+            if nid in history and sh["id"] != previous:
+                note = describe(history[nid][sh["id"]])
+                if note:
+                    timeline.append(f"{sh['id']} 人物连续性｜{note}")
             timeline.append(f"{pos}–{end} 秒｜{sh['id']}｜{text}")
             previous = sh["id"]
             pos = end
-        require(pos == duration and (duration <= 20 or len(timeline) >= 4), f"{nid} 时间轴未闭合或长镜不足四段")
+        require(pos == duration and (duration <= 20 or len(info["timeline"]) >= 4), f"{nid} 时间轴未闭合或长镜不足四段")
         cues = []
         for line in ledger["lines"]:
             for part in line["parts"]:
@@ -133,6 +139,9 @@ def compile_pack(plan, manifest, direction, ledger, draft=False):
             "分段未逐字还原原文")
     risks, _, _ = audit(plan, direction, ledger)
     result = dict(status="草稿，未挂图" if draft else "待人工复核", script_version=ledger["script_version"], nodes=output)
+    risks.extend(continuity)
+    if history:
+        result["character_history"] = history
     if risks:
         result["risks"] = risks
         if not draft:

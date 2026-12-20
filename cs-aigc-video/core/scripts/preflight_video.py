@@ -8,10 +8,10 @@ from video_risk import audit
 
 
 def preflight(plan, manifest, direction, ledger):
-    compile_pack(plan, manifest, direction, ledger, draft=True)
-    risks, edits, candidate = audit(plan,direction,ledger)
+    original = compile_pack(plan, manifest, direction, ledger, draft=True)
+    _, edits, candidate = audit(plan,direction,ledger)
     repaired = compile_pack(plan,manifest,candidate,ledger,draft=True)
-    return dict(status="文字预检，未验证实际画面", findings=risks, changes=edits,
+    return dict(status="文字预检，未验证实际画面", findings=original.get("risks", []), changes=edits,
                 remaining=repaired.get("risks", [])), candidate
 
 

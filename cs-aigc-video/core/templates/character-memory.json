@@ -1,0 +1,22 @@
+{
+  "profiles": {
+    "C01": {
+      "name":"获奖者", "identity":"宽肩、方下颌、浓眉",
+      "initial":{"outfit":"酒红礼服","voice":"普通话，低声温和","position":"画左","emotion":"喜悦","right":"P01:握柄","left":"空手"}
+    },
+    "C02": {
+      "name":"同伴", "identity":"窄肩、长颈、细框眼镜",
+      "initial":{"outfit":"深蓝礼服","voice":"清亮偏轻，本场不发言","position":"画右","emotion":"准备让位","left":"空手","right":"空手"}
+    }
+  },
+  "shots": {
+    "SH01": {
+      "C01":{"end":{"gaze":"看向画右同伴","pose":"举杯到胸前"}},
+      "C02":{"end":{"pose":"右肩后撤，尚未停稳","emotion":"迟疑"}}
+    },
+    "SH02": {
+      "C01":{"end":{"pose":"杯稳后手腕停止前送"}},
+      "C02":{"end":{"left":"P01:托底","pose":"止步，前臂承重","emotion":"放松","gaze":"抬眼对视"},"reason":"B03 同伴左掌托杯底，获奖者保留右手握柄"}
+    }
+  }
+}

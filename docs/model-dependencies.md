@@ -18,7 +18,7 @@ CS Skills 沿用宿主 Agent 的模型，没有绑定某个聊天模型或推理
 | `cs-talking-head-pack` 真人口播精剪与竖屏包装 | Python + numpy + FFmpeg + Remotion；macOS 原生 Vision/Swift 执行零权重抠像与人脸圆窗跟踪；词级转写可导入或复用上行组合 | 剪辑、抠像与渲染均不下载模型权重 |
 | `cs-code-story-video` 渲染 | Remotion / FFmpeg 不需要生成模型；需词级对齐时复用上行组合 | 不为渲染下载模型 |
 | `cs-digital-human-product-video-pipeline` 数字人 / TTS（`extras`） | 已配置的 ComfyUI 工作流与对应 checkpoint、本地 Fish/TTS 或原声 | 读取实际配置再确定型号；本库没有统一 checkpoint |
-| `cs-aigc-video` 通用 AIGC 视频生产引擎（`core`） | 宿主 Agent 模型；通用内核 `core/` + 题材包 `packs/`（biography / leadgen / gala）；建档、台词完整性校验、传记 SRT 清洗（`bio_srt_cleaner.py`）与 `.docx` 导出仅需 Python 3 标准库；A4 PDF 三件套按需复用本机 Chrome/Chromium 与 macOS Swift PDFKit；严格按需生图且不自动生产视频 | 无本地模型权重要求 |
+| `cs-aigc-video` 通用 AIGC 视频生产引擎（`core`） | 宿主 Agent 模型；通用内核 `core/` + 题材包 `packs/`（biography / leadgen / gala）；成片取证需 FFmpeg 和 ffprobe；角色记忆、建档、台词完整性校验、传记 SRT 清洗（`bio_srt_cleaner.py`）与 `.docx` 导出仅需 Python 3 标准库；A4 PDF 三件套按需复用本机 Chrome/Chromium 与 macOS Swift PDFKit；严格按需生图且不自动生产视频 | 无本地模型权重要求 |
 | `cs-sue-xu` 徐霄羽公开材料人物思维顾问（`extras`） | 宿主 Agent 模型；随包附人物蒸馏全稿与证据账本，核验实时职务/市场/融资信息时按需复用宿主联网搜索工具 | 无本地模型权重要求 |
 
 ComfyUI 与 Fish/TTS 是运行工具 / 后端名称，不能据此推断需要哪一份权重。预检时读取 workflow JSON 的模型加载节点，核对模型路径、文件与版本；云端 TTS 则核对服务配置。模型尚未确定时报告配置缺口，不下载一套猜测的模型。
