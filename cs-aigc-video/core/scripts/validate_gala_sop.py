@@ -23,10 +23,20 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from config_paths import (
+    CONFIG_DIR_LEGACY,
+    CONFIG_DIR_PRIMARY,
+    VIDEO_MODEL_ENV_VARS,
+    find_config_file,
+    get_env_value,
+)
+from prompt_review import review as review_sensitive
 from speech_integrity import parse_speech, validate_ledger
 
-LOCAL_PREFS_PATH = Path("~/.config/cs-nh-skill/local-prefs.json")
-VIDEO_MODEL_ENV = "CS_NH_VIDEO_MODEL"
+LOCAL_PREFS_PATH = CONFIG_DIR_PRIMARY / "local-prefs.json"
+LEGACY_LOCAL_PREFS_PATH = CONFIG_DIR_LEGACY / "local-prefs.json"
+VIDEO_MODEL_ENV = "CS_AIGC_VIDEO_MODEL"
+LEGACY_VIDEO_MODEL_ENV = "CS_NH_VIDEO_MODEL"
 
 SHOT_STYLE_RANGES: Dict[str, Tuple[int, int]] = {
     "S0": (4, 6),
@@ -92,11 +102,11 @@ def detect_video_model(md_text: str, explicit: Optional[str] = None) -> str:
         return "magi-2"
     if re.search(r"\bSeedance\b", md_text, re.I):
         return "seedance-2.0"
-    env_val = os.environ.get(VIDEO_MODEL_ENV, "").strip()
+    env_val = get_env_value(VIDEO_MODEL_ENV_VARS)
     if env_val:
         return _norm(env_val)
-    p = LOCAL_PREFS_PATH.expanduser()
-    if p.is_file():
+    p = find_config_file("local-prefs.json")
+    if p is not None:
         try:
             prefs = json.loads(p.read_text(encoding="utf-8"))
             raw = str(prefs.get("video_model") or prefs.get("video_model_label") or prefs.get("model") or "").strip()
@@ -570,7 +580,7 @@ def _validate_legacy_segment(
     out_text = seg["out_text"]
 
     if is_magi:
-        warnings.append(f"{tag} 检测到旧版五段式 OUTPUT，建议升级为 MAGI-2 标准 9+1 模块镜头提示词模板（templates/magi2-node-prompt.md）。")
+        warnings.append(f"{tag} 检测到旧版五段式 OUTPUT，建议升级为 MAGI-2 标准 9+1 模块镜头提示词模板（core/templates/magi2-node-prompt.md）。")
 
     if "【衔接设计】" not in out_text:
         errors.append(f"{tag} 缺少【衔接设计】：需说明动作、方向、机位与声音的自然接续。")
@@ -633,6 +643,8 @@ def validate_markdown(
     video_model: Optional[str] = None,
     target_duration: Optional[int] = None,
     speech_ledger: Optional[Dict[str, Any]] = None,
+    check_sensitive: bool = False,
+    source_name: str = "markdown",
 ) -> Tuple[List[str], List[str], Dict[str, Any]]:
     errors: List[str] = []
     warnings: List[str] = []
@@ -699,6 +711,20 @@ def validate_markdown(
                 if banned in raw_line:
                     errors.append(f"[L{line_no}] 后期花字表格中出现易触发平台限流的导流违禁词：『{banned}』。")
 
+    # 可选：调用 prompt_review.review() 执行敏感词与平台风险预检
+    sensitive_hits: Optional[List[Dict[str, Any]]] = None
+    if check_sensitive and md_text.strip():
+        sensitive_hits = review_sensitive(md_text, source_name)
+        for hit in sensitive_hits:
+            msg = (
+                f"[L{hit['line']}] 敏感词预检{hit['level']}（{hit['category']}）："
+                f"命中『{hit['term']}』[{hit['context']}]，建议：{hit['action']}。"
+            )
+            if hit["level"] == "暂停":
+                errors.append(msg)
+            else:
+                warnings.append(msg)
+
     summary = {
         "video_model": active_model,
         "segment_count": len(segments),
@@ -712,6 +738,9 @@ def validate_markdown(
         "warning_count": len(warnings),
         "status": "PASS" if not errors else "FAIL",
     }
+    if check_sensitive:
+        summary["sensitive_checked"] = True
+        summary["sensitive_hits"] = sensitive_hits or []
     return errors, warnings, summary
 
 
@@ -721,6 +750,7 @@ def main() -> int:
     parser.add_argument("--video-model", default="", help="显式指定校验模型（默认 magi-2；可选 seedance-2.0）")
     parser.add_argument("--target-duration", type=int, default=0, help="显式指定全片目标总时长（秒），强制核验 ∑T_i == 目标总时长")
     parser.add_argument("--speech-ledger", help="独立原稿台词清单 JSON，核对全文、说话者、节点、时间与顺序")
+    parser.add_argument("--check-sensitive", action="store_true", help="可选：调用 prompt_review.review() 对分镜/提示词文本执行敏感词与平台风险预检")
     parser.add_argument("--json", action="store_true", help="输出 JSON 报告")
     args = parser.parse_args()
 
@@ -744,6 +774,8 @@ def main() -> int:
         speech_ledger=ledger,
         video_model=args.video_model or None,
         target_duration=args.target_duration if args.target_duration > 0 else None,
+        check_sensitive=args.check_sensitive,
+        source_name=path.name,
     )
 
     if args.json:
@@ -760,6 +792,8 @@ def main() -> int:
         for e in errors:
             print(f"  [ERROR] {e}")
         print(f"原稿台词覆盖：{summary.get('speech_coverage', 'not_checked')}（未提供清单时仅核对结构，不能声称全文已核验）")
+        if args.check_sensitive:
+            print(f"敏感词与平台风险预检：已启用（命中 {len(summary.get('sensitive_hits', []))} 条）")
         print(f"结论：{summary['status']}（Error={len(errors)}, Warning={len(warnings)}）")
 
     return 0 if not errors else 1

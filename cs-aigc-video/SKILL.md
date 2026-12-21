@@ -1,6 +1,6 @@
 ---
 name: cs-aigc-video
-description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用内核 core + 题材包 packs 架构）：默认对齐 MAGI-2（4–30 秒场景驱动动态时长、原生 1080p 25fps 同步音频、单节点最多 10 张多图全能参考、不用首尾帧）；内置三大标准题材包——【人物传记 / 致敬纪念 packs/biography】（真实履历时间线核查、多年代真人与体态锁定、历史合影 3D 站位精准还原、旁白与无标点字幕精确对轨、真实照片墙收尾）、【通用公域热点获客 packs/leadgen】（15–45s 强 Hook 爆款骨架、9:16 纵向 22%–78% 安全区、尾帧防限流收单卡）、【企业年会私域成交 packs/gala】（15s 逼单 Demo 与 60s/90s/135s 定制成交手册、双造型工装/礼服）；共享客户来稿澄清、台词/旁白账本、角色→空景→@场景地图→人物入景逐图过目闸门、9+1 模块提示词与 A4 PDF 三件套交付；全程人工逐关确认、严禁自动生产视频。触发词包括物品四视图、连续动作提示词、参考视频再创作、四线程审核、成片审片、逐镜验收、返修复审、多角色一致性、跨镜头角色记忆、换装接戏、视频生成稳定性、穿帮诊断、串词、提示词修复、电影级运镜、转场设计、人物表演、声音导演、视频项目交接、版本复核、交付打包、图片资产建档、母版复用、图片返修追踪、视频美术设定、文字分镜、镜头接戏检查、视频编剧、剧本诊断、导演阐述、表演调度、年会 skill、cs-nh-skill、年会视频提示词、年会方案 PDF、$cs-aigc-video、通用 AIGC 视频、人物传记视频、高管荣休视频、纪念传记、公域获客短视频、定制视频制作流程。"
+description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用内核 core + 题材包 packs）：默认对齐 MAGI-2（4–30 秒动态时长、1080p 25fps 同步音频、单节点最多 10 张多图参考、不用首尾帧）；内置人物传记/致敬纪念（packs/biography）、公域热点获客（packs/leadgen）、企业年会私域成交（packs/gala）三大题材包，共享来稿澄清、台词账本、角色→空景→@场景地图→人物入景逐图过目闸门、9+1 提示词与 A4 PDF 三件套；全程人工逐关确认，严禁自动生产视频。触发词：$cs-aigc-video、通用 AIGC 视频、定制视频制作流程、人物传记/高管荣休视频、公域获客短视频、年会 skill、cs-nh-skill、年会视频提示词、年会方案 PDF、视频编剧/导演/美术/文字分镜、多角色一致性、换装接戏、物品四视图、连续动作提示词、参考视频再创作、电影级运镜/转场/表演/声音导演、提示词修复、成片审片、四线程审核、交付打包。"
 ---
 
 # CS 通用 AIGC 视频生产引擎（`cs-aigc-video`）
@@ -26,19 +26,20 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
 - 图片资产盘点、复用、出图批次或返修 → [图片资产工作台](core/references/asset-production.md)。盘点与编排不触发生图。
 - 多角色、跨镜回归、换装或道具交接 → [角色记忆工作台](core/references/character-memory.md)。新建多角色项目在分镜确定后建档，正式编译前回放，沿用已确认母版。
 - 已有成片、按秒挑错或返修复审 → [实际成片审片与返修](core/references/film-review.md)。先核对实际文件与剪辑时码，未看未听不填通过。
+- 图片、视频敏感词审核 → [提示词内容预检](core/references/prompt-review.md)。每批出图前、节点编译后及返修后核对最终文本，逐条处理命中项。
 - 视频稳定性、穿帮、变脸、串词或提示词修复 → [风险预检与修复](core/references/video-stability.md)。先区分文字风险和实拍回看证据，保留原稿。
 - 视频提示词、节点编译或复核 → [视频提示词工作台](core/references/video-production.md)。只编译本地文件，不触发生成。
 - 完整创作按第三步依次读取四份工作台。需要格式示范时看[同场戏的四阶段交付](core/references/creative-example.md)，不继承示例题材、时长或台词。
 
 ## 模式 C：客户来稿澄清（有客户剧本/资料时优先）
 
-用户提供客户剧本、人物履历资料、需求文档或聊天反馈，并要求“先审需求 / 帮我问客户 / 减少返工”时，先读取 [core/references/client-script-intake.md](core/references/client-script-intake.md)。输出**来稿诊断 → 可直接转发客户的一轮问题清单 → 回复后的需求确认单与变更表**。凡交付 PDF 且存在未决疑点或客户疑问，必须在手册 JSON 写 `client_qa` 生成 `PART 00` 页。
+用户提供客户剧本、人物履历资料、需求文档或聊天反馈，并要求“先审需求 / 帮我问客户 / 减少返工”时，先读取 [core/references/client-script-intake.md](core/references/client-script-intake.md)；涉及成交边界、修改口径与本机私有规则时同步读取 [core/references/business-flow.md](core/references/business-flow.md)。输出**来稿诊断 → 可直接转发客户的一轮问题清单 → 回复后的需求确认单与变更表**。凡交付 PDF 且存在未决疑点或客户疑问，必须在手册 JSON 写 `client_qa` 生成 `PART 00` 页。
 
 ---
 
 ## 风格确认与提示词审读（涉及视觉创作时执行）
 
-- **风格未明确，先问用户想要什么风格**，可给写实电影、成熟电影感 3D、电影感细绒毛毡 3D、国潮、科幻、复古或用户自带参考；选项平等，不默认皮克斯，也不局限 S1–S5。已有本项目明确选择则沿用，不重复问；“你推荐”先给建议供选择，“按默认直接出”也不等于选中了 S1。
+- **风格未明确，先问用户想要什么风格**，可给写实电影、成熟电影感 3D、电影感细绒毛毡 3D、国潮、科幻、复古或用户自带参考；选项平等，不默认皮克斯，也不局限 `视觉画风 S1–S5`。已有本项目明确选择则沿用，不重复问；“你推荐”先给建议供选择，“按默认直接出”也不等于选中了 `视觉画风 S1`。
 - 用户说“皮克斯效果不好”时，先确认想换方向还是保留 3D 调整比例、脸型、材质或灯光；有当前图片/提示词就实际查看，没有则说明尚不能判断具体成因，不擅自断言模型问题或立即批量重做。
 - 转入年会流程或收到其他 Skill 交接时，保留已确认风格、参考图、排除项与原始提示词；**必须读取题材包和内核的实际风格词块、脚本输出及将采用的角色/空景/视频节点提示词**，按已确认风格逐项修订。具体检查与交接格式见 [风格确认与提示词审读](core/references/style-prompt-review.md)。仅复用流程不代表继承默认美术。
 
@@ -51,8 +52,8 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
    - **`packs/leadgen`｜通用公域热点获客**：抖音/视频号/小红书 `15s–45s` 引流获客视频（适用于推年会定制、推传记定制或任意行业客户引流；强 Hook + `9:16` 3:4 安全区 + 防限流收单卡）。
    - **`packs/gala`｜企业年会私域成交**：`15s` 老板专属逼单 Demo（B1）或 `60s / 90s / 135s` 全流程定制成交手册（B2）。
    - **通用自定义题材**：仅使用 `core/` 通用工业底座，按客户剧本结构执行。
-2. **视觉画风（`S1–S5`，详见 [core/references/style-matrix.md](core/references/style-matrix.md)）**：
-   - 按已确认参考选择或自定义。风格编号与镜头样式分开记录。
+2. **视觉画风（`视觉画风 S1–S5`，详见 [core/references/style-matrix.md](core/references/style-matrix.md)）**：
+   - 按已确认参考选择或自定义。**命名消歧**：`视觉画风 S1–S5` 锁定全片统一美术材质，与单节点时长及调度档位 `镜头样式 S0–S5` 严格分开记录，切勿混用。
 3. **画幅与目标片长**：
    - 画幅：公域获客默认 `9:16 竖屏`（锁纵向 `22%–78%` 安全区）；人物传记与年会大屏默认 `16:9 横屏`（宽屏可选 `21:9`）。
    - 片长：按题材与语速定量分配 `4–30s` 整数动态节点，严禁机械按 15s 平分，且总和必须严格闭合（`∑T_i == 目标片长`）。
@@ -65,11 +66,13 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
 ## 第二步：渐进式加载规范（按选定题材包读取）
 
 ### 按当前步骤加载（同一版本只读一次）
-- **MAGI-2 动态节点（`S0–S5`）与 `9+1` 提示词**：[core/references/magi2-dynamic-nodes.md](core/references/magi2-dynamic-nodes.md) 与模板 [core/templates/magi2-node-prompt.md](core/templates/magi2-node-prompt.md)
+- **MAGI-2 动态节点（`镜头样式 S0–S5`）与 `9+1` 提示词**：[core/references/magi2-dynamic-nodes.md](core/references/magi2-dynamic-nodes.md) 与模板 [core/templates/magi2-node-prompt.md](core/templates/magi2-node-prompt.md)
 - **台词/旁白完整性关口**：[core/references/speech-production.md](core/references/speech-production.md)
 - **资产生产与逐图过目闸门**：[core/references/scene-production.md](core/references/scene-production.md)
+- **提示词内容与敏感词预检**：[core/references/prompt-review.md](core/references/prompt-review.md)
 - **仅交付手册时读取 A4 PDF 规范**：[core/references/pdf-delivery-standard.md](core/references/pdf-delivery-standard.md)
-- **画风矩阵**：[core/references/style-matrix.md](core/references/style-matrix.md)
+- **画风矩阵（`视觉画风 S1–S5`）**：[core/references/style-matrix.md](core/references/style-matrix.md)
+- **订单业务流程与成交边界（含本机私有规则路径）**：[core/references/business-flow.md](core/references/business-flow.md)
 
 ### 题材包专属规范（`packs/`，按所选题材读取）
 - **人物传记**：必读 [packs/biography/pack.md](packs/biography/pack.md)，使用模板 [biography-fact-sheet.md](packs/biography/templates/biography-fact-sheet.md) 与 [audio-subtitle-sync.md](packs/biography/templates/audio-subtitle-sync.md)，字幕清洗/顺延调用 `packs/biography/scripts/bio_srt_cleaner.py`
@@ -89,8 +92,8 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
    - 先按[图片资产工作台](core/references/asset-production.md)核对现有母版、依赖和授权批次。
    - 顺序：**角色定妆（传记锁多年代与体态，年会变装按需锁双造型）→ 空景与关键道具母版 → 按需制作 `@场景地图`（AI 干净俯瞰底图 + `core/scripts/blocking_map.py` 精准叠标）→ 人物入景分镜图 / 历史合影 3D 还原 → 逐图审核 → 按指令入画布**。
    - **硬闸门**：每张新增/修改的角色图或场景图，必须先单独发用户确认 `approved` 后才可嵌入新版 PDF。
-3. **MAGI-2 `9+1` 动态视频节点纪律**：按[视频提示词工作台](core/references/video-production.md)执行。
-   - `S0 (4–6s)` 极速闪切、`S1 (4–8s)` 定场空景（严禁挂人物参考图）、`S2 (7–14s)` 高燃快切、`S3 (12–22s)` 标准叙事、`S4 (23–30s)` 完整戏剧场（必挂 `@场景地图`）、`S5 (23–30s)` 一镜到底重头大戏（时间轴段数 `K >= max(4, ceil(T/8))`）。
+3. **MAGI-2 `9+1` 动态视频节点纪律（`镜头样式 S0–S5`，与 `视觉画风 S1–S5` 区分）**：按[视频提示词工作台](core/references/video-production.md)执行。
+   - 镜头样式 `S0 (4–6s)` 极速闪切、`S1 (4–8s)` 定场空景（严禁挂人物参考图）、`S2 (7–14s)` 高燃快切、`S3 (12–22s)` 标准叙事、`S4 (23–30s)` 完整戏剧场（必挂 `@场景地图`）、`S5 (23–30s)` 一镜到底重头大戏（时间轴段数 `K >= max(4, ceil(T/8))`）。
    - 每节点动态挂载 `1–10` 张 `refImages`（`@图1..@图N`），未出场角色严禁挂载；无对白节点必须折叠【角色台词】为闭口声明，防模型乱动嘴。
    - 字幕、大字标题、人设卡、收单卡 100% 与视频生成解耦，走后期叠字或高清静态海报落版。
 
@@ -112,6 +115,8 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
 | `core/scripts/character_memory.py` | 逐镜回放角色状态、检查交接并生成含档案的导演稿 |
 | `core/scripts/film_review.py` | 成片解码、逐镜取帧、问题回放与新版复核 |
 | `core/scripts/preflight_video.py` | 定位风险、输出独立修复候选并复检 |
+| `core/scripts/video_risk.py` | 视频稳定性、穿帮与提示词冲突风险规则引擎 |
+| `core/scripts/prompt_review.py` | 图片与视频提示词敏感词及高风险内容本地预检 |
 | `core/scripts/compile_video.py` | 分镜、资产、导演稿和台词账本编译为逐节点提示词 JSON |
 | `core/scripts/asset_plan.py` | 从分镜建立资产清单、检查依赖版本与节点挂图顺序 |
 | `core/scripts/check_shot_plan.py` | 顺剪计划的时码、资产、交接状态与本机节点限制检查 |
@@ -122,4 +127,6 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
 | `core/scripts/validate_gala_sop.py` | 节点时长闭合、参考图上限与结构硬校验 |
 | `core/scripts/export_pdf_bible.py` | 导出版本对齐的 A4 PDF 三件套（`.md` / `.html` / `.pdf`） |
 | `core/scripts/export_docx.py` | 导出 `.docx` Word 手册 |
+| `core/scripts/selftest.py` | 运行内核单元测试与回归自检 |
+| `core/scripts/lint_skill.py` | Skill 文档结构、路径引用与规范静态体检 |
 | `packs/biography/scripts/bio_srt_cleaner.py` | 传记 `.srt` 字幕一键去标点、时间轴整体偏移与专有名词大小写锁定 |

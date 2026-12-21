@@ -11,7 +11,7 @@ from asset_plan import inspect
 from check_shot_plan import check, ids, require
 from compile_video import compile_pack
 
-TEMPLATE = Path(__file__).resolve().parents[1] / "templates/project.json"
+TEMPLATE = Path(__file__).resolve().parents[2] / "core/templates/project.json"
 
 
 def load(path):

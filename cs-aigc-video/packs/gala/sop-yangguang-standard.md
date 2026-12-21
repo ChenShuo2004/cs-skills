@@ -146,7 +146,7 @@
 
 ## 三、全流程制作手册章节排版标准（交付文档结构）
 
-生成方案 B2 手册时，按以下章节顺序输出完整 Markdown（可直接用 `scripts/validate_gala_sop.py` 质检并用 `scripts/export_docx.py` 转 `.docx`，同时通过 `scripts/export_pdf_bible.py` 导出 A4 PDF 三件套）：
+生成方案 B2 手册时，按以下章节顺序输出完整 Markdown（可直接用 `core/scripts/validate_gala_sop.py` 质检并用 `core/scripts/export_docx.py` 转 `.docx`，同时通过 `core/scripts/export_pdf_bible.py` 导出 A4 PDF 三件套）：
 
 1. **标题与全局规格头**：列明**目标总片长（如 `60 秒 / 90 秒 / 135 秒`）**、节点数与 `∑T_i` 闭合算式、人数性别配比、视觉画风 `S1–S5`、目标视频模型 `MAGI-2（1080p 25fps，单节点 4–30s 动态整数秒，refImages ≤ 10）`、人物定格后期原则与自然剪辑承接原则。
 2. **`# 01 角色设定与办公室工位档案`**：

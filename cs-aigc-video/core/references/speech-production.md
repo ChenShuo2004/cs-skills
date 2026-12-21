@@ -46,11 +46,11 @@
 ## 4. 全文覆盖校验与导出
 
 ```bash
-python3 scripts/validate_gala_sop.py 完整提示词.md --speech-ledger speech-ledger.json --target-duration 60 --json
-python3 scripts/export_pdf_bible.py build project-bible.json --speech-ledger speech-ledger.json --out-md 手册.md --out-html 手册.html --out-pdf 手册.pdf
+python3 core/scripts/validate_gala_sop.py 完整提示词.md --speech-ledger speech-ledger.json --target-duration 60 --json
+python3 core/scripts/export_pdf_bible.py build project-bible.json --speech-ledger speech-ledger.json --out-md 手册.md --out-html 手册.html --out-pdf 手册.pdf
 ```
 
-以上命令在 Skill 目录内运行；其他目录将 `scripts/` 换成绝对路径。PDF 也可在 `project-bible.json` 中写入 `speech_ledger` 对象。
+以上命令在 Skill 目录内运行；其他目录将 `core/scripts/` 换成绝对路径。PDF 也可在 `project-bible.json` 中写入 `speech_ledger` 对象。
 
 校验器拦截空正文、占位全文、一行多人混写、非法时间、人声重叠及明显超速。提供清单后还核对全文拼接、实际节点、角色、声道、时码、重复和播出顺序，仅忽略排版空白。`speech_coverage: verified` 表示本次提示词与该清单一致；未给清单显示 `not_checked`，结构 PASS 不代表没有漏句。清单是否忠于客户原稿仍须审读。
 

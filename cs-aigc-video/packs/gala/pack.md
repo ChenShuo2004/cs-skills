@@ -28,4 +28,4 @@
    - 员工姓名、岗位与热梗一律写入后期定格人设卡或肩侧气泡，视频节点只演清晰动作与留白。
 3. **默认画幅与视觉画风**：
    - 年会大屏默认 **`16:9 横屏`**（宽幕巨屏可选 `21:9`）；
-   - 画风沿用 `core/references/style-matrix.md` 的 `S1–S5`或自定义风格；未明确先问，不默认 S1。转入 `cs-nh-skill` 前执行 [提示词审读](../../core/references/style-prompt-review.md)，读取实际词块并传递已确认风格。
+   - 画风沿用 `core/references/style-matrix.md` 的 `视觉画风 S1–S5` 或自定义风格；未明确先问，不默认 S1。进入本模组出图与节点提示词编译前，须执行 [风格确认与提示词审读](../../core/references/style-prompt-review.md)，读取实际词块并传递已确认风格。

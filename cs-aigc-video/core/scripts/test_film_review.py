@@ -14,7 +14,7 @@ class FilmTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        shutil.copy(Path(__file__).resolve().parents[1]/"templates/shot-plan.json", self.root)
+        shutil.copy(Path(__file__).resolve().parents[2] / "core/templates/shot-plan.json", self.root)
         self.movie = self.root/"test.mp4"
         run("ffmpeg","-v","error","-f","lavfi","-i","testsrc2=size=320x180:rate=25:duration=8",
             "-f","lavfi","-i","sine=frequency=440:duration=8","-c:v","libx264","-c:a","aac",str(self.movie))

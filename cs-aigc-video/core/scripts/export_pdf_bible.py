@@ -1722,7 +1722,7 @@ def main() -> int:
     p_build.add_argument("--chrome", help="手动指定 Chrome/Chromium 路径")
     p_build.add_argument("--skip-pdf", action="store_true", help="仅校验并生成 HTML/MD，不调用 Chrome")
     p_build.add_argument("--speech-ledger", help="独立原稿台词清单 JSON；导出前核对全文覆盖与说话者时码")
-    p_build.add_argument("--rules", help="本机私有业务规则 JSON（默认 $CS_NH_BUSINESS_RULES 或 ~/.config/cs-nh-skill/business-rules.json；传 none 表示不读取）")
+    p_build.add_argument("--rules", help="本机私有业务规则 JSON（默认 $CS_AIGC_BUSINESS_RULES / $CS_NH_BUSINESS_RULES 或 ~/.config/cs-aigc-video/business-rules.json（兼容 ~/.config/cs-nh-skill/business-rules.json）；传 none 表示不读取）")
 
     p_cs = sub.add_parser("contact-sheet", help="对任意 PDF 渲染整本缩略总览图")
     p_cs.add_argument("pdf", help="输入 PDF 路径")

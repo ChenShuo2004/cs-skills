@@ -21,9 +21,18 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from config_paths import (
+    BUSINESS_RULES_ENV_VARS,
+    CONFIG_DIR_LEGACY,
+    CONFIG_DIR_PRIMARY,
+    find_config_file,
+)
+
 STATUSES = ("待回答", "已回答待确认", "已确认")
-DEFAULT_RULES_PATH = Path("~/.config/cs-nh-skill/business-rules.json")
-RULES_ENV = "CS_NH_BUSINESS_RULES"
+DEFAULT_RULES_PATH = CONFIG_DIR_PRIMARY / "business-rules.json"
+LEGACY_RULES_PATH = CONFIG_DIR_LEGACY / "business-rules.json"
+RULES_ENV = "CS_AIGC_BUSINESS_RULES"
+LEGACY_RULES_ENV = "CS_NH_BUSINESS_RULES"
 # 价格、轮次、周期、免费/收费类答复必须注明依据
 COMMITMENT_RE = re.compile(r"[¥￥]|\d+\s*(元|块|轮|次|天|小时|%)|免费|收费|加价|加急|退款|定金")
 
@@ -37,14 +46,7 @@ def _strip(text: Any) -> str:
 
 
 def find_rules_path(explicit: Optional[str] = None) -> Optional[Path]:
-    if explicit and explicit.lower() == "none":
-        return None
-    for cand in (explicit, os.environ.get(RULES_ENV), str(DEFAULT_RULES_PATH)):
-        if cand:
-            p = Path(cand).expanduser()
-            if p.is_file():
-                return p
-    return None
+    return find_config_file("business-rules.json", explicit=explicit, env_vars=BUSINESS_RULES_ENV_VARS)
 
 
 def load_rules(explicit: Optional[str] = None) -> Tuple[Optional[Dict[str, Any]], Optional[Path]]:
@@ -93,7 +95,7 @@ def resolve_rules(qa: Dict[str, Any], biz: Optional[Dict[str, Any]]) -> Tuple[Li
         return [], warnings
     if not biz:
         warnings.append(
-            f"未找到业务规则文件（--rules / ${RULES_ENV} / {DEFAULT_RULES_PATH}），制作规则卡显示为待补。"
+            f"未找到业务规则文件（--rules / ${RULES_ENV} / ${LEGACY_RULES_ENV} / {DEFAULT_RULES_PATH} / {LEGACY_RULES_PATH}），制作规则卡显示为待补。"
         )
         return [{"title": "制作规则", "body": "交付周期、修改轮次、变更收费与屏幕适配以报价单/合同为准（待补）。", "pending": True}], warnings
     open_issue = biz.get("revision_policy", {}).get("open_issue")

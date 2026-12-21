@@ -82,4 +82,4 @@
 
 ## 五、方案 A 统一交付格式（A4 审校 PDF 三件套）
 
-方案 A 的获客剧本与分镜同样**默认使用 `scripts/export_pdf_bible.py` 输出版本对齐三件套**（`<片名>_获客剧本与分镜脚本_vX.Y.pdf` + 离线 `.html` + 可复制 `.md`，附全页缩略验收图且不覆盖旧版），板块映射、节点时长闭合检查与防导流词 `sanity_checks` 规则见 [pdf-delivery-standard.md](../../core/references/pdf-delivery-standard.md)。按 [scene-production.md](../../core/references/scene-production.md) 先审空景与 `@场景地图` 再出人物入景图；审稿锁稿后再按 `SKILL.md` 第六步摆放入画布，**严禁自动生产视频**。
+方案 A 的获客剧本与分镜同样**默认使用 `core/scripts/export_pdf_bible.py` 输出版本对齐三件套**（`<片名>_获客剧本与分镜脚本_vX.Y.pdf` + 离线 `.html` + 可复制 `.md`，附全页缩略验收图且不覆盖旧版），板块映射、节点时长闭合检查与防导流词 `sanity_checks` 规则见 [pdf-delivery-standard.md](../../core/references/pdf-delivery-standard.md)。按 [scene-production.md](../../core/references/scene-production.md) 先审空景与 `@场景地图` 再出人物入景图；审稿锁稿后再按 `SKILL.md` 第六步摆放入画布，**严禁自动生产视频**。

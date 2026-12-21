@@ -1,6 +1,6 @@
 # 年会订单业务流程（团队 SOP 公开摘要）
 
-来源：团队飞书《新年年会业务SOP》。本文件只保留流程与边界，**不含报价、返工单价、加急费率**。具体金额、修改轮次和周期放在本机私有规则文件 `~/.config/cs-nh-skill/business-rules.json`（或 `$CS_NH_BUSINESS_RULES`），不提交到公开仓库。字段见文末。
+来源：团队飞书《新年年会业务SOP》。本文件只保留流程与边界，**不含报价、返工单价、加急费率**。具体金额、修改轮次和周期放在本机私有规则文件，优先读取 `~/.config/cs-aigc-video/business-rules.json`（或 `$CS_AIGC_BUSINESS_RULES`），同时向后兼容旧路径 `~/.config/cs-nh-skill/business-rules.json`（及 `$CS_NH_BUSINESS_RULES`），均不提交到公开仓库。字段见文末。
 
 ## 一条年会视频的七步
 

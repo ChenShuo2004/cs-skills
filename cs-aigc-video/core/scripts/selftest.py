@@ -29,7 +29,19 @@ def run_cmd(cmd: list[str], expect_code: int = 0) -> subprocess.CompletedProcess
 
 
 def main() -> int:
-    for suite in ("test_shot_plan.py", "test_asset_plan.py", "test_compile_video.py", "test_video_risk.py", "test_character_memory.py", "test_project.py", "test_film_review.py"):
+    for suite in (
+        "test_shot_plan.py",
+        "test_asset_plan.py",
+        "test_compile_video.py",
+        "test_video_risk.py",
+        "test_character_memory.py",
+        "test_project.py",
+        "test_film_review.py",
+        "test_speech_integrity.py",
+        "test_prompt_review.py",
+        "test_lint_skill.py",
+        "test_bio_srt_cleaner.py",
+    ):
         run_cmd([sys.executable, "-m", "unittest", "discover", "-s", str(SCRIPTS_DIR), "-p", suite])
     print("1. 检查核心文件完整性（含 MAGI-2 动态节点规范与 9+1 模块模板）...")
     required_files = [
@@ -50,6 +62,8 @@ def main() -> int:
         SCRIPTS_DIR / "gala_prompt_builder.py",
         SCRIPTS_DIR / "validate_gala_sop.py",
         SCRIPTS_DIR / "export_docx.py",
+        SCRIPTS_DIR / "lint_skill.py",
+        SCRIPTS_DIR / "config_paths.py",
         GALA_DIR / "pack.md",
         GALA_DIR / "industry-archetypes.md",
         GALA_DIR / "sop-yangguang-standard.md",
@@ -581,6 +595,9 @@ def main() -> int:
         assert "Eleven years ago there was someone at SPB" in srt_txt, srt_txt
         assert "Through Strategic Committee meetings" in srt_txt, srt_txt
         assert "!" not in srt_txt and "," not in srt_txt.split("\n")[2], srt_txt
+
+    print("10. 运行 Skill 静态体检脚本 lint_skill.py...")
+    run_cmd([sys.executable, str(SCRIPTS_DIR / "lint_skill.py"), "--root", str(SKILL_ROOT)])
 
     print("[ALL PASS] cs-aigc-video（通用内核 core + biography/leadgen/gala 三大题材包）全部自测回归通过！")
     return 0

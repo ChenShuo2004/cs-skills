@@ -1,5 +1,6 @@
 """Compile a local MAGI-2 prompt pack. Never submit media."""
 import argparse
+from prompt_review import review, gate as review_gate
 import json
 from pathlib import Path
 
@@ -139,6 +140,12 @@ def compile_pack(plan, manifest, direction, ledger, draft=False):
             "分段未逐字还原原文")
     risks, _, _ = audit(plan, direction, ledger)
     result = dict(status="草稿，未挂图" if draft else "待人工复核", script_version=ledger["script_version"], nodes=output)
+    findings = [h for node in output for h in review(node["prompt"], node["id"])]
+    if findings:
+        result["prompt_review"] = findings
+        if not draft:
+            review_gate(findings)
+            result["status"] = "敏感内容待人工复核"
     risks.extend(continuity)
     if history:
         result["character_history"] = history

@@ -62,7 +62,7 @@
 
 ### 方案 A（公域获客剧本）板块复用映射
 
-方案 A 同样调用 `scripts/export_pdf_bible.py` 成册：
+方案 A 同样调用 `core/scripts/export_pdf_bible.py` 成册：
 - **封面（P1）**：片名 / 狙击行业与热点标签 / `9:16 竖屏（锁中间 3:4 安全区）` / 画风与动态节点组合（如 `4s S0 + 26s S4 = 30s`）/ 劈裂对比封面槽 / 创意摘要
 - **PART 01｜选题定位与改稿对照**：热点来源拆解、骨架与画风选择依据、返修对照表及待补素材清单
 - **PART 02｜获客剧本（15s–45s 阅读版）**：前 3–4 秒强痛点/热点钩子 → 破壁高光 → 尾声合规收单钩子
@@ -78,19 +78,19 @@
 
 ```bash
 # 1. 生成带动态时长闭合示例的通用手册 JSON（默认 target_duration_sec=60，可选 15/30/60/90/135）
-python3 {baseDir}/scripts/export_pdf_bible.py init \
+python3 {baseDir}/core/scripts/export_pdf_bible.py init \
   --title "片名" --org "客户名称 · 2027 迎春年会" --theme editorial-warm \
   --target-duration 60 --out project-bible.json
 
 # 2. 按 JSON 自动校验（客户疑问页 + 4<=T<=30 整数秒与总片长闭合 + T>20s 分段密度 + 正负正则自检）并产出三件套 + 缩略验收图
-python3 {baseDir}/scripts/export_pdf_bible.py build project-bible.json \
+python3 {baseDir}/core/scripts/export_pdf_bible.py build project-bible.json \
   --out-pdf "片名_完整剧本与分镜脚本_v1.0.pdf" \
   --out-html "05_制作资料/片名_完整剧本与分镜脚本_v1.0.html" \
   --out-md "05_制作资料/片名_完整剧本与分镜脚本_v1.0.md" \
   --contact-sheet "/tmp/pdf_v1_0_contact_sheet.jpg" --cols 4
 
 # 3. 对任意已有 PDF 单独渲染整本缩略总览图
-python3 {baseDir}/scripts/export_pdf_bible.py contact-sheet "任意手册.pdf" \
+python3 {baseDir}/core/scripts/export_pdf_bible.py contact-sheet "任意手册.pdf" \
   --out "/tmp/preview_sheet.jpg" --cols 4
 ```
 

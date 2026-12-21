@@ -8,7 +8,7 @@
 
 ## 一、传记专属开工核查（接稿阶段必锁 5 件事）
 
-在进入分镜和出图前，必须通过 [templates/biography-fact-sheet.md](templates/biography-fact-sheet.md) 锁定以下事实，**严禁 AI 自由发挥或编造履历**：
+在进入分镜和出图前，必须通过 [packs/biography/templates/biography-fact-sheet.md](./templates/biography-fact-sheet.md) 锁定以下事实，**严禁 AI 自由发挥或编造履历**：
 
 1. **真实时间线与里程碑**：起止年份（如 2015–2026）、关键城市/地标（如北京、多哈等）、重大项目/会议/团建事件。
 2. **专有名词与大小写词典**：英文/中文姓名（如 `Quan`、`Jiayi`）、机构与部门缩写（如 `SPB`、`ECON`、`SFD`、`OPD`、`STF`、`PSC North`）、会议/委员会全称（如 `Strategic Committee`）。
@@ -41,11 +41,11 @@
 
 ## 三、旁白主导 + 音轨与字幕精确对轨（传记核心交付物）
 
-人物传记往往以**大段情感旁白/画外音**串起全片，必须配套产出 [templates/audio-subtitle-sync.md](templates/audio-subtitle-sync.md)（音轨与字幕精确对轨执行表）：
+人物传记往往以**大段情感旁白/画外音**串起全片，必须配套产出 [packs/biography/templates/audio-subtitle-sync.md](./templates/audio-subtitle-sync.md)（音轨与字幕精确对轨执行表）：
 
 1. **画面事件锚点对位**：每句旁白不仅写秒数，更要写明**起止对应的画面动作锚点**（例如：“`milestones` 精确结束在下电梯结尾”、“`But a workplace goes beyond work` 从开香槟开始后 1 秒起句”、“最后一句结束在黑屏”）。
 2. **排比句呼吸停顿**：情感排比句（如 `She witnessed... / She experienced... / She celebrated...`）之间必须显式标注 **`0.5–0.8s` 明显停顿**，留足画面呼吸与情绪沉淀。
-3. **字幕全局清洗铁律**（可直接运行 `scripts/bio_srt_cleaner.py` 自动处理）：
+3. **字幕全局清洗铁律**（可直接运行 `packs/biography/scripts/bio_srt_cleaner.py` 自动处理）：
    - 电影感/高管传记字幕默认**去除所有中英文标点符号**（无句号、逗号、感叹号、省略号，除非客户明确要求保留）；
    - 严格校验句首大写与专有名词词典（如 `Eleven years ago`、`SPB`、`Strategic Committee`），防止大小写误改。
 4. **外挂片头时间顺延联动**：若后期替换片头（例如原 7s 替换为 20s 片头），在对轨表中统一记录全局偏移量（`+13.0s`），同步更新 `.srt` 时间码，避免人工逐句重算出错。

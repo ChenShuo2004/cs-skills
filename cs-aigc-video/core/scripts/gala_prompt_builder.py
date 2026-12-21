@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+from prompt_review import review, gate as review_gate
 import json
 import math
 import os
@@ -15,8 +16,18 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-LOCAL_PREFS_PATH = Path("~/.config/cs-nh-skill/local-prefs.json")
-VIDEO_MODEL_ENV = "CS_NH_VIDEO_MODEL"
+from config_paths import (
+    CONFIG_DIR_LEGACY,
+    CONFIG_DIR_PRIMARY,
+    VIDEO_MODEL_ENV_VARS,
+    find_config_file,
+    get_env_value,
+)
+
+LOCAL_PREFS_PATH = CONFIG_DIR_PRIMARY / "local-prefs.json"
+LEGACY_LOCAL_PREFS_PATH = CONFIG_DIR_LEGACY / "local-prefs.json"
+VIDEO_MODEL_ENV = "CS_AIGC_VIDEO_MODEL"
+LEGACY_VIDEO_MODEL_ENV = "CS_NH_VIDEO_MODEL"
 
 SUPPORTED_ASPECTS = ["16:9", "9:16", "21:9", "4:3", "3:4", "1:1"]
 
@@ -173,10 +184,10 @@ def estimate_node_duration(
 def resolve_video_model(explicit: Optional[str] = None) -> Dict[str, Any]:
     raw = (explicit or "").strip()
     if not raw:
-        raw = os.environ.get(VIDEO_MODEL_ENV, "").strip()
+        raw = get_env_value(VIDEO_MODEL_ENV_VARS)
     if not raw:
-        p = LOCAL_PREFS_PATH.expanduser()
-        if p.is_file():
+        p = find_config_file("local-prefs.json")
+        if p is not None:
             try:
                 prefs = json.loads(p.read_text(encoding="utf-8"))
                 raw = str(prefs.get("video_model") or prefs.get("video_model_label") or prefs.get("model") or "").strip()
@@ -681,7 +692,7 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
         "",
         "## 二点五、`@场景地图`（场景俯瞰圆形动线启动图 · 多子镜头或 T>20s 长调度必配）",
         "",
-        "采用**两步解耦（推荐）**：先以已审主视角空景生成干净 90° 俯瞰空景底图（零人物/零圆点/零箭头/零文字），再用 `scripts/blocking_map.py render` 精准叠加彩色实心圆（起点）、虚线圆（途经/落点）、平滑箭头与机位视锥，同步产出审稿版（嵌 PDF）与纯净视频参考版（作为 `@场景地图` 入画布）。同时附一步直出备选提示词。",
+        "采用**两步解耦（推荐）**：先以已审主视角空景生成干净 90° 俯瞰空景底图（零人物/零圆点/零箭头/零文字），再用 `core/scripts/blocking_map.py render` 精准叠加彩色实心圆（起点）、虚线圆（途经/落点）、平滑箭头与机位视锥，同步产出审稿版（嵌 PDF）与纯净视频参考版（作为 `@场景地图` 入画布）。同时附一步直出备选提示词。",
         "`blocking_maps` 字段：`id`（如 `D01`）、`scene_id`、`title`、`routes`（角色点位与路线描述）、`camera_move`、`topdown_file`、`config_file`、`review_file`、`video_ref_file`。",
         "",
     ])
@@ -715,9 +726,9 @@ def render_prompts_markdown(pack: Dict[str, Any]) -> str:
             "",
             f"**步骤 2（推荐 · 零积分）｜本机脚本叠圆形参照与动线（产出 `{review_file}` + `{video_ref_file}`）**",
             "```bash",
-            f"python3 scripts/blocking_map.py init --id {bm['id']} --scene-id {scene['id']} --aspect {pack['aspect']} --out {cfg_file}",
+            f"python3 core/scripts/blocking_map.py init --id {bm['id']} --scene-id {scene['id']} --aspect {pack['aspect']} --out {cfg_file}",
             f"# 将 {topdown_file} 填入 {cfg_file} 的 base_image 并核对 actors 圆形点位坐标后执行：",
-            f"python3 scripts/blocking_map.py render {cfg_file} --out-png {review_file} --out-video-png {video_ref_file}",
+            f"python3 core/scripts/blocking_map.py render {cfg_file} --out-png {review_file} --out-video-png {video_ref_file}",
             "```",
             "",
             "**一步生图备选（仅在不跑本地叠标脚本时使用）**",
@@ -881,7 +892,7 @@ def main() -> int:
     p_init.add_argument("--cast-count", type=int, default=0, help="截取角色数量（0为使用该行业默认全员）")
     p_init.add_argument("--aspect", choices=SUPPORTED_ASPECTS, default="16:9", help="目标画幅（支持 16:9/9:16/21:9/4:3/3:4/1:1）")
     p_init.add_argument("--target-duration", type=int, default=0, help="目标总片长秒数（如 15/30/60/90/135；0 则按方案自动填入默认值）")
-    p_init.add_argument("--video-model", default="", help="目标视频模型（默认 magi-2；兼容 seedance-2.0；亦可由 $CS_NH_VIDEO_MODEL 或 ~/.config/cs-nh-skill/local-prefs.json 配置）")
+    p_init.add_argument("--video-model", default="", help="目标视频模型（默认 magi-2；兼容 seedance-2.0；亦可由 $CS_AIGC_VIDEO_MODEL / $CS_NH_VIDEO_MODEL 或 ~/.config/cs-aigc-video/local-prefs.json（兼容 ~/.config/cs-nh-skill/local-prefs.json）配置）")
     p_init.add_argument("--hot-topic", default="", help="方案A嫁接的当下热点/热梗")
     p_init.add_argument("--out", required=True, help="输出 JSON 文件路径")
 
@@ -948,6 +959,10 @@ def main() -> int:
             pack_path = Path(args.pack_json)
             pack = json.loads(pack_path.read_text(encoding="utf-8"))
             md = render_prompts_markdown(pack)
+            findings = review(md, pack_path.name)
+            review_gate(findings)
+            if findings:
+                print("敏感内容待人工复核：" + json.dumps(findings, ensure_ascii=False), file=sys.stderr)
             out_path = Path(args.out)
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_text(md, encoding="utf-8")
