@@ -40,9 +40,30 @@ python3 core/scripts/project.py 项目目录 pack
 
 仅将 deliver 明列且已登记的成品放进 delivery-vX.Y.zip，回读 ZIP 目录和完整性。源工程、审核日志、客户问答和本机路径清单留在内部。文本路径筛查不能替代人工审读，尤其是 PDF、Word、嵌图和媒体。打包成功仅说明本地归档完成。单独报告可编辑文件、检查范围、未完成项和确实发生的外发或发布动作。
 
-## 通用文字手册
+## 默认交付模式：A4 图文画册 PDF 三件套
 
-剧情、纪实等项目只需要剧本、导演调度和逐节点提示词时，新建项目选以下入口。已有项目在 manual 阶段增加 `"check":"manual"`，先保留旧版配置和现有手册。该模式不使用年会预设，不含图片、传记附件或客户问答页。有这些要求时沿用对应专项流程。
+完整项目、客户提案、每轮改稿确认与锁稿入画布前，**默认交付 A4 图文画册 PDF 三件套**（外发 `.pdf` + 离线内联 `.html` + 可复制 `.md` + `--contact-sheet` 整本缩略验收图），详见 [A4 PDF 交付规范](pdf-delivery-standard.md)：
+
+```bash
+# 1. 初始化项目手册 JSON（--pack 支持 general | biography | leadgen | gala，默认 general）
+python3 core/scripts/export_pdf_bible.py init --pack general \
+  --title "<片名>" --org "<客户或项目方>" --theme editorial-warm \
+  --version v1.0 --target-duration 60 --out project-bible.json
+
+# 2. 校验时长闭合、客户问答页与台词全文覆盖，并导出三件套 + 缩略验收图
+python3 core/scripts/export_pdf_bible.py build project-bible.json \
+  --speech-ledger speech-ledger.json \
+  --out-pdf "<片名>_完整剧本与分镜脚本_v1.0.pdf" \
+  --out-html "05_制作资料/<片名>_完整剧本与分镜脚本_v1.0.html" \
+  --out-md "05_制作资料/<片名>_完整剧本与分镜脚本_v1.0.md" \
+  --contact-sheet "/tmp/<片名>_v1.0_contact_sheet.jpg" --cols 4
+```
+
+未过审新图/改图不直接进 PDF（留空自动出占位框）；导出后须检查 `--contact-sheet` 缩略图确认无孤页、无芯片折行、无误裁切，并遵循非破坏性迭代（`v1.0 → v2.0 → vFinal`）。
+
+## 轻量备选：通用纯文字手册
+
+仅当剧情、纪实等项目只需要纯文字剧本、导演调度和逐节点提示词（不含嵌图、传记附件或客户问答页）时，可选用以下轻量入口：
 
 ```bash
 python3 core/scripts/project.py 项目目录 init 片名 --text-manual

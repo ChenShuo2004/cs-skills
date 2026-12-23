@@ -1,6 +1,6 @@
 ---
 name: cs-aigc-video
-description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用内核 core + 题材包 packs）：默认对齐 MAGI-2（4–30 秒动态时长、1080p 25fps 同步音频、单节点最多 10 张多图参考、不用首尾帧）；内置人物传记/致敬纪念（packs/biography）、公域热点获客（packs/leadgen）、企业年会私域成交（packs/gala）三大题材包，共享来稿澄清、台词账本、角色→空景→@场景地图→人物入景逐图过目闸门、9+1 提示词与 A4 PDF 三件套；全程人工逐关确认，严禁自动生产视频。触发词：$cs-aigc-video、通用 AIGC 视频、定制视频制作流程、人物传记/高管荣休视频、公域获客短视频、年会 skill、cs-nh-skill、年会视频提示词、年会方案 PDF、视频编剧/导演/美术/文字分镜、多角色一致性、换装接戏、物品四视图、连续动作提示词、参考视频再创作、电影级运镜/转场/表演/声音导演、提示词修复、成片审片、四线程审核、交付打包。"
+description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用内核 core + 题材包 packs）：默认对齐 MAGI-2（4–30 秒动态时长、1080p 25fps 同步音频、单节点最多 10 张多图参考、不用首尾帧）；内置人物传记/致敬纪念（packs/biography）、公域热点获客（packs/leadgen）、企业年会私域成交（packs/gala）三大题材包，共享来稿澄清、台词账本、角色→空景→@场景地图→人物入景逐图过目闸门、9+1 提示词与 A4 PDF 三件套；全程人工逐关确认，严禁自动生产视频。触发词：$cs-aigc-video、cs-aigc-skill、暖阳 CCD 漫画写真、第四十个人风格、通用 AIGC 视频、定制视频制作流程、人物传记/高管荣休视频、公域获客短视频、年会 skill、cs-nh-skill、年会视频提示词、年会方案 PDF、视频编剧/导演/美术/文字分镜、多角色一致性、换装接戏、物品四视图、连续动作提示词、参考视频再创作、电影级运镜/转场/表演/声音导演、提示词修复、成片审片、四线程审核、交付打包。"
 ---
 
 # CS 通用 AIGC 视频生产引擎（`cs-aigc-video`）
@@ -19,7 +19,7 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
 - 双人对白与旁白、物品四视图、连续动作、参考视频再创作、四线程审核 → [制作提示词与协作模板](core/references/production-templates.md)。按需选段。完整制作项目开工时按[项目复杂度](core/references/production-templates.md#5-四线程协作)选择单人或四线程，单阶段任务默认单人。
 - 项目接手、进度、审核、返修、版本和交付 → [项目管理与交付](core/references/project-delivery.md)。先读当前文件和记录，单做进度查询不启动制作。
 - 故事创作、改稿、对白或节奏诊断 → [编剧工作台](core/references/screenwriting.md)。只审不改，已经定稿直接沿用。
-- 专项设计按需读[电影级运镜库](core/references/camera-moves.md)、[转场设计库](core/references/transitions.md)、[人物表演库](core/references/performance.md)、[声音导演工作台](core/references/sound-direction.md)。只做设计时交付可执行指令与复核点，不启动生成。
+- 专项视听设计按需读[电影级视听技法速查库](core/references/cinematography-kit.md)（运镜 / 转场 / 表演 / 声音）。只做设计时交付可执行指令与复核点，不启动生成。
 - 导演阐述、群像表演、走位、视听节奏 → [导演工作台](core/references/directing.md)。用原文和场号工作，缺剧本时标明暂定依据。
 - 角色设定、环境、道具和视觉统一 → [美术工作台](core/references/art-direction.md)。只做设定不出图。
 - 拆镜、镜头组合和接戏检查 → [分镜工作台](core/references/storyboarding.md)。先交文字表，沿用已确认台词。
@@ -39,7 +39,7 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
 
 ## 风格确认与提示词审读（涉及视觉创作时执行）
 
-- **风格未明确，先问用户想要什么风格**，可给写实电影、成熟电影感 3D、电影感细绒毛毡 3D、国潮、科幻、复古或用户自带参考；选项平等，不默认皮克斯，也不局限 `视觉画风 S1–S5`。已有本项目明确选择则沿用，不重复问；“你推荐”先给建议供选择，“按默认直接出”也不等于选中了 `视觉画风 S1`。
+- **风格未明确，先问用户想要什么风格**，可给写实电影、成熟电影感 3D、电影感细绒毛毡 3D、国潮、科幻、复古或用户自带参考；选项平等，不默认皮克斯，也不局限 `视觉画风 S1–S6`。已有本项目明确选择则沿用，不重复问；“你推荐”先给建议供选择，“按默认直接出”也不等于选中了 `视觉画风 S1`。
 - 用户说“皮克斯效果不好”时，先确认想换方向还是保留 3D 调整比例、脸型、材质或灯光；有当前图片/提示词就实际查看，没有则说明尚不能判断具体成因，不擅自断言模型问题或立即批量重做。
 - 转入年会流程或收到其他 Skill 交接时，保留已确认风格、参考图、排除项与原始提示词；**必须读取题材包和内核的实际风格词块、脚本输出及将采用的角色/空景/视频节点提示词**，按已确认风格逐项修订。具体检查与交接格式见 [风格确认与提示词审读](core/references/style-prompt-review.md)。仅复用流程不代表继承默认美术。
 
@@ -52,8 +52,9 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
    - **`packs/leadgen`｜通用公域热点获客**：抖音/视频号/小红书 `15s–45s` 引流获客视频（适用于推年会定制、推传记定制或任意行业客户引流；强 Hook + `9:16` 3:4 安全区 + 防限流收单卡）。
    - **`packs/gala`｜企业年会私域成交**：`15s` 老板专属逼单 Demo（B1）或 `60s / 90s / 135s` 全流程定制成交手册（B2）。
    - **通用自定义题材**：仅使用 `core/` 通用工业底座，按客户剧本结构执行。
-2. **视觉画风（`视觉画风 S1–S5`，详见 [core/references/style-matrix.md](core/references/style-matrix.md)）**：
-   - 按已确认参考选择或自定义。**命名消歧**：`视觉画风 S1–S5` 锁定全片统一美术材质，与单节点时长及调度档位 `镜头样式 S0–S5` 严格分开记录，切勿混用。
+2. **视觉画风（`视觉画风 S1–S6`，详见 [core/references/style-matrix.md](core/references/style-matrix.md)）**：
+   - “第四十个人风格”“暖阳 CCD”“视觉 S6”选用[暖阳 CCD 漫画写真](core/references/style-matrix.md#s6暖阳-ccd-漫画写真)，仅作可选画风。
+   - 按已确认参考选择或自定义。**命名消歧**：`视觉画风 S1–S6` 锁定全片统一美术材质，与单节点时长及调度档位 `镜头样式 S0–S5` 严格分开记录，切勿混用。
 3. **画幅与目标片长**：
    - 画幅：公域获客默认 `9:16 竖屏`（锁纵向 `22%–78%` 安全区）；人物传记与年会大屏默认 `16:9 横屏`（宽屏可选 `21:9`）。
    - 片长：按题材与语速定量分配 `4–30s` 整数动态节点，严禁机械按 15s 平分，且总和必须严格闭合（`∑T_i == 目标片长`）。
@@ -71,7 +72,7 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
 - **资产生产与逐图过目闸门**：[core/references/scene-production.md](core/references/scene-production.md)
 - **提示词内容与敏感词预检**：[core/references/prompt-review.md](core/references/prompt-review.md)
 - **仅交付手册时读取 A4 PDF 规范**：[core/references/pdf-delivery-standard.md](core/references/pdf-delivery-standard.md)
-- **画风矩阵（`视觉画风 S1–S5`）**：[core/references/style-matrix.md](core/references/style-matrix.md)
+- **画风矩阵（`视觉画风 S1–S6`）**：[core/references/style-matrix.md](core/references/style-matrix.md)
 - **订单业务流程与成交边界（含本机私有规则路径）**：[core/references/business-flow.md](core/references/business-flow.md)
 
 ### 题材包专属规范（`packs/`，按所选题材读取）
@@ -92,25 +93,26 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
    - 先按[图片资产工作台](core/references/asset-production.md)核对现有母版、依赖和授权批次。
    - 顺序：**角色定妆（传记锁多年代与体态，年会变装按需锁双造型）→ 空景与关键道具母版 → 按需制作 `@场景地图`（AI 干净俯瞰底图 + `core/scripts/blocking_map.py` 精准叠标）→ 人物入景分镜图 / 历史合影 3D 还原 → 逐图审核 → 按指令入画布**。
    - **硬闸门**：每张新增/修改的角色图或场景图，必须先单独发用户确认 `approved` 后才可嵌入新版 PDF。
-3. **MAGI-2 `9+1` 动态视频节点纪律（`镜头样式 S0–S5`，与 `视觉画风 S1–S5` 区分）**：按[视频提示词工作台](core/references/video-production.md)执行。
+3. **MAGI-2 `9+1` 动态视频节点纪律（`镜头样式 S0–S5`，与 `视觉画风 S1–S6` 区分）**：按[视频提示词工作台](core/references/video-production.md)执行。
    - 镜头样式 `S0 (4–6s)` 极速闪切、`S1 (4–8s)` 定场空景（严禁挂人物参考图）、`S2 (7–14s)` 高燃快切、`S3 (12–22s)` 标准叙事、`S4 (23–30s)` 完整戏剧场（必挂 `@场景地图`）、`S5 (23–30s)` 一镜到底重头大戏（时间轴段数 `K >= max(4, ceil(T/8))`）。
    - 每节点动态挂载 `1–10` 张 `refImages`（`@图1..@图N`），未出场角色严禁挂载；无对白节点必须折叠【角色台词】为闭口声明，防模型乱动嘴。
    - 字幕、大字标题、人设卡、收单卡 100% 与视频生成解耦，走后期叠字或高清静态海报落版。
 
 ---
 
-## 第五步：项目交接与收尾
+## 第五步：项目交接与交付模式（默认 A4 图文 PDF 三件套）
 
-跨阶段项目开始时按[项目管理与交付](core/references/project-delivery.md)建立或读取项目范围。每轮变更后更新记录并核对受影响阶段。收尾列出可编辑源文件、复现方式、验证结果、交付路径和未完成项。用户确认、生成授权、打包和外发分别记录。
+跨阶段项目开始时按[项目管理与交付](core/references/project-delivery.md)建立或读取项目范围。每轮变更后更新记录并核对受影响阶段。**进入交付模式时，默认按[A4 PDF 交付规范](core/references/pdf-delivery-standard.md)调用 `core/scripts/export_pdf_bible.py` 产出版本对齐的 A4 图文画册 PDF 三件套（`.pdf` + 离线 `.html` + 可复制 `.md` + 整本 `--contact-sheet` 缩略验收图）**；仅需纯文字脚本且无嵌图/客户问答页时，才改用 `text_manual.py`。收尾列出可编辑源文件、复现方式、验证结果、交付路径和未完成项。用户确认、生成授权、打包和外发分别记录。
 
 ## 第六步：核心脚本速查
 
-通用项目从 shot-plan.json 和资产清单进入编译。gala_prompt_builder.py 的 init 与 export_pdf_bible.py 的 init 包含年会演示内容，仅用于对应业务示例。自定义题材不套用年份、职务、变装、奖杯、营销卡或双造型。通用文字手册可按[项目交付规范](core/references/project-delivery.md)从真实项目文件导出。
+通用项目从 `shot-plan.json` 和资产清单进入编译，交付模式默认用 `export_pdf_bible.py`（支持 `--pack general|biography|leadgen|gala`，自定义题材用 `general` 不套用年会演示词）。
 
 
 | 脚本路径 | 用途 |
 |---|---|
-| `core/scripts/text_manual.py` | 通用文字手册与版本校验索引 |
+| `core/scripts/export_pdf_bible.py` | **交付模式默认**：A4 图文画册 PDF 三件套（`.pdf`/`.html`/`.md`）+ 缩略验收图 + 时长闭合/正则校验 |
+| `core/scripts/text_manual.py` | 轻量纯文字手册与版本校验索引（无嵌图/无客户问答页时使用） |
 | `core/scripts/project.py` | 初始化、审核记录、交接报告与本地交付包 |
 | `core/scripts/character_memory.py` | 逐镜回放角色状态、检查交接并生成含档案的导演稿 |
 | `core/scripts/film_review.py` | 成片解码、逐镜取帧、问题回放与新版复核 |

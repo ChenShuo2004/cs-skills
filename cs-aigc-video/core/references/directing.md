@@ -1,6 +1,6 @@
 # 导演工作台
 
-按本轮任务选读[电影级运镜库](camera-moves.md)、[转场设计库](transitions.md)、[人物表演库](performance.md)、[声音导演工作台](sound-direction.md)。把选择写进[导演稿](../templates/video-direction.json)，按[编译字段](video-production.md)交接。
+按本轮任务选读[电影级视听技法速查库](cinematography-kit.md)（运镜 / 转场 / 表演 / 声音）。把选择写进[导演稿](../templates/video-direction.json)，按[编译字段](video-production.md)交接。
 
 ## 导演判断
 

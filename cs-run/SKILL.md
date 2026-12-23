@@ -97,7 +97,8 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | 宣传图附带发布文案 | 直接用 `$cs-poster`（宣传图文包模式）；需要强个人表达口吻时配合 `$cs-writer`。 |
 | PPT 内嵌品牌角色插画 | 先由 `$cs-xiaohuang-skill` 或 `$cs-kai-cover`（需 `ip` 包）产出无字角色图，再由 `$cs-ppt` 确定性排版入页。 |
 | 真实项目个人 IP 口播附分镜分图提示词 | `$cs-writer`（个人 IP 口播模式）成稿后，直接交接 `$cs-aigc-video`（`packs/leadgen`）补分镜、逐图与视频提示词；保留已定稿件。 |
-| 已有剧本/人物履历做定制视频 | 直接用 `$cs-aigc-video`（按题材走 `packs/biography` / `packs/leadgen` / `packs/gala`），先模式 C 澄清；风格未明确先询问，不默认皮克斯。进入年会题材包 时读取实际风格词块及角色/空景/视频提示词并审读，保留已确认风格，再出提示词与手册，不自动生成视频。 |
+| 已有剧本/人物履历做定制视频 | 直接用 `$cs-aigc-video`（按题材走 `packs/biography` / `packs/leadgen` / `packs/gala` 或通用底座），先模式 C 澄清；风格未明确先询问，不默认皮克斯。进入交付模式时默认产出 A4 图文画册 PDF 三件套（`.pdf` + 离线 `.html` + `.md` + 缩略验收图），不自动生成视频。 |
+| 指定会长皮克斯 3D 角色再拍定制视频 | 先由 `$huichang-skill`（需 `ip` 包）产出角色主剪影/三视图母版并确认，再交接 `$cs-aigc-video` 保留已确认画风继续分镜、提示词与 PDF 手册交付。 |
 | 真人口播原片精剪竖屏包装并过审预检 | `$cs-talking-head-pack` 完成后，由 `$cs-guoshen` 对成片与字幕做目标平台风险预检。 |
 | 先保存再大改 | `$cs-checkpoint-version` 验证快照后，继续约定的实现。 |
 | 改完后提交 / 推送 / 部署 | 本地验证通过后，由 `$cs-ending-time` 按会话已有授权执行提交、推送核验或部署。 |

@@ -2,7 +2,7 @@
 
 多人或跨镜项目按[角色记忆工作台](character-memory.md)复用同一人档案，核对入镜状态、台词归属和离镜状态。
 
-按本轮任务选读[电影级运镜库](camera-moves.md)、[转场设计库](transitions.md)、[人物表演库](performance.md)、[声音导演工作台](sound-direction.md)。把选择写进[导演稿](../templates/video-direction.json)，按[编译字段](video-production.md)交接。
+按本轮任务选读[电影级视听技法速查库](cinematography-kit.md)（运镜 / 转场 / 表演 / 声音）。把选择写进[导演稿](../templates/video-direction.json)，按[编译字段](video-production.md)交接。
 
 接收 SC 场次、B 节拍、L 账本和 C/S/P 设定。只拆镜时保留定稿原句，缺美术资料就标占位，不能假称已审。先交可读分镜表；有跨镜动作或需要自动检查时同步填[交接样例](../templates/shot-plan.json)。
 

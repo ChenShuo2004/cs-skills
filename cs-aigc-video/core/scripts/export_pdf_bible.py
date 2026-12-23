@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""企业年会双方案通用（公域获客 A & 私域成交 B）· A4 审校与制作手册 PDF 生成器。
+"""通用 AIGC 视频项目（通用 / 传记 / 公域获客 / 企业年会）· A4 审校与制作手册 PDF 生成器。
 
 子命令：
   init          生成一个结构完整的通用 JSON 剧本/分镜手册模板（不触发任何生图）
@@ -460,7 +460,14 @@ def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
     return errors
 
 
-def make_sample_data(title: str, org: str, theme: str, version: str, target_duration_sec: int = 60) -> Dict[str, Any]:
+def make_sample_data(
+    title: str,
+    org: str,
+    theme: str,
+    version: str,
+    target_duration_sec: int = 60,
+    pack: str = "general",
+) -> Dict[str, Any]:
     sb_rows = _build_closed_sample_rows(title, target_duration_sec)
     return {
         "theme": theme,
@@ -752,7 +759,7 @@ def make_sample_data(title: str, org: str, theme: str, version: str, target_dura
             "template_text": (
                 "【节点元数据】节点编号：{Nxx} ｜ 戏剧段落：{…} ｜ 镜头样式：{S0–S5} ｜ 模型与规格：MAGI-2（1080p 25fps · {画幅} · 时长：{T 秒}） ｜ 前后衔接：{承接上节点 → 交接下节点}\n"
                 "【参考素材】@图1…@图N（1–10 张按需动态挂载：出场角色双造型上/下半区 + 按需道具 + 空景/入景基准 + @场景地图；未出场角色与纯空景人物图禁挂）\n"
-                "【整体设定】风格：{S1–S5 画风} ｜ 画幅：{16:9/9:16} ｜ 时长：{T 秒整数} ｜ 色调与光线：{…} ｜ 整体氛围：{…}\n"
+                "【整体设定】风格：{S1–S6 画风} ｜ 画幅：{16:9/9:16} ｜ 时长：{T 秒整数} ｜ 色调与光线：{…} ｜ 整体氛围：{…}\n"
                 "【场景】{地点/时间/陈设/前中后景}；空间布局参照 @场景地图，全程保持同一或物理连通空间。\n"
                 "【角色】{出场角色外形参照 @图X 上/下半区、服装、初始点位、声音；纯空景写“无”}\n"
                 "【镜头时间轴】调度模式：{一镜到底 / 多子镜头} ｜ 0–t1 秒｜起幅承接：{…} … t_k–T 秒｜{…} / 结束画面：{末帧构图与动势}（T>20s 必须 K>=max(4,ceil(T/8)) 段）\n"
@@ -1700,12 +1707,13 @@ def export_pdf(html_path: Path, pdf_path: Path, chrome_path: Optional[str]) -> N
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="cs-aigc-video A4 审校与制作手册 PDF 生成器（公域获客 A & 私域成交 B 通用）")
+    parser = argparse.ArgumentParser(description="cs-aigc-video 通用 A4 审校与制作手册 PDF 生成器（支持 general / biography / leadgen / gala）")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_init = sub.add_parser("init", help="生成通用手册 JSON 模板（内置 MAGI-2 S0-S5 动态时长闭合示例）")
-    p_init.add_argument("--title", default="智启新程，共赴华章", help="影片主标题")
-    p_init.add_argument("--org", default="某某集团 · 2027 迎春年会", help="客户 / 组织名称")
+    p_init.add_argument("--pack", choices=["general", "biography", "leadgen", "gala"], default="general", help="题材包类型（默认 general）")
+    p_init.add_argument("--title", default="未命名定制视频项目", help="影片主标题")
+    p_init.add_argument("--org", default="客户或项目方", help="客户 / 组织名称")
     p_init.add_argument("--theme", choices=sorted(THEMES.keys()), default="editorial-warm")
     p_init.add_argument("--version", default="v1.0")
     p_init.add_argument("--target-duration", type=int, default=60, help="全片目标总时长（秒，默认 60；各分镜节点整数秒总和严格闭合等于该值）")
@@ -1737,9 +1745,17 @@ def main() -> int:
             return 2
         out = Path(args.out).expanduser()
         out.parent.mkdir(parents=True, exist_ok=True)
-        payload = make_sample_data(args.title, args.org, args.theme, args.version, target_duration_sec=args.target_duration)
+        payload = make_sample_data(
+            args.title,
+            args.org,
+            args.theme,
+            args.version,
+            target_duration_sec=args.target_duration,
+            pack=args.pack,
+        )
+        payload.setdefault("meta", {})["pack"] = args.pack
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"[OK] 已生成模板 JSON：{out}（目标总片长={args.target_duration}s）")
+        print(f"[OK] 已生成模板 JSON：{out}（pack={args.pack}，目标总片长={args.target_duration}s）")
         return 0
 
     if args.cmd == "contact-sheet":
