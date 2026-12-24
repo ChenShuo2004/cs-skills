@@ -31,6 +31,8 @@ def run_cmd(cmd: list[str], expect_code: int = 0) -> subprocess.CompletedProcess
 def main() -> int:
     for suite in (
         "test_shot_plan.py",
+        "test_director_book.py",
+        "test_animatic.py",
         "test_asset_plan.py",
         "test_compile_video.py",
         "test_video_risk.py",

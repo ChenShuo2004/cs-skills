@@ -399,6 +399,12 @@ def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
     target_total = meta.get("target_duration_sec")
 
     sb_rows = data.get("part4", {}).get("storyboard_rows", [])
+    # 历史年会手册按 SHOT 列剪辑分镜，另按 V 列生成任务。
+    rows_are_cuts = bool(sb_rows and data.get("shots")) and all(
+        len(row) >= 3 and re.fullmatch(r"SHOT-\d+", str(row[0])) for row in sb_rows
+    ) and all(re.fullmatch(r"V\d+", str(sc.get("code", ""))) for sc in data["shots"])
+    interval = re.compile(r"^\s*(\d+)\s*[–—~-]\s*(\d+)\s*(?:s|秒)?(?:\s*/\s*严格\s*(\d+)\s*(?:s|秒))?\s*$", re.I)
+    cuts, node_cursor = {0}, 0
     row_durs: List[int] = []
     for idx, row in enumerate(sb_rows, 1):
         if len(row) < 3:
@@ -417,11 +423,16 @@ def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
             errors.append(f"PART 04 分镜总表 [{code}] 时长必须为整数秒，当前为 {raw_dur!r}。")
             continue
         ival = int(round(val))
-        if is_magi and not (4 <= ival <= 30):
+        if rows_are_cuts:
+            span = interval.fullmatch(str(row[1]))
+            if not span or ival <= 0 or int(span[1]) != sum(row_durs) or int(span[2]) != sum(row_durs)+ival:
+                errors.append(f"{code} 剪辑时码与分镜时长不符")
+            cuts.add(sum(row_durs)+ival)
+        elif is_magi and not (4 <= ival <= 30):
             errors.append(f"PART 04 分镜总表 [{code}] MAGI-2 单节点时长必须满足 4 <= T <= 30 整数秒，当前为 {ival} 秒。")
         row_durs.append(ival)
 
-    if is_magi and len(row_durs) >= 2 and all(d == 15 for d in row_durs):
+    if is_magi and not rows_are_cuts and len(row_durs) >= 2 and all(d == 15 for d in row_durs):
         errors.append(
             f"PART 04 分镜总表共 {len(row_durs)} 个节点全部机械设为 15 秒平分，违反 MAGI-2 场景驱动动态时长（S0–S5，4–30s）规范。"
         )
@@ -438,6 +449,12 @@ def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
             sdur_raw = str(sc["duration_sec"]).strip()
         else:
             sdur_raw = str(sc.get("dur", "")).strip()
+        span = interval.fullmatch(sdur_raw)
+        if span:
+            length = int(span[2]) - int(span[1])
+            if int(span[1]) != node_cursor or (span[3] and int(span[3]) != length):
+                errors.append(f"{code} 视频区间不连续或标注秒数不符")
+            sdur_raw = str(length)
         m = re.search(r"([+-]?\d+(?:\.\d+)?)\s*(?:s|秒)?", sdur_raw, re.I)
         if not m:
             errors.append(f"PART 05 逐镜脚本 [{code}] 未标注有效节点时长：{sdur_raw!r}。")
@@ -450,6 +467,9 @@ def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
         ival = int(round(val))
         if is_magi and not (4 <= ival <= 30):
             errors.append(f"PART 05 逐镜脚本 [{code}] MAGI-2 单节点时长必须满足 4 <= T <= 30 整数秒，当前为 {ival} 秒。")
+        node_cursor += ival
+        if rows_are_cuts and node_cursor not in cuts:
+            errors.append(f"{code} 视频结束点未对齐分镜")
         tl = sc.get("timeline", [])
         if is_magi and ival > 20:
             min_k = max(4, int(math.ceil(ival / 8.0)))
@@ -457,6 +477,8 @@ def validate_bible_durations(data: Dict[str, Any]) -> List[str]:
                 errors.append(
                     f"PART 05 逐镜脚本 [{code}] 时长 {ival}s > 20s，【镜头时间轴】严禁只粗写少段，至少需 {min_k} 段锚点（当前 {len(tl)} 段）。"
                 )
+    if rows_are_cuts and node_cursor != sum(row_durs):
+        errors.append("视频与剪辑分镜总时长不符")
     return errors
 
 
@@ -1710,6 +1732,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="cs-aigc-video 通用 A4 审校与制作手册 PDF 生成器（支持 general / biography / leadgen / gala）")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
+    director = sub.add_parser("director", help="从项目生成客户册、导演手册、逐轮修改单")
+    director.add_argument("project", type=Path)
+    director.add_argument("--out", type=Path, required=True)
+    director.add_argument("--draft", action="store_true")
+    director.add_argument("--chrome")
+    director.add_argument("--contact-sheets", action="store_true")
+    director.add_argument("--theme", choices=sorted(THEMES), default="editorial-warm")
+
     p_init = sub.add_parser("init", help="生成通用手册 JSON 模板（内置 MAGI-2 S0-S5 动态时长闭合示例）")
     p_init.add_argument("--pack", choices=["general", "biography", "leadgen", "gala"], default="general", help="题材包类型（默认 general）")
     p_init.add_argument("--title", default="未命名定制视频项目", help="影片主标题")
@@ -1738,6 +1768,16 @@ def main() -> int:
     p_cs.add_argument("--cols", type=int, default=4)
 
     args = parser.parse_args()
+
+    if args.cmd == "director":
+        from director_book import publish
+        try:
+            publish(args.project.resolve(), args.out.resolve(), args.draft,
+                    THEMES[args.theme], export_pdf, args.chrome,
+                    make_contact_sheet if args.contact_sheets else None)
+        except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
+            parser.error(str(exc))
+        return 0
 
     if args.cmd == "init":
         if args.target_duration <= 0:

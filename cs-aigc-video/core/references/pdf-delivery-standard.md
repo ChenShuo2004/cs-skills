@@ -6,6 +6,8 @@
 
 ---
 
+新建逐条分镜项目采用[导演手册与逐轮交付](shot-usage.md)，下文 build 字段适用于历史画册及专项手册。
+
 ## 一、每版三件套与非破坏性版本命名
 
 台词交付须遵循 [全文生产与防遗漏关口](speech-production.md)：先建立同版本 `speech-ledger.json`，`build` 时通过 `--speech-ledger` 或 JSON 的 `speech_ledger` 对象传入，导出前核对正文、角色、时码、顺序与原稿覆盖。不传清单只检查结构，不能认定无漏句；清单随可编辑剧本交付。

@@ -49,6 +49,33 @@ def direct_step(step, sh, previous):
     return "｜".join(parts)
 
 
+def fixed_limits():
+    source = Path(__file__).resolve().parents[1] / "references/master-prompts/长镜头视频通用提示词.md"
+    rules = source.read_text(encoding="utf8").split("【约束】")[-1].strip().splitlines()
+    require(len(rules) == 14 and all(row.startswith(f"{i}. ") for i,row in enumerate(rules,1)),
+            "长镜头母版的 14 条约束已变化，请先审核")
+    return "\n".join(rules)
+
+
+def fixed_step(step, sh, previous, draft):
+    direct_step(step, sh, previous)  # Same actor and cut checks as the review book.
+    def value(key):
+        if draft and not step.get(key, "").strip():
+            return "待确认"
+        return field(step, key)
+    motion = value("motion")
+    if "move" in step:
+        move = step["move"]
+        motion += f"。{move['trigger']}时启动，{move['path']}，{move['stop']}"
+    acting = " ".join(f"{k} {v}" for k,v in step.get("acting",{}).items())
+    rows = [("景别",value("scale")), ("机位",field(step,"camera")), ("运镜",motion),
+            ("画面",value("opening")), ("动作",(field(step,"action")+" "+acting).strip()),
+            ("环境动态",value("environment")), ("结束画面",value("closing"))]
+    if "transition" in step:
+        rows.insert(0, ("接入转场",step["transition"]["cue"]))
+    return "\n".join(k+"："+v for k,v in rows)
+
+
 def compile_pack(plan, manifest, direction, ledger, draft=False):
     report = inspect(plan, manifest)
     aspect = direction["aspect"]
@@ -76,12 +103,12 @@ def compile_pack(plan, manifest, direction, ledger, draft=False):
             sh = next((s for s in shots if seconds(s["start"]) <= base+pos < seconds(s["end"])), None)
             require(sh and sh["id"] == step["shot"] and pos < end <= seconds(sh["end"])-base,
                     f"{nid} {step['shot']} 时间轴越界或镜序错误")
-            text = direct_step(step, sh, previous)
+            text = fixed_step(step, sh, previous, draft)
             if nid in history and sh["id"] != previous:
                 note = describe(history[nid][sh["id"]])
                 if note:
                     timeline.append(f"{sh['id']} 人物连续性｜{note}")
-            timeline.append(f"{pos}–{end} 秒｜{sh['id']}｜{text}")
+            timeline.append(f"{pos}–{end} 秒｜{sh['id']}\n{text}")
             previous = sh["id"]
             pos = end
         require(pos == duration and (duration <= 20 or len(info["timeline"]) >= 4), f"{nid} 时间轴未闭合或长镜不足四段")
@@ -128,7 +155,7 @@ def compile_pack(plan, manifest, direction, ledger, draft=False):
             ("角色台词", "\n".join(audio["dialogue"]) or "无对白，人物如有出镜全程闭口。"),
             ("旁白", "\n".join(audio["narration"]) or "无旁白。"),
             ("声音设计", sound_text(info, duration, cues)),
-            ("限制", limits+" 仅指定角色在对白时段开口，旁白不驱动口型。保持身份、服装、主光与轴线一致。禁止地图标记、字幕、水印及额外人物。")]
+            ("限制", "本镜专属禁忌："+limits+" 禁止地图标记进入成片。\n"+fixed_limits())]
         output.append(dict(id=nid, model="magi-2", duration=duration, aspect=aspect,
                            pending=gate["pending"], refImages=[] if draft else [r["file"] for r in gate["refs"]],
                            prompt="\n\n".join(f"【{k}】\n{v}" for k,v in blocks)))

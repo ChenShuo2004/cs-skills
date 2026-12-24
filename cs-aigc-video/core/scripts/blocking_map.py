@@ -622,6 +622,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="cs-aigc-video 场景俯瞰圆形动线启动图与连环格裁切工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
+    batch = sub.add_parser("phases", help="按项目调度时段批量导出审稿图及视频参考图")
+    batch.add_argument("project", type=Path)
+    batch.add_argument("--out", type=Path, required=True)
+    batch.add_argument("--chrome")
+
     p_init = sub.add_parser("init", help="生成俯瞰圆形启动图示例 JSON 配置")
     p_init.add_argument("--id", default="D01", help="资产编号，如 D01")
     p_init.add_argument("--scene-id", default="s01_office", help="关联的已审空景 ID")
@@ -647,6 +652,38 @@ def main() -> int:
     p_split.add_argument("--out-dir", required=True, help="输出目录")
 
     args = parser.parse_args()
+
+    if args.cmd == "phases":
+        from director_book import prepare
+        from project import local
+        root = args.project.resolve()
+        book = prepare(root, True)[4]
+        if args.out.exists():
+            parser.error("请使用新目录")
+        jobs = {}
+        for node in book["nodes"].values():
+            for m in node.get("maps", []):
+                key = m["id"]
+                path = local(root, f"maps/{key}.json")
+                cfg = json.loads(path.read_text(encoding="utf8"))
+                if cfg["id"] != key or Path(key).name != key:
+                    parser.error("地图编号不符")
+                jobs[key] = (cfg, path.parent)
+        if not jobs:
+            parser.error("没有配置移动图")
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=args.out.parent) as tmp:
+            stage = Path(tmp)/"maps"
+            stage.mkdir()
+            for key, (cfg, base) in jobs.items():
+                for mode in ("review","video"):
+                    svg, w, h = render_svg(cfg, base, mode=mode)
+                    stem = stage / f"{key}-{mode}"
+                    Path(str(stem)+".svg").write_text(svg, encoding="utf8")
+                    svg_to_png(svg, w, h, Path(str(stem)+".png"), args.chrome)
+            stage.rename(args.out)
+        print("地图待逐张审批", args.out)
+        return 0
 
     if args.cmd == "init":
         out = Path(args.out).expanduser()

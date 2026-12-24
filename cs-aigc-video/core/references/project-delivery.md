@@ -75,3 +75,5 @@ python3 core/scripts/project.py 项目目录 status
 使用 Chrome 或 Chromium 打印 A4。导出来源为 script.md、director.md 和正式 video-prompts.json 的正文，图片绝对路径字段不写入交付稿。project-bible.json 在此模式是来源和三件套摘要索引，不能作为年会模板输入。若上游正文或交付文件变化，先保留旧版及索引，再更新版本、重新导出和审核。仅工具通过不代表版式、隐私与内容已确认。
 
 复现模拟项目时运行 `python3 -m unittest discover -s core/scripts -p test_project.py -v`。检查 test_manual_roundtrip 是否显示 ok。模拟素材与审核事件只在临时目录使用，不写入真实客户记录。无浏览器时该项跳过。
+
+附件字段与运行方式见[逐条审阅附件](shot-usage.md)。

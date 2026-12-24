@@ -129,3 +129,16 @@ class VideoTest(unittest.TestCase):
             for key in ("acting", "move", "transition"):
                 step.pop(key, None)
         self.assertNotIn("edit", self.draft()[0])
+
+
+class FixedPromptTest(unittest.TestCase):
+    def test_each_segment(self):
+        obj = VideoTest()
+        obj.setUp()
+        prompt = obj.draft()[0]["prompt"]
+        for name in ("景别","机位","运镜","画面","动作","环境动态","结束画面"):
+            self.assertEqual(prompt.count("\n"+name+"："),3)
+        self.assertIn("14. 视频结尾",prompt)
+        self.assertNotIn("待确认",prompt)
+        del obj.direct["nodes"]["N01"]["timeline"][0]["opening"]
+        self.assertIn("画面：待确认",obj.draft()[0]["prompt"])

@@ -40,6 +40,12 @@ def verify(root, mode, hashes):
         return load(local(root, name))
     if not mode:
         return
+    if mode == "director":
+        from director_book import prepare
+        report = prepare(root, False)[-1]
+        for k, row in report["nodes"].items():
+            hashes["@director/"+k] = row["signature"]
+        return
     if mode == "film":
         from film_review import pending
         records = [f for f in hashes if f.endswith("/review.json")]

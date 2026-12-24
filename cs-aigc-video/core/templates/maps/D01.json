@@ -1,0 +1,103 @@
+{
+  "id": "D01",
+  "scene_id": "S01",
+  "title": "一起捧杯　/　舞台调度示例",
+  "subtitle": "90° 正俯瞰空间调度参考 · 实心圆=起点 · 虚线圆=途经/落点",
+  "aspect": "16:9",
+  "base_image": "",
+  "base_dim": 0.24,
+  "zones": [
+    {
+      "label": "礼堂舞台",
+      "x": 0.07,
+      "y": 0.08,
+      "w": 0.86,
+      "h": 0.56,
+      "kind": "aisle",
+      "label_pos": "top"
+    },
+    {
+      "label": "观众席",
+      "x": 0.07,
+      "y": 0.84,
+      "w": 0.86,
+      "h": 0.09,
+      "kind": "furniture",
+      "label_pos": "center"
+    }
+  ],
+  "actors": [
+    {
+      "id": "C01",
+      "name": "获奖者",
+      "color": "#E5A93B",
+      "points": [
+        {
+          "tag": "A",
+          "x": 0.26,
+          "y": 0.35,
+          "role": "start",
+          "note": "右手持杯",
+          "note_pos": "top"
+        },
+        {
+          "tag": "B",
+          "x": 0.44,
+          "y": 0.44,
+          "role": "end",
+          "note": "递近",
+          "note_pos": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "name": "同伴",
+      "color": "#38BDF8",
+      "points": [
+        {
+          "tag": "A",
+          "x": 0.74,
+          "y": 0.35,
+          "role": "start",
+          "note": "止步回望",
+          "note_pos": "top"
+        },
+        {
+          "tag": "B",
+          "x": 0.56,
+          "y": 0.44,
+          "role": "end",
+          "note": "左手托底",
+          "note_pos": "bottom"
+        }
+      ]
+    }
+  ],
+  "cameras": [
+    {
+      "tag": "Cam A",
+      "x": 0.38,
+      "y": 0.74,
+      "aim_x": 0.5,
+      "aim_y": 0.4,
+      "fov": 44,
+      "range": 0.22
+    },
+    {
+      "tag": "Cam B",
+      "x": 0.65,
+      "y": 0.74,
+      "aim_x": 0.5,
+      "aim_y": 0.4,
+      "fov": 48,
+      "range": 0.23
+    }
+  ],
+  "camera_tracks": [
+    [
+      "Cam A",
+      "Cam B"
+    ]
+  ]
+}

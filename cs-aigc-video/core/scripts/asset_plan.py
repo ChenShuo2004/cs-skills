@@ -42,7 +42,7 @@ def draft(plan):
                     add(top, "topdown_empty", scenes, node["id"])
                     parents = [top]
                 add(key, KINDS[match[1]], parents, node["id"])
-            if shot["id"] in node["refs"]:
+            if shot["id"] in node["refs"] or shot.get("board") is True:
                 require(any(x.startswith("C") for x in deps) and any(x.startswith("S") for x in deps),
                         f"{shot['id']} 人物入景图缺角色或场景，纯空景请直接引用 S")
                 add(shot["id"], KINDS["SH"], deps, node["id"])
