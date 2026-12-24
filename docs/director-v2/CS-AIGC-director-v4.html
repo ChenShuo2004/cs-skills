@@ -1,0 +1,251 @@
+<!DOCTYPE html><meta charset=utf-8><title>有温度 AI ｜ 视频制作与客户交付系统规范</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}body{margin:0;color:#161717;font:16px/1.65 "PingFang SC",sans-serif;-webkit-print-color-adjust:exact}
+section{position:relative;width:210mm;height:296.9mm;background:#f6f4ed;padding:48px 56px;break-after:page;overflow:hidden}
+section:last-child{break-after:auto}header,footer,.flex{display:flex;justify-content:space-between;align-items:center}
+header,footer,label,.mono{font: bold 13px/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:1.4px}
+header{border-bottom:1.5px solid;padding-bottom:15px}footer{position:absolute;bottom:35px;left:56px;right:56px;border-top:1px solid;padding-top:13px}
+i{display:inline-block;width:12px;height:12px;margin-right:9px;background:#ff512f;border-radius:50%}
+h1,h2,h3,p{margin:0}h1{font:700 58px/1.18 "PingFang SC";letter-spacing:-2px;margin:10px 0 17px}
+label{display:block;color:#c33516;margin-top:38px}h2{font-size:23px;margin:19px 0 8px}p{font-size:17px}
+.row{display:grid;grid-template-columns:74px 145px auto;align-items:center;border-top:1px solid #afaea7;padding:15px 0;gap:8px}
+.row b{font-size:19px}.num{font:600 32px Arial;color:#d33d1c}
+.note{padding:15px 21px;background:#191b1c;color:white;margin-top:18px;font-size:16px}
+.note b{color:#ff7855}.dark{background:#17191a;color:#f6f4ed}.dark label,.dark .num{color:#ff6744}
+svg{display:block;width:100%}.dark .row{border-color:#535454}
+.cover svg{position:absolute;width:772px;left:104px;top:319px}
+.cover h1{font-size:74px;line-height:1.14;margin-top:22px;position:relative;z-index:2}
+.cover footer{border:0}.cover label{margin-top:53px}
+.shot{grid-template-columns:50px 98px 130px auto;padding:12px 0;min-height:76px}.shot b{font-size:17px}
+.shot .num{font-size:24px}.shot .mono{font-size:14px}
+.bar{height:41px;display:flex;margin:28px 0 16px}.bar div{background:#fc5734;color:#131415;padding:9px 10px;border-right:3px solid #f6f4ed;font:bold 17px Arial}.bar div:nth-child(even){background:#282a29;color:white}
+</style>
+<section class="dark cover"><header><span><i></i>有温度 AI　 /　 CS AIGC</span><span>DIRECTOR’S MANUAL　　04</span></header><footer><span>视频制作与客户交付系统规范</span><span>2026.12.24　　 01 / 06</span></footer><label>PRODUCTION　 /　 CLIENT DELIVERY</label><h1>视频制作与<br>客户交付系统规范</h1><p></p>
+<svg viewBox="-435 -435 870 870"><circle r="366" fill="#ff512e"/>
+<circle r="372.0" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="373.55" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="375.1" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="376.65" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="378.2" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="379.75" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="381.3" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="382.85" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="384.4" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="385.95" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="387.5" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="389.05" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="390.6" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="392.15" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="393.7" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="395.25" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="396.8" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="398.35" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="399.9" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="401.45" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="403.0" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="404.55" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="406.1" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="407.65" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="409.2" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="410.75" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="412.3" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="413.85" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="415.4" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="416.95" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="418.5" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="420.05" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="421.6" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="423.15" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="424.7" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="426.25" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="427.8" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<circle r="429.35" fill="none" stroke="#ff512e" stroke-width=".65"/>
+<path transform="rotate(0)" d="M-42 -102 L85 -340 Q222 -305 293 -182 L102 -42 L42 -102Z" stroke="#ff512e" stroke-width="5" fill="#17191a"/>
+<path transform="rotate(45)" d="M-42 -102 L85 -340 Q222 -305 293 -182 L102 -42 L42 -102Z" stroke="#ff512e" stroke-width="5" fill="#17191a"/>
+<path transform="rotate(90)" d="M-42 -102 L85 -340 Q222 -305 293 -182 L102 -42 L42 -102Z" stroke="#ff512e" stroke-width="5" fill="#17191a"/>
+<path transform="rotate(135)" d="M-42 -102 L85 -340 Q222 -305 293 -182 L102 -42 L42 -102Z" stroke="#ff512e" stroke-width="5" fill="#17191a"/>
+<path transform="rotate(180)" d="M-42 -102 L85 -340 Q222 -305 293 -182 L102 -42 L42 -102Z" stroke="#ff512e" stroke-width="5" fill="#17191a"/>
+<path transform="rotate(225)" d="M-42 -102 L85 -340 Q222 -305 293 -182 L102 -42 L42 -102Z" stroke="#ff512e" stroke-width="5" fill="#17191a"/>
+<path transform="rotate(270)" d="M-42 -102 L85 -340 Q222 -305 293 -182 L102 -42 L42 -102Z" stroke="#ff512e" stroke-width="5" fill="#17191a"/>
+<path transform="rotate(315)" d="M-42 -102 L85 -340 Q222 -305 293 -182 L102 -42 L42 -102Z" stroke="#ff512e" stroke-width="5" fill="#17191a"/>
+<path transform="rotate(0)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(3)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(6)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(9)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(12)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(15)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(18)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(21)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(24)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(27)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(30)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(33)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(36)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(39)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(42)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(45)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(48)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(51)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(54)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(57)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(60)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(63)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(66)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(69)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(72)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(75)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(78)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(81)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(84)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(87)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(90)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(93)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(96)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(99)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(102)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(105)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(108)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(111)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(114)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(117)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(120)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(123)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(126)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(129)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(132)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(135)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(138)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(141)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(144)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(147)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(150)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(153)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(156)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(159)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(162)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(165)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(168)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(171)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(174)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(177)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(180)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(183)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(186)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(189)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(192)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(195)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(198)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(201)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(204)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(207)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(210)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(213)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(216)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(219)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(222)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(225)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(228)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(231)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(234)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(237)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(240)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(243)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(246)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(249)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(252)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(255)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(258)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(261)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(264)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(267)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(270)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(273)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(276)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(279)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(282)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(285)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(288)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(291)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(294)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(297)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(300)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(303)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(306)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(309)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(312)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(315)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(318)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(321)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(324)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(327)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(330)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(333)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(336)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(339)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(342)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(345)" d="M0 -329v16" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(348)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(351)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(354)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<path transform="rotate(357)" d="M0 -329v6" stroke="#f6f4ed" stroke-width="1.3"/>
+<circle r="84" fill="#17191a"/><circle r="63" fill="none" stroke="#f6f4ed"/><circle r="15" fill="#ff512e"/><path d="M-40 0H40M0 -40V40" stroke="white"/></svg>
+</section>
+<section class=""><header><span><i></i>有温度 AI　 /　 CS AIGC</span><span>DIRECTOR’S MANUAL　　04</span></header><footer><span>视频制作与客户交付系统规范</span><span>2026.12.24　　 02 / 06</span></footer><label>01　 /　 APPROVALS</label><h1>六次确认，留好每一版</h1><p>客户确认哪一版，就存哪一版。每次记下确认对象、版本、日期、确认人和原话。</p>
+<div style="height:36px"></div>
+<div class="row"><span class="num">A</span><b>需求与订单</b><div>明确用途、受众、片长、画幅、交期和最终确认人。按订单核对修改约定。</div></div>
+<div class="row"><span class="num">B</span><b>完整剧本</b><div>核实人物事实和出场顺序。按角色逐句核对原台词，过长先拆段。</div></div>
+<div class="row"><span class="num">C</span><b>美术设定</b><div>逐张确认定妆、服装、空景和关键道具。锁定本版母图，后续画面沿用。</div></div>
+<div class="row"><span class="num">D</span><b>静态分镜</b><div>先审多格构图，再审独立高清图及移动路线。逐条核对起止姿态与衔接。</div></div>
+<div class="row"><span class="num">P</span><b>动态预演</b><div>将已审图按时码剪成无声预演。核对节奏、出场、对白时长与切点，单独确认预演版本。</div></div>
+<div class="row"><span class="num">E</span><b>成片验收</b><div>逐条回看样片，再审带水印初剪。复核真实表演、声音、口型和剪辑，确认最终版本。</div></div>
+<div class="note"><b>正式制作前</b>　静态分镜通过后仍需确认动态预演。图像生成需获授权，收费视频制作须逐次另获授权。内部自检、客户签认和对外发送分别记录。</div>
+</section>
+<section class="dark"><header><span><i></i>有温度 AI　 /　 CS AIGC</span><span>DIRECTOR’S MANUAL　　04</span></header><footer><span>视频制作与客户交付系统规范</span><span>2026.12.24　　 03 / 06</span></footer><label>02　 /　 SHOT INDEX</label><h1>从成片找到那一格</h1><p>客户说“第 25 秒，员工抬头太早”。从成片时码查到单条视频，再找到分镜图和源文件。</p>
+<div style="margin:34px 0 26px;background:#ff5a36;color:#161717;padding:29px"><div class="mono">成片时间　　　　　　　　单条视频　　　　　　　分镜编号</div>
+<div style="font:bold 42px/1.6 Arial;letter-spacing:-2px">00:25　→　V03　→　V03-04</div>成片 00:20 开始使用 V03，顺剪至片内第 5 秒，对应资产 SH18。</div>
+<div class="row"><span class="num">01</span><b>拆到动作</b><div>每次切镜、动作转折、视线、表情、机位或人物进出变化都补图。连续运镜可有多格，格数不限。</div></div>
+<div class="row"><span class="num">02</span><b>逐格标注</b><div>交独立无字高清全彩图。图外写编号、双时码、动作起止、服装、表情、视线、台词、声音、景别、焦段及运镜。</div></div>
+<div class="row"><span class="num">03</span><b>关联素材</b><div>沿用原 N 或 V 编号，绑定 SH 图、场景、道具、提示词、参考图、样片路径与版本。新图逐张通过后再嵌入。</div></div>
+<div class="row"><span class="num">04</span><b>回看实片</b><div>核实动作落点、口型、台词、时长和前后接戏。保留计划时间与实际剪入点，变速或裁剪后更新成片时码。</div></div>
+<h2>制作参数　/　MAGI-2</h2><p>单条 4–30 秒整数时长，1080p、25 fps。最多选 10 张干净参考图，自然衔接。带字审稿图留作审阅，走位参考另存干净版本。</p>
+</section>
+<section class=""><header><span><i></i>有温度 AI　 /　 CS AIGC</span><span>DIRECTOR’S MANUAL　　04</span></header><footer><span>视频制作与客户交付系统规范</span><span>2026.12.24　　 04 / 06</span></footer><label>03　 /　 BLOCKING</label><h1>会议室里的两条路线</h1><p>V03　 /　 15 秒　 /　 L3 转角纵深　 /　 俯视示意，图上方为窗。</p>
+<svg style="margin:16px 0 8px" viewBox="0 0 680 367">
+<defs><pattern id="g" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" stroke="#36393a" fill="none"/></pattern></defs>
+<rect width="680" height="367" fill="#191b1c"/><rect width="680" height="367" fill="url(#g)"/>
+<path d="M60 189V28H620V335H60V267M160 35H480" stroke="#e6e3db" stroke-width="3" fill="none"/>
+<path d="M60 189H138A78 78 0 0 1 60 267" fill="none" stroke="white" stroke-dasharray="5 4"/>
+<path d="M420 295L485 97L589 225Z" fill="#f2ca51" opacity=".21"/>
+<rect x="174" y="105" width="316" height="80" rx="12" fill="#f6f4ed"/>
+<g fill="#56ca97"><circle cx="226" cy="77" r="16"/><circle cx="333" cy="77" r="16"/><circle cx="437" cy="77" r="16"/></g>
+<path d="M226 77L147 226M437 77L536 167" stroke="#56ca97" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M39 230H520Q540 230 540 209V164" fill="none" stroke="#ff5836" stroke-width="5"/>
+<path fill="#ff5836" d="M190 220L207 230L190 240ZM406 220L423 230L406 240ZM528 177L540 155L552 177Z"/>
+<g fill="#ff5836"><circle cx="147" cy="230" r="8"/><circle cx="540" cy="155" r="8"/></g>
+<path d="M152 295H420" stroke="#60adff" stroke-width="4"/><path fill="#60adff" d="M305 285L323 295L305 305ZM138 285H166V305H138ZM406 285H434V305H406Z"/>
+<g fill="white" font-size="15" font-weight="bold"><text x="307" y="151" fill="#171819">会议桌</text><text x="12" y="215">入口</text><text x="117" y="260">推门</text><text x="489" y="258">转向</text><text x="518" y="131">停下</text><text x="117" y="324">机位 A</text><text x="392" y="324">机位 B</text><text x="493" y="80">员工</text></g></svg>
+<div class="flex mono"><span style="color:#c23717">━ 老板</span><span style="color:#16744f">● 员工　┄ 视线</span><span style="color:#2461a0">━ 摄影机</span><span>扇区　取景范围</span></div>
+<h2>D01　00–07 秒　 /　 进门</h2><p>老板推门向画右走两步。机位 A 避开门扇，切员工反应时，目光看向门口。</p>
+<h2>D02　07–15 秒　 /　 停在桌角</h2><p>沿桌前通道走到右侧再转向。摄影机同侧跟拍至 B，后退再缓推。核对下一条的站位、手势和视线。</p>
+<div class="note"><b>何时出图</b>　L1 微动按需。L2 平移、L3 转角纵深必出。L4 多人交叉至少分两张。多镜、超过 20 秒、追逐、环绕、一镜到底、跨条接戏及 S4 均出图。正式项目按时段分图，共用同一底图，检查越轴、穿桌与遮挡。</div>
+</section>
+<section class=""><header><span><i></i>有温度 AI　 /　 CS AIGC</span><span>DIRECTOR’S MANUAL　　04</span></header><footer><span>视频制作与客户交付系统规范</span><span>2026.12.24　　 05 / 06</span></footer><label>04　 /　 SHOT LIST</label><h1>15 秒，七个画面落点</h1><p>V03　 /　 成片 00:20–00:35　 /　 色条宽度表示每格持续时间。</p>
+<div class="bar"><div style="width:13.333333333333334%">01</div><div style="width:6.666666666666667%">02</div><div style="width:13.333333333333334%">03</div><div style="width:13.333333333333334%">04</div><div style="width:20.0%">05</div><div style="width:20.0%">06</div><div style="width:13.333333333333334%">07</div></div>
+<div class="row shot"><span class="num">01</span><span class="mono">00–02 s</span><b>全景缓推</b><div>员工低头记笔记。画右留出门口，保留笔尖摩擦声。</div></div>
+<div class="row shot"><span class="num">02</span><span class="mono">02–03 s</span><b>门把特写</b><div>把手压下，锁舌轻响。门缝亮起时切镜。</div></div>
+<div class="row shot"><span class="num">03</span><span class="mono">03–05 s</span><b>低机位中景</b><div>老板推门向右走两步，收下巴，目光投向桌角。</div></div>
+<div class="row shot"><span class="num">04</span><span class="mono">05–07 s</span><b>反应近景</b><div>笔尖先停，眼睛看向门口，再抬头。几位员工错开反应。</div></div>
+<div class="row shot"><span class="num">05</span><span class="mono">07–10 s</span><b>侧向跟拍</b><div>老板沿桌前通道前行。摄影机保持在同侧，脚步声渐近。</div></div>
+<div class="row shot"><span class="num">06</span><span class="mono">10–13 s</span><b>中近景</b><div>到桌角站定，右手整理衣襟后放下。摄影机从后退转为缓推。</div></div>
+<div class="row shot"><span class="num">07</span><span class="mono">13–15 s</span><b>面部特写</b><div>老板微笑说“大家早。”目光留在员工方向，接 V04 的反应。</div></div>
+<div class="note"><b>回看 V03-04</b>　门把声是否先于抬头？从 V03-06 切到下一条，右手和视线能否接上？记录问题秒数。本页为虚构文字拆解，正式项目逐格配已审全彩图。</div>
+</section>
+<section class=""><header><span><i></i>有温度 AI　 /　 CS AIGC</span><span>DIRECTOR’S MANUAL　　04</span></header><footer><span>视频制作与客户交付系统规范</span><span>2026.12.24　　 06 / 06</span></footer><label>05　 /　 REVISION LOG</label><h1>客户说，晚一点抬头</h1><p>R01-01　 /　 初剪 v01　 /　 00:25–00:27　 /　 V03-04</p>
+<div class="note"><b>客服回复示例</b>　“这轮我们把员工抬头的时间往后调，保留老板入场和原台词。这一段还有其他意见吗？汇总后我们会说明对工期和费用的影响，等您确认再改。”</div>
+<h2>01　锁定本轮范围</h2><p>保留原话，逐项记来源版本、时码、镜号、目标、责任人和状态。意见冲突时请指定确认人统一。开工后新增意见另列下一轮。制作错误单列纠正，不自动扣减次数。费用、轮次与工期按订单，未约定先确认。</p>
+<h2>02　只改受影响的部分</h2><p>本例保留原图，重审动作分镜和预演，再判断是否要重制 V03。字幕或 Logo 优先后期调整。换人、换装、换场景检查全部引用。改剧情回到剧本。复查相邻接戏和全片时码。</p>
+<h2>03　跟踪到客户验收</h2><p>待确认 → 已确认范围 → 修改中 → 内部复核 → 客户复审 → 已关闭。未通过的事项沿用原编号转下轮，关闭时附验收证据。</p>
+<h2>04　每次确认，单独存档</h2><p>首稿、阶段确认、每轮范围和结果、锁稿均用新版本目录。保存 PDF、离线 HTML、可编辑 Markdown 与签认证据。资料不全仅出当期确认书。</p>
+<div style="margin-top:14px;border-top:1px solid;padding-top:14px"><b>客户册</b>　创意、剧本、美术、分镜、必要路线、修改前后对比与签认页。<br><b>导演册</b>　另存参数、资产、提示词、单条视频与审片记录，外发前检查图文。<br><b>结项</b>　汇总历次决定和未结项。书面验收、高清文件送达、工程归档齐备后关闭。</div>
+</section>
