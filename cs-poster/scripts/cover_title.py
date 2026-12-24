@@ -27,8 +27,10 @@ def headline(text, width, height, side, font=None, index=2):
     k = 0 if side=='flat' else .32
     if side=='right':
         ink = ink.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    # At horizontal fraction t the visible span is [kt/2, 1-kt/2].
+    # Map both edges back to the full source height and t=1 to x=w.
     mask = ink.transform((W,H),Image.Transform.PERSPECTIVE,
-        (w/W,0,0,h*k*.5/W,h/H,0,-k/W,0),Image.Resampling.BICUBIC)
+        (w*(1-k)/W,0,0,-h*k*.5/W,h/H,0,-k/W,0),Image.Resampling.BICUBIC)
     if side=='right':
         mask = mask.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     return mask.crop(mask.getbbox())

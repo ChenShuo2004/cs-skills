@@ -190,6 +190,12 @@ $cs-run 先用 $cs-checkpoint-version 保存回退点，完成本次修改并验
 
 ---
 
+### 宣传封面样板 · `$cs-poster`
+
+[![宣传封面样板 19–21](cs-poster/assets/cover-19-21.png)](cs-poster/references/cover-gallery.md)
+
+从左到右为 19 单人特写、20 道具反应、21 双人同框。三张均为 AI 创作示例。 [查看 21 款样板、9 款底部标题和调用示例](cs-poster/references/cover-gallery.md)
+
 ## 模型与依赖
 
 **安装技能不会自动下载模型。** 写作、规划、代码和文本蓝图沿用宿主 Agent 的模型，没有统一绑定的聊天模型型号。

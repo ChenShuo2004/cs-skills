@@ -39,6 +39,12 @@ Consolidated into **20 registered skills** organized in three install packs: **1
 | --- | --- |
 | [![README optimization demo](assets/demos/readme-optimization/poster.jpg)](assets/demos/readme-optimization/demo-v2.mp4)<br/><sub>Audit repo capabilities → rewrite with `cs-writer` → verify commands & links · [Watch MP4](assets/demos/readme-optimization/demo-v2.mp4)</sub> | [![GitHub push demo](assets/demos/cs-github-push-poster.jpg)](assets/demos/cs-github-push-demo.mp4)<br/><sub>Scoped commits, push, and remote SHA verification (merged into `$cs-ending-time`) · [Watch MP4](assets/demos/cs-github-push-demo.mp4)</sub> |
 
+### Promo cover samples · `$cs-poster`
+
+[![Promo cover samples 19–21](cs-poster/assets/cover-19-21.png)](cs-poster/references/cover-gallery.md)
+
+From left to right, 19 uses a close-up, 20 a reaction to a prop, and 21 a two-person shot. All three are AI-generated examples. [Browse 21 samples, 9 lower headline layouts and usage notes](cs-poster/references/cover-gallery.md)
+
 ## Why CS Skills?
 
 - **Lean by default, zero filler**: Only **14 high-leverage `core` workflows** install by default—backed by executable scripts, curated writing libraries, or multi-stage delivery specs. Personal brand IPs (`ip`) and heavy vertical pipelines (`extras`) stay opt-in.
