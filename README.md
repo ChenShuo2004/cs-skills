@@ -99,7 +99,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 | 预检稿件/成片发布风险、分析卡审与修改后复查 | [$cs-guoshen](cs-guoshen/SKILL.md) | 分平台依据、真实定位与最小修改清单 |
 | 下载视频链接并统一归档 | [$cs-video-download](cs-video-download/SKILL.md) | 已验证 MP4 与来源记录，默认 ~/Downloads/Videdown |
 | 使用 Codex 内置生图，或接入 Claude 本地 MCP | [$cs-codex-image](cs-codex-image/SKILL.md) | 真实 PNG、参考图编辑与可检查的本地 MCP |
-| 设计海报、社媒组图、封面，或风格化宣传图文包 | [$cs-poster](cs-poster/SKILL.md) | 实际 PNG、设计配方、源文件及可选标题/正文/标签文案包，含 10 种可选封面构图 |
+| 设计海报、社媒组图、封面，或风格化宣传图文包 | [$cs-poster](cs-poster/SKILL.md) | 实际 PNG、设计配方、源文件及可选标题/正文/标签文案包，含 10 种可选封面构图，宣传封面统一字形、自由排版 |
 | 做通用 AIGC 定制视频（人物传记、公域获客、企业年会等） | [$cs-aigc-video](cs-aigc-video/SKILL.md) | 通用内核 `core` + `packs/`（biography / leadgen / gala）、MAGI-2 9+1 提示词、传记对轨与 A4 PDF 三件套 |
 | 制作代码动画、KAI 教程、Vibe 科普，及暗夜/像素预设 | [$cs-code-video](cs-code-video/SKILL.md) | 风格卡、分镜、样片、可重渲视频与 `presets/` 预设 |
 | 用最终口播做角色 A/B-roll 叙事片 | [$cs-code-story-video](cs-code-story-video/SKILL.md) | Remotion 工程、样片、全片与双比例封面 |

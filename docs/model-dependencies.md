@@ -11,7 +11,7 @@ CS Skills 沿用宿主 Agent 的模型，没有绑定某个聊天模型或推理
 | `cs-ppt` 演示文稿构建、质检与导出 | 宿主 Agent 模型；静态质检与单文件 HTML 打包仅需 Python 标准库；真实视口质检与 PPTX/PDF/MP4 导出按需复用本机浏览器、Playwright、python-pptx、Pillow 与 FFmpeg | 无本地模型权重要求 |
 | `cs-video-download` 视频下载与归档 | Python 3.10+、curl、FFmpeg/ffprobe 和可用下载器或浏览器工具 | 不下载模型；只下载本次指定的视频 |
 | `cs-codex-image` 内置生图与 Claude 接入 | 支持内置图片生成的 Codex CLI 与 ChatGPT 登录，MCP 需 Node 22+ / npm | 使用已有订阅额度，无 API Key，不下载权重 |
-| `cs-poster` / `cs-kai-cover` / `cs-xiaohuang-skill` / `huichang-skill` 图像与品牌 IP | 可用的宿主图像工具，不固定型号；角色参考随技能提供；`huichang-skill` 提示词 CLI 仅用 Python 标准库 | 按宿主工具使用，不下载权重 |
+| `cs-poster` / `cs-kai-cover` / `cs-xiaohuang-skill` / `huichang-skill` 图像与品牌 IP | 可用的宿主图像工具，不固定型号；cs-poster 可选标题脚本需 Python 3、Pillow 9.1+ 和已授权字体；角色参考随技能提供；`huichang-skill` 提示词 CLI 仅用 Python 标准库 | 按宿主工具使用，不下载权重 |
 | `cs-auto-videl` 图像 / 视频生成（`extras`） | 任务选择的图像工具或 Seedance / Gemini Omni / Google Flow；Ark 脚本的默认型号见源码 | 云端 / 网页服务，不下载权重；模型可用性以账号为准 |
 | `cs-code-video`（含 `presets/` 暗夜星空 / 像素解说） | Node + Playwright + FFmpeg + Python 3 / numpy；可选 `edge-tts` 配音与 GPT 出图（需用户确认） | 渲染不下载模型权重 |
 | 中文口播词级对齐（见 [phrase-timeline-schema.md](phrase-timeline-schema.md)） | 优先复用目标项目对齐器；选择 WhisperX 时可用下面的中文模型组合 | 显式选择后下载至 HF 缓存 |

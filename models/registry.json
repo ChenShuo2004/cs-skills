@@ -140,6 +140,7 @@
       ],
       "configuration": [
         "Skill 说明无运行依赖；已合并原 cs-push 宣传图文包模式（标题/正文/标签沿用宿主 Agent）",
+        "可选 scripts/cover_title.py 需要 Python 3、Pillow 9.1+ 和已授权的超粗黑体",
         "代码排版按项目配置导出工具（例如浏览器与 Playwright）；不自动下载模型或改用付费 API"
       ]
     },

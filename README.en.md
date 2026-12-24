@@ -91,7 +91,7 @@ See [skill-registry.json](tests/fixtures/skill-registry.json) for canonical meta
 | Pre-publish platform risk review (XHS/Douyin/Bilibili/WeChat) | [$cs-guoshen](cs-guoshen/SKILL.md) | Evidence-backed risk report & minimal edit list |
 | Verified online video download & archive | [$cs-video-download](cs-video-download/SKILL.md) | Validated MP4 + source record in `~/Downloads/Videdown` |
 | Codex built-in image gen & local MCP bridge for Claude | [$cs-codex-image](cs-codex-image/SKILL.md) | PNG assets, reference edits & local MCP server |
-| Posters, social carousels & style-matched promo packages | [$cs-poster](cs-poster/SKILL.md) | PNGs, design recipes, editable source & copy pack, with 10 optional cover compositions |
+| Posters, social carousels & style-matched promo packages | [$cs-poster](cs-poster/SKILL.md) | PNGs, design recipes, editable source & copy pack, with 10 optional cover compositions and consistent promo headline styling across flexible layouts |
 | General AIGC custom video engine (biography, leadgen, gala) | [$cs-aigc-video](cs-aigc-video/SKILL.md) | Shared `core/` + modular `packs/` (biography / leadgen / gala), MAGI-2 9+1 prompts, SRT sync & A4 PDF trio |
 | `render(t)` code animations, tutorials, Vibe explainers & presets | [$cs-code-video](cs-code-video/SKILL.md) | Style cards, frames, MP4 & `presets/` (starry / pixel) |
 | Audio-driven 16:9 character A/B-roll narrative video | [$cs-code-story-video](cs-code-story-video/SKILL.md) | Remotion project, sample, final MP4 & dual covers |

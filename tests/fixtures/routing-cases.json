@@ -752,6 +752,7 @@
         "cs-poster"
       ],
       "expectedBehavior": [
+        "封面统一标题字形，按主体留白决定位置，不强制对角布局或透视。",
         "实际读取参考并完成五张图片，保持系列角色身份与岗位特征。",
         "交付推荐标题、完整发布正文、相关标签和可打开的图片文件，保存提示词与逐图文案。"
       ],
@@ -762,6 +763,9 @@
       "evidence": [
         {
           "path": "cs-poster/SKILL.md"
+        },
+        {
+          "path": "cs-poster/references/cover-title.md"
         },
         {
           "path": "cs-poster/references/promo-delivery-template.md"

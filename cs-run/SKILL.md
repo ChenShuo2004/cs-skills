@@ -94,7 +94,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | 请求 | 执行规则 |
 | --- | --- |
 | 调研后写文章 / 做 PPT | 宿主 Agent 联网拿到有来源、带日期的证据与对比后，直接交给 `$cs-writer` 或 `$cs-ppt` 完成交付。 |
-| 宣传图附带发布文案 | 直接用 `$cs-poster`（宣传图文包模式）；需要强个人表达口吻时配合 `$cs-writer`。 |
+| 宣传图附带发布文案 | 直接用 `$cs-poster`（宣传图文包模式，封面统一字形、自由排版）；需要强个人表达口吻时配合 `$cs-writer`。 |
 | PPT 内嵌品牌角色插画 | 先由 `$cs-xiaohuang-skill` 或 `$cs-kai-cover`（需 `ip` 包）产出无字角色图，再由 `$cs-ppt` 确定性排版入页。 |
 | 真实项目个人 IP 口播附分镜分图提示词 | `$cs-writer`（个人 IP 口播模式）成稿后，直接交接 `$cs-aigc-video`（`packs/leadgen`）补分镜、逐图与视频提示词；保留已定稿件。 |
 | 已有剧本/人物履历做定制视频 | 直接用 `$cs-aigc-video`（按题材走 `packs/biography` / `packs/leadgen` / `packs/gala` 或通用底座），先模式 C 澄清；风格未明确先询问，不默认皮克斯。进入交付模式时默认产出 A4 图文画册 PDF 三件套（`.pdf` + 离线 `.html` + `.md` + 缩略验收图），不自动生成视频。 |
