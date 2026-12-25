@@ -57,3 +57,13 @@ class RiskTest(unittest.TestCase):
     def test_complex(self):
         self.steps[1]["camera"] = "推近后环绕再甩摇"
         self.assertIn("MOTION",self.codes())
+
+    def test_style_and_meta_and_micro(self):
+        self.inputs[2]["style"] = "UE5超写实细微毛孔，3D国漫全动态"
+        self.node["scene"] = "公开预检：无人物空场"
+        self.steps[0]["scale"] = "远景背影"
+        self.steps[0]["action"] = "远景背影中眼睫轻颤、喉结轻动。"
+        self.inputs[3]["lines"][0]["text"] = "什么炮灰命运，"
+        self.inputs[3]["lines"][0]["parts"][0]["text"] = "什么炮灰命运，"
+        self.inputs[3]["lines"][0]["parts"][0]["end"] = 1.5
+        self.assertTrue({"STYLE_CONFLICT", "META_POLLUTION", "SCALE_MICRO", "SHORT_SHOT"} <= self.codes())

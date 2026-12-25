@@ -28,6 +28,23 @@ def audit(plan, direction, ledger):
         def edit(field, old, new):
             edits.append(dict(field=field, before=old, after=new))
 
+        style_text = direction.get("style", "")
+        if re.search(r"超写实|真人实拍|细微毛孔|毛孔质感|实拍写实", style_text) and re.search(r"3D国漫|国漫|皮克斯|二次元|卡通渲染|毛毡|粘土", style_text):
+            flag("STYLE_CONFLICT", "style", style_text,
+                 "画风词左右互搏（写实与风格化并存），请锁定唯一画风。", "冲突")
+
+        meta_pattern = r"公开预检|模块状态|冲突裁决|未提供图号|中文生图提示词|资产图顺序"
+        for meta_key, meta_val in (("style", style_text), (path+".scene", info.get("scene","")),
+                                   (path+".limits", info.get("limits",""))):
+            hit = re.search(meta_pattern, meta_val)
+            if hit:
+                flag("META_POLLUTION", meta_key, hit.group(0),
+                     "移除给人看的文档元信息或生图说明，只保留视频模型可执行指令。", "冲突")
+        has_cast = any(k.startswith("C") for sh in node["shots"] for k in sh["assets"])
+        if has_cast and re.search(r"无人物空场|无人空场", info.get("scene","")):
+            flag("META_POLLUTION", path+".scene", "无人物空场",
+                 "本节点有角色出场，移除从文生图带入的“无人物空场”描述。", "冲突")
+
         events = info.get("audio_events", [])
         if re.search(r"^(?:全段|全程)?(?:无配乐|不配乐|无背景音乐|无音乐)[。！]?$|(?:全段|全程)(?:无配乐|不配乐|无背景音乐|无音乐)(?:[，。；！]|$)", info["sound"]):
             kept = [e for e in events if e["layer"] != "music"]
@@ -42,6 +59,9 @@ def audit(plan, direction, ledger):
             if count > 5*(end-start):
                 flag("PACE", "speech-ledger."+line["id"], f"{count} 个汉字，{end-start:.2f} 秒",
                      "先试读，再移动停顿或拆节点；不截断原句。")
+            if line["channel"] == "dialogue" and (end - start) < 1.8 and count >= 6:
+                flag("SHORT_SHOT", "speech-ledger."+line["id"], f"{count} 字塞入 {end-start:.2f} 秒",
+                     "单段对白短于 1.8 秒且字数偏密易吞字或口型漂移，建议合并镜号或放宽至 ≥2.5 秒。")
         start = 0
         for idx, step in enumerate(info["timeline"]):
             sid, end = step["shot"], step["end"]
@@ -106,5 +126,10 @@ def audit(plan, direction, ledger):
                 flag("CONTACT",key+".action",action,"明确发起人、接收人、左右手、承重时刻和松手条件。")
             if re.search("凭空出现|突然多出|一分为二|瞬间消失",action):
                 flag("OBJECT",key+".action",action,"确认是否有意特效；否则补物件来源、遮挡与离画路径。")
+            scale_text = (step.get("scale","") + " " + step.get("camera",""))
+            micro_text = action + " " + " ".join(step.get("acting",{}).values())
+            if re.search(r"大远景|远景|背影", scale_text) and re.search(r"眼睫|睫毛|瞳孔|毛孔|喉结|耳尖", micro_text):
+                flag("SCALE_MICRO", key+".action", scale_text.strip(),
+                     "远景/背影不宜堆砌眼睫、喉结等微观生理词，以免模型擅自推近破坏景别；微观表演留给近景/特写。")
             start = end
     return findings, edits, candidate

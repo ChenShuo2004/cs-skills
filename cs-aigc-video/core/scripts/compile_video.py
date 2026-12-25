@@ -63,17 +63,34 @@ def fixed_step(step, sh, previous, draft):
         if draft and not step.get(key, "").strip():
             return "待确认"
         return field(step, key)
+    scale = value("scale")
+    if step.get("focal", "").strip():
+        scale = f"{scale}（{step['focal'].strip()}）"
+    opening = value("opening")
+    if step.get("focus", "").strip():
+        opening = f"{opening}｜焦点与景深：{step['focus'].strip()}"
     motion = value("motion")
     if "move" in step:
         move = step["move"]
         motion += f"。{move['trigger']}时启动，{move['path']}，{move['stop']}"
     acting = " ".join(f"{k} {v}" for k,v in step.get("acting",{}).items())
-    rows = [("景别",value("scale")), ("机位",field(step,"camera")), ("运镜",motion),
-            ("画面",value("opening")), ("动作",(field(step,"action")+" "+acting).strip()),
+    rows = [("景别",scale), ("机位",field(step,"camera")), ("运镜",motion),
+            ("画面",opening), ("动作",(field(step,"action")+" "+acting).strip()),
             ("环境动态",value("environment")), ("结束画面",value("closing"))]
+    if isinstance(step.get("physics"), str) and step["physics"].strip():
+        rows.insert(5, ("受力与惯性", step["physics"].strip()))
     if "transition" in step:
         rows.insert(0, ("接入转场",step["transition"]["cue"]))
     return "\n".join(k+"："+v for k,v in rows)
+
+
+def format_kv(value, labels):
+    if isinstance(value, str) and value.strip():
+        return [value.strip()]
+    if isinstance(value, dict):
+        return [f"{label}：{value[k].strip()}" for k, label in labels
+                if isinstance(value.get(k), str) and value[k].strip()]
+    return []
 
 
 def compile_pack(plan, manifest, direction, ledger, draft=False):
@@ -127,15 +144,22 @@ def compile_pack(plan, manifest, direction, ledger, draft=False):
             last = b
             who = cue["speaker"]
             if cue["channel"] == "dialogue":
-                require(cue["character"] in cast, f"{nid} 对白角色未出场")
-                who = f"{cue['character']} {who}"
-            audio[cue["channel"]].append(f"{a}–{b} 秒｜{who}：“{cue['text']}”")
+                if not cue.get("offscreen"):
+                    require(cue["character"] in cast, f"{nid} 对白角色未出场")
+                who = f"{cue['character']} {who}" + ("（画外续说）" if cue.get("offscreen") else "")
+            line_text = f"{a}–{b} 秒｜{who}：“{cue['text']}”"
+            if isinstance(cue.get("delivery"), str) and cue["delivery"].strip():
+                line_text += f"｜配音五维：{cue['delivery'].strip()}"
+            if cue.get("offscreen") and cue.get("listener_silent"):
+                silent = "、".join(cue["listener_silent"])
+                line_text += f"｜画内听者（{silent}）全程闭口不发声"
+            audio[cue["channel"]].append(line_text)
         for sh in shots:
             active = [c for c in cues if seconds(c["start"])+base < seconds(sh["end"])
                       and seconds(c["end"])+base > seconds(sh["start"])]
             require(list(dict.fromkeys(c["id"] for c in active)) == sh["lines"],
                     f"{sh['id']} 台词与分镜不符")
-            require(all(c["channel"] != "dialogue" or c["character"] in sh["assets"] for c in active),
+            require(all(c["channel"] != "dialogue" or c.get("offscreen") or c["character"] in sh["assets"] for c in active),
                     f"{sh['id']} 说话角色未出场")
         actual.extend(cues)
         def state(values):
@@ -145,12 +169,30 @@ def compile_pack(plan, manifest, direction, ledger, draft=False):
             limits += " 后半程保持脸型、服装、主光方向和空间地标稳定。"
         if aspect == "9:16":
             limits += " 人脸、手势与关键道具保持在画高 22%–78% 范围。"
+        overall_lines = [field(direction, "style")]
+        overall_lines.extend(format_kv(info.get("lighting"), [
+            ("master", "光线母状态"), ("change", "光线变化与回归"), ("readability", "表演可读性")]))
+        overall_lines.extend(format_kv(info.get("lens"), [
+            ("focal", "焦段与透视母状态"), ("dof", "景深与焦点母状态")]))
+        scene_lines = [field(info, "scene")]
+        if isinstance(info.get("blocking"), str) and info["blocking"].strip():
+            scene_lines.append("空间基准与站位：" + info["blocking"].strip())
+        fingerprints = direction.get("acting_fingerprints", {})
+        voices = direction.get("voice_profiles", {})
+        cast_lines = []
+        for k in cast:
+            row = f"{k} {field(names,k)}"
+            if isinstance(fingerprints.get(k), str) and fingerprints[k].strip():
+                row += f"｜表演指纹：{fingerprints[k].strip()}"
+            if isinstance(voices.get(k), str) and voices[k].strip():
+                row += f"｜固定声线：{voices[k].strip()}"
+            cast_lines.append(row)
         blocks = [
             ("节点元数据", f"{nid}｜MAGI-2｜1080p 25fps 同步音频｜{aspect}｜{duration} 秒\n承接：{state(shots[0]['in'])}\n落点：{state(shots[-1]['out'])}"),
             ("参考素材", "\n".join(ref_text)),
-            ("整体设定", field(direction,"style")),
-            ("场景", field(info,"scene")),
-            ("角色", "\n".join(f"{k} {field(names,k)}" for k in cast) or "无人空景"),
+            ("整体设定", "\n".join(overall_lines)),
+            ("场景", "\n".join(scene_lines)),
+            ("角色", "\n".join(cast_lines) or "无人空景"),
             ("镜头时间轴", "\n".join(timeline)),
             ("角色台词", "\n".join(audio["dialogue"]) or "无对白，人物如有出镜全程闭口。"),
             ("旁白", "\n".join(audio["narration"]) or "无旁白。"),

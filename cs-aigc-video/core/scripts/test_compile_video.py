@@ -142,3 +142,36 @@ class FixedPromptTest(unittest.TestCase):
         self.assertNotIn("待确认",prompt)
         del obj.direct["nodes"]["N01"]["timeline"][0]["opening"]
         self.assertIn("画面：待确认",obj.draft()[0]["prompt"])
+
+    def test_director_enhancements(self):
+        obj = VideoTest()
+        obj.setUp()
+        obj.direct["acting_fingerprints"] = {"C01": "紧张时先收右手与肩线，视线落目标再收回"}
+        obj.direct["voice_profiles"] = {"C01": "沉稳低音｜音量中/语速稳/尾音收"}
+        node = obj.direct["nodes"]["N01"]
+        node["lighting"] = {"master": "西侧柔光前上方落向舞台", "change": "快门亮闪后衰减回归母状态"}
+        node["lens"] = {"focal": "关系镜 45mm，特写 75mm", "dof": "中景深，眼神与杯沿可读"}
+        node["blocking"] = "以红幕中心为参照，C01 在左，C02 在右，间距半臂"
+        node["timeline"][0]["focal"] = "45mm"
+        node["timeline"][0]["focus"] = "初始焦点在 C01 双眼"
+        node["timeline"][0]["physics"] = "举杯时前臂微沉显出金属重量，衣摆延迟半拍回落"
+        part = obj.ledger["lines"][0]["parts"][0]
+        part["delivery"] = "音量中/语速稳/气息轻/咬字清楚/尾音收"
+        part["offscreen"] = True
+        part["listener_silent"] = ["C02"]
+        prompt = obj.draft()[0]["prompt"]
+        for expected in (
+            "光线母状态：西侧柔光前上方落向舞台",
+            "光线变化与回归：快门亮闪后衰减回归母状态",
+            "焦段与透视母状态：关系镜 45mm，特写 75mm",
+            "空间基准与站位：以红幕中心为参照",
+            "表演指纹：紧张时先收右手与肩线",
+            "固定声线：沉稳低音",
+            "双人中景（45mm）",
+            "焦点与景深：初始焦点在 C01 双眼",
+            "受力与惯性：举杯时前臂微沉显出金属重量",
+            "（画外续说）",
+            "配音五维：音量中/语速稳/气息轻/咬字清楚/尾音收",
+            "画内听者（C02）全程闭口不发声",
+        ):
+            self.assertIn(expected, prompt)
