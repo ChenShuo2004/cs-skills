@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const excluded = new Set(["node_modules", "__pycache__", ".git", "output", ".cache", ".DS_Store", "Thumbs.db"]);
-const validPacks = new Set(["core", "ip", "extras", "all"]);
+const validPacks = new Set(["core", "extras", "all"]);
 
 function files(folder) {
   const result = [];
@@ -54,9 +54,9 @@ try {
       target = args[++i];
       explicitTarget = true;
     } else if (args[i] === "--pack") {
-      if (!args[i + 1] || args[i + 1].startsWith("--")) throw new Error("--pack requires one of: core, ip, extras, all");
+      if (!args[i + 1] || args[i + 1].startsWith("--")) throw new Error("--pack requires one of: core, extras, all");
       for (const item of args[++i].split(",").map((p) => p.trim()).filter(Boolean)) {
-        if (!validPacks.has(item)) throw new Error(`Unknown pack: ${item} (expected: core, ip, extras, all)`);
+        if (!validPacks.has(item)) throw new Error(`Unknown pack: ${item} (expected: core, extras, all)`);
         requestedPacks.push(item);
       }
     } else if (args[i] === "--all-hosts") allHosts = true;
@@ -65,8 +65,8 @@ try {
     else if (args[i] === "--dry-run") dryRun = true;
     else if (args[i] === "--help") {
       console.log(
-        "node scripts/install-skills.mjs [--target DIR | --all-hosts] [--pack core|ip|extras|all] [--update | --check] [--dry-run] [skill ...]\n" +
-        "Default: core pack (14 general skills) to Codex. Use --pack ip / --pack extras / --pack all (or comma-separated, e.g. --pack core,ip) to include optional packs.\n" +
+        "node scripts/install-skills.mjs [--target DIR | --all-hosts] [--pack core|extras|all] [--update | --check] [--dry-run] [skill ...]\n" +
+        "Default: core pack (7 general skills) to Codex. Use --pack extras / --pack all (or comma-separated, e.g. --pack core,extras) to include optional packs.\n" +
         "--all-hosts syncs detected Codex/Claude/Gemini skill directories. Same content is skipped. --update backs up changed directories before verifying SHA-256. No network or model downloads."
       );
       process.exit(0);

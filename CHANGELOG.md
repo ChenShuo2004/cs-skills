@@ -1,5 +1,16 @@
 # 更新日志
 
+## 2026-12-29
+
+- `cs-aigc-video` 增加 S6 暖阳 CCD 漫画写真，角色设定与换装提示词统一三视图角度要求。资产清单新增 `view_review`，旧清单需对照原图补录当前版本的视图复核结果。
+- Node 与 Bash 安装器统一拒绝已移除的 `--pack ip`。核心包内置原角色设定模块，可用 `--pack extras` 单独安装人物顾问。校验脚本检查技能入口中的失效路由。
+
+## 2026-12-25
+
+- 精简主库至 **8 个注册技能**（`core` 7 个 + `extras` 1 个）：
+  - 将 `huichang-skill`（皮克斯 3D 触感角色设定、锚点图与 `build_prompt.py`）完整融合进 `cs-aigc-video/core/styles/huichang-pixar/`，并移除独立的 `huichang-skill`。
+  - 移出 `cs-auto-videl`、`cs-checkpoint-version`、`cs-code-story-video`、`cs-code-video`、`cs-codex-image`、`cs-guoshen`、`cs-kai-cover`、`cs-web-promo-film`、`cs-talking-head-pack`、`cs-xiaohuang-skill`、`cs-digital-human-product-video-pipeline`，同步更新注册表、路由、模型依赖、文档与测试脚本。
+
 ## 2026-12-24
 
 - cs-poster 新增 18 款标题排版、3 款带角标的人物封面和 9 款底部标题，修复透视排字裁切。

@@ -1,6 +1,6 @@
 ---
 name: cs-aigc-video
-description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用内核 core + 题材包 packs）：默认对齐 MAGI-2（4–30 秒动态时长、1080p 25fps 同步音频、单节点最多 10 张多图参考、不用首尾帧）；内置人物传记/致敬纪念（packs/biography）、公域热点获客（packs/leadgen）、企业年会私域成交（packs/gala）三大题材包，共享来稿澄清、台词账本、角色→空景→@场景地图→人物入景逐图过目闸门、9+1 提示词与 A4 PDF 三件套；全程人工逐关确认，严禁自动生产视频。触发词：$cs-aigc-video、cs-aigc-skill、暖阳 CCD 漫画写真、第四十个人风格、通用 AIGC 视频、定制视频制作流程、人物传记/高管荣休视频、公域获客短视频、年会 skill、cs-nh-skill、年会视频提示词、年会方案 PDF、视频编剧/导演/美术/文字分镜、多角色一致性、换装接戏、物品四视图、连续动作提示词、参考视频再创作、电影级运镜/转场/表演/声音导演、提示词修复、动态分镜预演、Animatic、多格初审、成片审片、四线程审核、交付打包。"
+description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用内核 core + 题材包 packs）：默认对齐 MAGI-2（4–30 秒动态时长、1080p 25fps 同步音频、单节点最多 10 张多图参考、不用首尾帧）；内置人物传记/致敬纪念（packs/biography）、公域热点获客（packs/leadgen）、企业年会私域成交（packs/gala）三大题材包，共享来稿澄清、台词账本、角色→空景→@场景地图→人物入景逐图过目闸门、9+1 提示词与 A4 PDF 三件套；全程人工逐关确认，严禁自动生产视频。触发词：$cs-aigc-video、cs-aigc-skill、暖阳 CCD 漫画写真、第四十个人风格、通用 AIGC 视频、huichang-skill、皮克斯 3D 角色设定、角色三视图、定制视频制作流程、人物传记/高管荣休视频、公域获客短视频、年会 skill、cs-nh-skill、年会视频提示词、年会方案 PDF、视频编剧/导演/美术/文字分镜、多角色一致性、换装接戏、物品四视图、连续动作提示词、参考视频再创作、电影级运镜/转场/表演/声音导演、提示词修复、动态分镜预演、Animatic、多格初审、成片审片、四线程审核、交付打包。"
 ---
 
 # CS 通用 AIGC 视频生产引擎（`cs-aigc-video`）
@@ -21,7 +21,8 @@ description: "通用 AIGC 定制视频提示词与全流程生产引擎（通用
 - 故事创作、改稿、对白或节奏诊断 → [编剧工作台](core/references/screenwriting.md)。只审不改，已经定稿直接沿用。
 - 专项视听设计按需读[电影级视听技法速查库](core/references/cinematography-kit.md)（运镜 / 转场 / 表演 / 声音）。只做设计时交付可执行指令与复核点，不启动生成。
 - 导演阐述、群像表演、走位、视听节奏 → [导演工作台](core/references/directing.md)。用原文和场号工作，缺剧本时标明暂定依据。
-- 角色设定、环境、道具和视觉统一 → [美术工作台](core/references/art-direction.md)。只做设定不出图。
+- **角色定妆、单图、三视图、四视图、动物或拟人角色及返修** → 先读[角色视图规范](core/references/character-views.md)，优先于题材包和风格模板。先核实角色本体，逐格定义角度，审原图后填写 view_review，未通过禁止进入入景、PDF 定稿或视频挂图。
+- 角色设定、环境、道具和视觉统一 → [美术工作台](core/references/art-direction.md)。只做设定不出图。需要皮克斯 3D 触感角色设定图/三视图/换装对比（原 `huichang-skill`）时，直接读取内置模块 [皮克斯 3D 风格与角色设定](core/styles/huichang-pixar/README.md)（含 6 组锚点图与提示词脚本）。
 - 拆镜、镜头组合和接戏检查 → [分镜工作台](core/references/storyboarding.md)。先交文字表，沿用已确认台词。
 - 图片资产盘点、复用、出图批次或返修 → [图片资产工作台](core/references/asset-production.md)。盘点与编排不触发生图。
 - 多角色、跨镜回归、换装或道具交接 → [角色记忆工作台](core/references/character-memory.md)。新建多角色项目在分镜确定后建档，正式编译前回放，沿用已确认母版。

@@ -12,6 +12,22 @@ KINDS = dict(C="character", S="empty_scene", P="prop", D="blocking_diagram",
 STATES = {"planned", "generated", "self_checked", "approved", "revise"}
 
 
+def view_issue(asset):
+    review = asset.get("view_review")
+    if not isinstance(review, dict) or review.get("version") != asset["version"]:
+        return "缺当前版本视图复核"
+    expected = review.get("expected")
+    if (not isinstance(expected, list) or not expected
+            or any(not isinstance(v, str) or not v.strip() for v in expected)
+            or len({v.strip().casefold() for v in expected}) != len(expected)):
+        return "视图计划为空或重复"
+    if review.get("observed") != expected:
+        return "实图角度、数量或顺序不符"
+    if any(review.get(k) is not True for k in ("identity", "anatomy", "layout")):
+        return "角色身份、结构或排版未通过"
+    return ""
+
+
 def draft(plan):
     check(plan)
     rows = {}
@@ -23,6 +39,9 @@ def draft(plan):
                 f"{key} 依赖冲突，请拆分资产编号")
         if node not in row["nodes"]:
             row["nodes"].append(node)
+        if kind == "character":
+            row.setdefault("view_review", dict(version=None, expected=[], observed=[],
+                                              identity=None, anatomy=None, layout=None))
         if kind == "blocking_diagram":
             row["video_ref_file"] = None
 
@@ -92,6 +111,8 @@ def inspect(plan, manifest):
             reason = "缺少原图文件"
         elif blocked or changed:
             reason = "复核上游 " + ",".join(sorted(set(blocked+changed)))
+        elif a["kind"] == "character" and state != "generated" and (issue := view_issue(a)):
+            reason = issue
         elif state != "approved":
             reason = "待自检" if state == "generated" else "待用户确认"
         elif not (a.get("review_note") or "").strip():

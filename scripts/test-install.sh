@@ -60,14 +60,16 @@ if "$repo_root/scripts/install.sh" --codex not-a-skill >/dev/null 2>&1; then
   exit 1
 fi
 
-if "$repo_root/scripts/install.sh" --codex --pack invalid-pack >/dev/null 2>&1; then
-  echo "Expected unknown-pack rejection" >&2
-  exit 1
-fi
+for pack in invalid-pack ip core,ip; do
+  result=0
+  "$repo_root/scripts/install.sh" --codex --dry-run --pack "$pack" >/dev/null 2>&1 || result=$?
+  if [[ "$result" != 2 ]]; then
+    echo "Expected invalid pack '$pack' to exit with status 2, got $result" >&2
+    exit 1
+  fi
+done
 
-"$repo_root/scripts/install.sh" --codex --pack ip >/dev/null
-[[ "$(readlink "$CS_SKILLS_CODEX_DIR/huichang-skill")" == "$repo_root/huichang-skill" ]]
-[[ "$(readlink "$CS_SKILLS_CODEX_DIR/cs-kai-cover")" == "$repo_root/cs-kai-cover" ]]
-[[ "$(readlink "$CS_SKILLS_CODEX_DIR/cs-xiaohuang-skill")" == "$repo_root/cs-xiaohuang-skill" ]]
+"$repo_root/scripts/install.sh" --codex --pack extras >/dev/null
+[[ "$(readlink "$CS_SKILLS_CODEX_DIR/cs-sue-xu")" == "$repo_root/cs-sue-xu" ]]
 
 echo "Installer checks passed: linking, packs, idempotence, uninstall, foreign-link protection, dry-run, validation."

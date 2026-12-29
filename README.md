@@ -4,7 +4,7 @@
 
 **把做过的事留成方法，让 AI 接着把事情做完。**
 
-把陈硕（KAI）在真实项目中沉淀的 **内容写作与口播、舞台级互动 PPT、过审预检、生图与海报、代码视频、真人口播精剪与安全交付** 经验，精简收拢为 **20 个高含金量技能**：默认安装 **14 个通用核心（`core`）**，按需选用 **3 个品牌 IP（`ip`）** 与 **3 个垂直管线与人物顾问（`extras`）**。<br/>
+把陈硕（KAI）在真实项目中沉淀的 **内容写作与口播、舞台级互动 PPT、通用海报与宣传图文包、通用 AIGC 定制视频与安全交付** 经验，精简收拢为 **8 个技能**：默认安装 **7 个通用核心（`core`）**，按需选用 **1 个人物顾问（`extras`）**。<br/>
 带着目标、仓库或素材来，一条命令安装到 **Codex / Claude Code / Antigravity** 或其他支持 `SKILL.md` 的 Agent，直接复用可验证的交付工作流。
 
 [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-111111?style=for-the-badge)](README.md)
@@ -24,15 +24,6 @@
 
 > 🌐 **官网与技能目录**：[CS Skills — 开源 AI Agent 交付工作流](https://aiyouwendu.com/zh/products/cs-skills/) · 由 [有温度AI](https://aiyouwendu.com/zh/) 开源维护。
 
-<div align="center">
-  <img src="assets/chenshuo-skills-cover.png" alt="CS Skills 精简全景架构（14 core + 3 ip + 3 extras）" width="100%" />
-  <p>
-    <sub>
-      🧭 <b>CS Skills 精简全景</b>：当前共 <b>20 个注册技能</b>（默认 <code>core</code> <b>14</b> + <code>--pack ip</code> <b>3</b> + <code>--pack extras</code> <b>3</b>，封面图待重绘更新）；最新历史 Release 包为 <a href="https://github.com/ChenShuo2004/cs-skills/releases/tag/v0.7.0"><b>v0.7.0</b></a>
-    </sub>
-  </p>
-</div>
-
 ### 真实过程演示（点击封面看 1080p 演示成片）
 
 | 🎬 01 · README 专项优化讲解 | 🚀 02 · GitHub 精确提交与远端核验 |
@@ -41,15 +32,15 @@
 
 ## 核心亮点
 
-- **克制精简，只留硬核护城河**：默认只装 **14 个通用核心（`core`）**，每个都带可执行脚本、专属语料或完整交付模板；个人角色资产与重度垂直管线通过 `--pack ip` / `--pack extras` 按需加载，不污染日常上下文。
+- 默认安装 **7 个核心技能**。需要徐霄羽人物顾问时，用 `--pack extras` 单独安装。
 - **跨平台可校验安装，安全备份不覆盖定制**：Node 安装器通用 Windows / macOS / Linux，内容一致自动跳过，有变化先备份到 `.cs-skills-backups/` 再核对 SHA-256，绝不自动下载大模型或运行库。
-- **零能力丢失的合并设计**：`$cs-writer` 已内置个人 IP 口播模式，`$cs-poster` 已内置宣传图文包模式，`$cs-chatcut-video-blueprint` 已合并 ChatCut 策划与零到一指南，`$cs-code-video` 内置暗夜星空与像素解说两套 `presets/`，`$cs-ending-time` 统一覆盖 GitHub 推送核验与部署收尾。
+- `$cs-writer` 已内置个人 IP 口播模式，`$cs-poster` 已内置宣传图文包模式（原 `cs-push`），`$cs-aigc-video` 已融合皮克斯 3D 角色设定模块（原 `huichang-skill`）与企业年会流程，`$cs-ending-time` 统一覆盖 GitHub 推送核验与部署收尾。
 
 ---
 
 ## 安装与分组
 
-### 第一次安装（默认仅装 14 个 `core` 通用核心 · Node.js 22+）
+### 第一次安装（默认仅装 7 个 `core` 通用核心 · Node.js 22+）
 
 ```powershell
 git clone https://github.com/ChenShuo2004/cs-skills.git
@@ -58,14 +49,12 @@ node scripts/install-skills.mjs
 node scripts/install-skills.mjs --check
 ```
 
-### 按分组安装（`core` / `ip` / `extras` / `all`）与多宿主同步
+### 按分组安装（`core` / `extras` / `all`）与多宿主同步
 
 ```powershell
 # 查看或同步可选分组（支持逗号组合）
-node scripts/install-skills.mjs --pack ip --update          # 仅装 3 个品牌角色 IP
-node scripts/install-skills.mjs --pack extras --update      # 仅装 3 个垂直视频管线与人物顾问
-node scripts/install-skills.mjs --pack core,ip --update     # 核心 + 品牌 IP（17 个）
-node scripts/install-skills.mjs --pack all --update         # 全部 20 个技能
+node scripts/install-skills.mjs --pack extras --update      # 仅装 1 个人物顾问
+node scripts/install-skills.mjs --pack all --update         # 全部 8 个技能
 
 # 只安装指定几个技能（先 --dry-run 预览）
 node scripts/install-skills.mjs --dry-run cs-run cs-ppt cs-writer cs-poster
@@ -80,7 +69,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 ```
 
 > [!TIP]
-> - 已有 Bash 环境也可使用 `./scripts/install.sh --codex`（默认 `core`）、`--pack ip` / `--pack all`、`--both` 或 `--all` 创建软链接随 `git pull` 更新。
+> - 已有 Bash 环境也可使用 `./scripts/install.sh --codex`（默认 `core`）、`--pack extras` / `--pack all`、`--both` 或 `--all` 创建软链接随 `git pull` 更新。
 > - **安装完成后请打开新会话检查技能列表**：Codex 总入口显示名为 `cs-skills`，调用名为 `$cs-run`；只装 `cs-run` 不会自动安装下游技能。
 
 ---
@@ -89,41 +78,24 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 
 知道要什么就直接调用对应技能；跨领域或还不清楚入口时用 `$cs-run`。名称、分组与数量以 [注册表](tests/fixtures/skill-registry.json) 为准，详细边界与历史合并清单见 [技能清单](docs/skill-inventory.md)。
 
-### 核心包 `core`（默认安装 · 14 个）
+### 核心包 `core`（默认安装 · 7 个）
 
 | 你想完成什么 | 使用哪个 Skill | 交付什么 |
 | --- | --- | --- |
 | 从目标选择路径、串联多个阶段（含执行复位） | [$cs-run](cs-run/SKILL.md) | 匹配的工作流、产物与验证结果 |
 | 写文章、复盘、X 帖子、改稿，或 60–90 秒个人 IP 口播 | [$cs-writer](cs-writer/SKILL.md) | 保留真实事实与判断的成稿 / 可录口播稿与演绎标注 |
 | 制作路演互动 PPT、档案手册与带备注 `.pptx`/`.pdf`/`.mp4` | [$cs-ppt](cs-ppt/SKILL.md) | 视口质检通过的 16:9 互动页、离线单文件、带讲稿 `.pptx` 与 PDF |
-| 预检稿件/成片发布风险、分析卡审与修改后复查 | [$cs-guoshen](cs-guoshen/SKILL.md) | 分平台依据、真实定位与最小修改清单 |
 | 下载视频链接并统一归档 | [$cs-video-download](cs-video-download/SKILL.md) | 已验证 MP4 与来源记录，默认 ~/Downloads/Videdown |
-| 使用 Codex 内置生图，或接入 Claude 本地 MCP | [$cs-codex-image](cs-codex-image/SKILL.md) | 真实 PNG、参考图编辑与可检查的本地 MCP |
 | 设计海报、社媒组图、封面，或风格化宣传图文包 | [$cs-poster](cs-poster/SKILL.md) | 实际 PNG、设计配方、源文件及可选标题/正文/标签文案包，含 10 种可选封面构图，宣传封面统一字形、自由排版 |
-| 做通用 AIGC 定制视频（人物传记、公域获客、企业年会等） | [$cs-aigc-video](cs-aigc-video/SKILL.md) | 通用内核 `core` + `packs/`（biography / leadgen / gala）、MAGI-2 9+1 提示词、传记对轨、逐镜预演与分版 PDF |
-| 制作代码动画、KAI 教程、Vibe 科普，及暗夜/像素预设 | [$cs-code-video](cs-code-video/SKILL.md) | 风格卡、分镜、样片、可重渲视频与 `presets/` 预设 |
-| 用最终口播做角色 A/B-roll 叙事片 | [$cs-code-story-video](cs-code-story-video/SKILL.md) | Remotion 工程、样片、全片与双比例封面 |
-| 真人竖屏口播按字剪气口与人后大字/圆窗关系图包装 | [$cs-talking-head-pack](cs-talking-head-pack/SKILL.md) | 波谷精剪 EDL、`phrase-timeline.json`、9:16 Remotion 成片与封面 |
-| 把真实网页拍成产品演示宣传片 | [$cs-web-promo-film](cs-web-promo-film/SKILL.md) | 页面采集、Remotion 工程与 MP4 |
-| 大改前保存可恢复本地版本回退点 | [$cs-checkpoint-version](cs-checkpoint-version/SKILL.md) | 本地 checkpoint 与恢复核对 |
+| 做通用 AIGC 定制视频与皮克斯 3D 角色设定（人物传记、公域获客、企业年会等） | [$cs-aigc-video](cs-aigc-video/SKILL.md) | 通用内核 `core`（含内置皮克斯 3D 风格模块）+ `packs/`（biography / leadgen / gala）、MAGI-2 9+1 提示词、传记对轨、逐镜预演与分版 PDF |
 | 验证、GitHub 精确提交/推送/PR 与应用部署收尾 | [$cs-ending-time](cs-ending-time/SKILL.md) | 精确提交、远端 SHA、PR 与已授权的实际部署核验 |
 
-原 cs-nh-skill 已并入默认安装的 cs-aigc-video。年会获客用 leadgen，预告与定制手册用 gala。见[年会交付指南](cs-aigc-video/packs/gala/delivery.md)。
+原 `cs-nh-skill` 与 `huichang-skill` 均已并入默认安装的 `cs-aigc-video`。年会获客用 `leadgen`，预告与定制手册用 `gala`，见[年会交付指南](cs-aigc-video/packs/gala/delivery.md)。
 
-### 可选包 `ip`（`--pack ip` · 3 个 · 个人品牌角色与固定画风）
-
-| 你想完成什么 | 使用哪个 Skill | 交付什么 |
-| --- | --- | --- |
-| 做 KAI 固定角色的文章封面 | [$cs-kai-cover](cs-kai-cover/SKILL.md) | 标题清晰的 5:2 PNG 与无字背景 |
-| 延展小黄 IP、给中文文章配图 | [$cs-xiaohuang-skill](cs-xiaohuang-skill/SKILL.md) | 角色资产、配图规划与正文插画 |
-| 设计有记忆点的会长皮克斯 3D 角色、三视图与场景 | [$huichang-skill](huichang-skill/SKILL.md) | 主剪影设定图、三视图与统一风格图片 |
-
-### 可选包 `extras`（`--pack extras` · 3 个 · 重度垂直管线与人物顾问）
+### 可选包 `extras`（`--pack extras` · 1 个 · 人物思维顾问）
 
 | 你想完成什么 | 使用哪个 Skill | 交付什么 |
 | --- | --- | --- |
-| 做电商视频对标、九宫格和生成包 | [$cs-auto-videl](cs-auto-videl/SKILL.md) | 分镜图、首帧与平台生成提示词 |
-| 做数字人产品介绍视频 | [$cs-digital-human-product-video-pipeline](cs-digital-human-product-video-pipeline/SKILL.md) | 环境预检、可审批样片与成片 QA |
 | 用徐霄羽（硅谷徐博士）公开材料视角讨论创业、数据壁垒、融资与职业选择 | [$cs-sue-xu](cs-sue-xu/SKILL.md) | 区分本人观点、机构策略与框架推断的判断结论、证据归因及下一步行动 |
 
 > **共享时间表规范**：原 `cs-narration-phrase-timeline` 已降级为仓库共享契约 [docs/phrase-timeline-schema.md](docs/phrase-timeline-schema.md)。完整合并与精简记录见 [CHANGELOG.md](CHANGELOG.md)。
@@ -136,6 +108,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 
 | 当前任务 | 工作方式 | 参考资料 |
 |---|---|---|
+| 角色定妆与视图复核 | 先确认人物或物种，再逐格核对方向、身份、结构与排版。换图后重新审核当前版本。 | [角色视图规范](cs-aigc-video/core/references/character-views.md) · [S1–S6 画风](cs-aigc-video/core/references/style-matrix.md) |
 | 生成前核对角色 | 按出镜顺序继承服装、声线、站位和左右手持物，标出未交代的变化与台词归属冲突。 | [角色档案示例](cs-aigc-video/core/templates/character-memory.json) · [跨镜记忆](cs-aigc-video/core/references/character-memory.md) |
 | 修订视频提示词 | 对照分镜、资产和台词账本检查风险，另存修复候选，保留原稿。 | [预检与修复](cs-aigc-video/core/references/video-stability.md) |
 | 审片与返修 | 使用 FFmpeg 和 ffprobe 解码、逐镜取帧并截取带声回放。新版可继承问题单，逐项记录复核结果。 | [审片操作](cs-aigc-video/core/references/film-review.md) · [返修单](cs-aigc-video/core/templates/film-issue.json) |
@@ -168,25 +141,10 @@ $cs-run 用这段真实经历先用 $cs-writer 写一条 60–90 秒个人 IP �
 $cs-poster 参考这张风格图，为我们的产品做 4 张 3:4 宣传组图，并配套可直接复制的推荐标题、正文和标签，先保存到本地，不要发布。
 ```
 
-**真人竖屏口播精剪包装 + 发布前过审预检：**
-
-```text
-$cs-run 用 $cs-talking-head-pack 对这条竖屏口播原片按字波谷剪气口并做 9:16 Remotion 包装，完成后用 $cs-guoshen 检查小红书和抖音的发布风险。
-```
-
-**安全快照 → 修改 → GitHub 精确推送：**
-
-```text
-$cs-run 先用 $cs-checkpoint-version 保存回退点，完成本次修改并验证后，用 $cs-ending-time 精确提交、推送并核验远端 SHA。
-```
-
----
-
 ## 真实演示
 
 - [README 优化讲解 MP4](assets/demos/readme-optimization/demo-v2.mp4) · [口播与复现说明](assets/demos/readme-optimization/VO.md)
 - [GitHub 推送录屏 MP4](assets/demos/cs-github-push-demo.mp4) · [口播与分镜](assets/demos/cs-github-push-script.md)
-- [小黄 IP 与正文配图展示](cs-xiaohuang-skill/README.md)
 
 ---
 
@@ -202,12 +160,11 @@ $cs-run 先用 $cs-checkpoint-version 保存回退点，完成本次修改并验
 
 | 阶段 | 需要什么 |
 | --- | --- |
-| **写作、蓝图、快照与 Git/部署收尾** | 宿主 Agent 和当前任务需要的搜索、浏览器或 CLI |
-| **Codex 内置生图与 Claude 接入** | 支持内置图片工具的 Codex、ChatGPT 登录；MCP 桥接需 Node 22+ / npm |
-| **海报与品牌 IP 图像生成** | 已配置的宿主图像工具或设计软件 |
+| **写作、蓝图与 Git/部署收尾** | 宿主 Agent 和当前任务需要的搜索、浏览器或 CLI |
+| **海报与角色设定** | 已配置的宿主图像工具或设计软件，出图需另行授权 |
 | **中文音频对齐（可选 WhisperX）** | 可选 Whisper large-v3 + 中文 wav2vec2，共约 4.37 GB |
-| **代码视频与预设渲染** | Node / Python、浏览器 / Playwright、Remotion 或 FFmpeg；渲染本身不下载模型 |
-| **数字人与 TTS（`extras`）** | 实际 ComfyUI 工作流、Fish/TTS 配置或用户原声 |
+| **PPT 演示与导出** | 按输出格式使用浏览器、Playwright、python-pptx、Pillow 或 FFmpeg |
+| **视频下载、预演与审片** | 按任务使用 Python、下载工具、Pillow、FFmpeg 和 ffprobe |
 
 [模型注册表](models/registry.json)记录固定版本、官方大小与哈希，[依赖说明](docs/model-dependencies.md)提供缓存复用方法（Python 3.12+）：
 
@@ -227,14 +184,13 @@ python3 scripts/models.py download --profile whisperx-zh
 
 ```powershell
 node scripts/validate-skills.mjs
-python3 -m pip install -r cs-guoshen/requirements-dev.txt
 node scripts/run-regression.mjs
 ./scripts/test-install.sh
 node scripts/install-skills.mjs --check
 python3 scripts/package-release.py
 ```
 
-回归需要 Node.js 22+ 与 Python 3.12+（多版本 Python 可通过 `CS_SKILLS_PYTHON` 指定）。结构与脚本通过不等于新会话模型行为已通过，[行为验收](docs/evals/README.md)单独记录。
+回归需要 Node.js 22+ 与 Python 3.12+（多版本 Python 可通过 `CS_SKILLS_PYTHON` 指定）。分镜预演测试还会用到 Pillow、FFmpeg 和 ffprobe。结构与脚本通过不等于新会话模型行为已通过，[行为验收](docs/evals/README.md)单独记录。
 
 ---
 
@@ -248,16 +204,16 @@ python3 scripts/package-release.py
 </details>
 
 <details>
-<summary><b>2. 为什么默认只装 14 个技能？以前的技能去哪了？</b></summary>
+<summary><b>2. 为什么默认只装 7 个技能？以前的技能去哪了？</b></summary>
 
-为了避免日常对话上下文臃肿，默认只安装 14 个通用硬核 `core` 技能。个人角色（`cs-kai-cover` / `cs-xiaohuang-skill` / `huichang-skill`）通过 `--pack ip` 安装，重度垂直管线与人物顾问（`cs-auto-videl` / `cs-digital-human-product-video-pipeline` / `cs-sue-xu`）通过 `--pack extras` 安装；其余重复入口（如 `cs-github-push`、`cs-chatcut`、`cs-push`、`cs-personal-ip-script`、`cs-knowledge-film`、`cs-pixel-explainer`）均已合并进对应核心技能。
+默认安装 7 个常用技能，人物顾问（`cs-sue-xu`）通过 `--pack extras` 安装；原 `huichang-skill` 已融进 `cs-aigc-video`，`cs-push` 已融进 `cs-poster`，`cs-github-push` 已融进 `cs-ending-time`，其余低频或独立管线已移出主库。
 
 </details>
 
 <details>
 <summary><b>3. Claude Code 或 Antigravity 可以使用吗？</b></summary>
 
-可以。运行 `node scripts/install-skills.mjs --all-hosts --update` 或 `--target "$HOME/.claude/skills"` 即可同步；配合 `--pack all` 可一次安装全部 20 个技能。
+可以。运行 `node scripts/install-skills.mjs --all-hosts --update` 或 `--target "$HOME/.claude/skills"` 即可同步；配合 `--pack all` 可一次安装全部 8 个技能。
 
 </details>
 

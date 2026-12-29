@@ -10,6 +10,7 @@ dist/
 build/
 coverage/
 output/
+/outputs/
 .cache/
 # Model weights and download caches stay local; publish manifests instead.
 models--*/
@@ -24,6 +25,9 @@ models/**/*.msgpack
 .next/
 .turbo/
 .codex-checkpoints/
+.alma-snapshots/
+local-prefs.json
+business-rules.json
 
 *.log
 *.tmp

@@ -1,9 +1,8 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "packs": {
-    "core": "默认安装的 14 个硬核通用交付工作流（含脚本、语料或完整制作模板）",
-    "ip": "可选的 3 个个人品牌角色与固定画风技能（--pack ip）",
-    "extras": "可选的 3 个重度垂直视频管线与人物思维顾问技能（--pack extras）"
+    "core": "默认安装的 7 个硬核通用交付工作流（含脚本、语料或完整制作模板）",
+    "extras": "可选的 1 个人物思维顾问技能（--pack extras）"
   },
   "skills": [
     {
@@ -25,20 +24,8 @@
       "releaseLevel": "script-regression"
     },
     {
-      "name": "cs-guoshen",
-      "displayName": "CS 过审预检",
-      "pack": "core",
-      "releaseLevel": "script-regression"
-    },
-    {
       "name": "cs-video-download",
       "displayName": "CS 视频下载",
-      "pack": "core",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-codex-image",
-      "displayName": "CS Codex 内置生图",
       "pack": "core",
       "releaseLevel": "script-regression"
     },
@@ -55,69 +42,9 @@
       "releaseLevel": "script-regression"
     },
     {
-      "name": "cs-code-video",
-      "displayName": "CS 代码视频",
-      "pack": "core",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-code-story-video",
-      "displayName": "CS 代码叙事视频",
-      "pack": "core",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-talking-head-pack",
-      "displayName": "CS 真人口播精剪与竖屏包装",
-      "pack": "core",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-web-promo-film",
-      "displayName": "CS 网页宣传片",
-      "pack": "core",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-checkpoint-version",
-      "displayName": "CS Checkpoint Version",
-      "pack": "core",
-      "releaseLevel": "script-regression"
-    },
-    {
       "name": "cs-ending-time",
       "displayName": "CS Ending Time",
       "pack": "core",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "cs-kai-cover",
-      "displayName": "CS KAI 文章封面",
-      "pack": "ip",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-xiaohuang-skill",
-      "displayName": "CS 小黄 IP 与正文配图",
-      "pack": "ip",
-      "releaseLevel": "core"
-    },
-    {
-      "name": "huichang-skill",
-      "displayName": "Huichang 皮克斯 3D 风格生图",
-      "pack": "ip",
-      "releaseLevel": "contract"
-    },
-    {
-      "name": "cs-auto-videl",
-      "displayName": "CS Auto Videl",
-      "pack": "extras",
-      "releaseLevel": "script-regression"
-    },
-    {
-      "name": "cs-digital-human-product-video-pipeline",
-      "displayName": "CS 数字人产品视频流水线",
-      "pack": "extras",
       "releaseLevel": "core"
     },
     {

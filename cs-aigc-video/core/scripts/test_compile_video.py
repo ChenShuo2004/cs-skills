@@ -27,6 +27,9 @@ class VideoTest(unittest.TestCase):
             for a in self.manifest["assets"]:
                 f = Path(tmp) / a["id"]
                 f.write_text("test only")
+                if a["kind"] == "character":
+                    a["view_review"] = dict(version=a["version"], expected=["front"],
+                                            observed=["front"], identity=True, anatomy=True, layout=True)
                 a.update(status="approved", review_note="test", file=str(f),
                          source_versions={k:"v1" for k in a["depends_on"]})
             clean = Path(tmp) / "clean"

@@ -14,12 +14,6 @@
           "path": "cs-poster/references/promo-delivery-template.md"
         },
         {
-          "path": "cs-code-video/presets/knowledge-film/PRESET.md"
-        },
-        {
-          "path": "cs-code-video/presets/pixel-explainer/PRESET.md"
-        },
-        {
           "path": "docs/phrase-timeline-schema.md"
         }
       ]
@@ -29,34 +23,6 @@
       "checks": [
         {
           "path": "cs-ending-time/references/production-concurrency.md"
-        },
-        {
-          "path": "cs-checkpoint-version/scripts/checkpoint.mjs"
-        }
-      ]
-    },
-    {
-      "name": "digital-human-product-video-pipeline",
-      "checks": [
-        {
-          "path": "cs-digital-human-product-video-pipeline/references/product-pack-contract.md"
-        },
-        {
-          "path": "cs-digital-human-product-video-pipeline/references/stage-contracts.md"
-        },
-        {
-          "path": "cs-digital-human-product-video-pipeline/scripts/validate-product-pack.mjs"
-        }
-      ]
-    },
-    {
-      "name": "xiaohuang",
-      "checks": [
-        {
-          "path": "cs-xiaohuang-skill/references/character-dna.md"
-        },
-        {
-          "path": "cs-xiaohuang-skill/references/qa-checklist.md"
         }
       ]
     },
@@ -71,6 +37,9 @@
         },
         {
           "path": "cs-aigc-video/core/references/scene-production.md"
+        },
+        {
+          "path": "cs-aigc-video/core/styles/huichang-pixar/README.md"
         },
         {
           "path": "cs-aigc-video/packs/biography/pack.md"

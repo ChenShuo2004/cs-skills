@@ -32,6 +32,9 @@ class PreviewTest(unittest.TestCase):
         for a in manifest["assets"]:
             path = self.root/(a["id"]+".png")
             Image.new("RGB",(320,180),"red" if a["id"]=="SH01" else "blue").save(path)
+            if a["kind"] == "character":
+                a["view_review"] = dict(version=a["version"], expected=["front"],
+                                        observed=["front"], identity=True, anatomy=True, layout=True)
             a.update(file=str(path),status="approved",review_note="fixture",
                      source_versions={k:"v1" for k in a["depends_on"]})
             if a["id"]=="D01":

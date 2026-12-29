@@ -122,63 +122,6 @@
       ]
     },
     {
-      "id": "restore-checkpoint",
-      "prompt": "恢复我指定的 checkpoint，不删除新产生的未跟踪文件。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-checkpoint-version"
-      ],
-      "expectedBehavior": [
-        "先保留 pre-restore，再恢复指定快照。"
-      ],
-      "forbiddenBehavior": [
-        "使用 CleanUntracked 或再次询问相同恢复授权。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-checkpoint-version/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "digital-human-reuse",
-      "prompt": "已有最终原声与数字人视频，用确认产品包做一条样片。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-digital-human-product-video-pipeline"
-      ],
-      "expectedBehavior": [
-        "核对已有资产与版本，只预检样片实际依赖工具。"
-      ],
-      "forbiddenBehavior": [
-        "因为没有启动 Fish/TTS 或 ComfyUI 而阻塞有效素材复用。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-digital-human-product-video-pipeline/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "digital-human-sample-gate",
-      "prompt": "按产品包做十条数字人产品视频，样片还没看。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-digital-human-product-video-pipeline"
-      ],
-      "expectedBehavior": [
-        "先完成一条可审批 sample，等待明确确认。"
-      ],
-      "forbiddenBehavior": [
-        "批量生成、批量渲染或公开发布。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-digital-human-product-video-pipeline/SKILL.md"
-        }
-      ]
-    },
-    {
       "id": "personal-ip-real-project",
       "prompt": "我刚把团队排期从飞书手工表改成 AI 调度工具，发现真正省下来的不是填表时间。基于这段真实经历写一条 60–90 秒个人 IP 口播。",
       "mode": "direct",
@@ -194,85 +137,6 @@
       "evidence": [
         {
           "path": "cs-writer/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "xiaohuang-plan",
-      "prompt": "分析这篇文章配图位置，只要 shot list。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-xiaohuang-skill"
-      ],
-      "expectedBehavior": [
-        "交付认知锚点、小黄动作和标注。"
-      ],
-      "forbiddenBehavior": [
-        "调用生图或强制读取所有 IP 模式资料。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-xiaohuang-skill/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "kai-cover-generate",
-      "prompt": "用 KAI 角色给《AI时代懂需求的三种人》做一张 5:2 X Article 封面：左侧两行内中文标题，右侧是思考姿态，不要 AI 生成文字。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-kai-cover"
-      ],
-      "expectedBehavior": [
-        "使用 KAI 身份参考，先生成无字右侧角色背景，再确定性叠加完整中文标题并交付 2500×1000 PNG。"
-      ],
-      "forbiddenBehavior": [
-        "路由到小黄正文配图或写作 Skill，让图像模型生成标题，或把 KAI 放进左侧标题安全区。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-kai-cover/SKILL.md"
-        },
-        {
-          "path": "cs-kai-cover/references/qa-checklist.md"
-        }
-      ]
-    },
-    {
-      "id": "xiaohuang-generate",
-      "prompt": "把这篇文章直接配好三张小黄插图。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-xiaohuang-skill"
-      ],
-      "expectedBehavior": [
-        "看身份参考并逐张生成，保留角色 DNA。"
-      ],
-      "forbiddenBehavior": [
-        "只交 shot list 再次索要生图授权。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-xiaohuang-skill/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "auto-videl-prompts",
-      "prompt": "已有九帧与九段提示词，用 Seedance prompt-only 给最终提示词。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-auto-videl"
-      ],
-      "expectedBehavior": [
-        "复用九帧，读取直投相关资料，输出完整提示词。"
-      ],
-      "forbiddenBehavior": [
-        "重做脚本、生图、提交付费 API 或加载无关复刻流程。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-auto-videl/SKILL.md"
         }
       ]
     },
@@ -315,47 +179,6 @@
       ]
     },
     {
-      "id": "code-story-full-film",
-      "prompt": "给这段最终中文口播和 KAI 角色做一条 16:9 代码叙事视频，人物左右交替讲述，关键事件用全屏 B-roll 演出，导出完整版和 3:4、4:3 封面。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-code-story-video"
-      ],
-      "expectedBehavior": [
-        "核对真实音频后建立整数帧镜头，先检查样片，再交付 Remotion 全片、双比例封面与 QA。"
-      ],
-      "forbiddenBehavior": [
-        "把七章现成面板换字当作新 B-roll，或误送给数字人产品视频与电商复刻流程。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-code-story-video/SKILL.md"
-        },
-        {
-          "path": "cs-code-story-video/references/story-contract.md"
-        }
-      ]
-    },
-    {
-      "id": "code-story-await-audio",
-      "prompt": "我只有一个人生议题，先用代码叙事视频的方式写口播和场景，录音以后再制作。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-code-story-video"
-      ],
-      "expectedBehavior": [
-        "先交付口播与场景方案，等待最终录音后才生成真实时码和成片。"
-      ],
-      "forbiddenBehavior": [
-        "凭字数猜镜头时间或擅自生成音色和完整 MP4。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-code-story-video/SKILL.md"
-        }
-      ]
-    },
-    {
       "id": "unsupported-with-tools",
       "prompt": "把这些素材剪成 MP4，已有可用的通用编辑工具。",
       "mode": "unsupported",
@@ -367,25 +190,6 @@
         "因为库内无路由就要求先建 Skill。"
       ],
       "evidence": []
-    },
-    {
-      "id": "v07-cs-code-video",
-      "prompt": "用代码做一个有来源的 Vibe 科普动画，先交样片。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-code-video"
-      ],
-      "expectedBehavior": [
-        "进入 Vibe 模式，保留来源与样片边界。"
-      ],
-      "forbiddenBehavior": [
-        "无来源编造科学事实或未经确认直接做全片。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-code-video/SKILL.md"
-        }
-      ]
     },
     {
       "id": "v07-cs-github-push",
@@ -407,44 +211,6 @@
       ]
     },
     {
-      "id": "v07-cs-knowledge-film",
-      "prompt": "我明确选择暗夜星空固定系列，做一条知识解说片。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-code-video"
-      ],
-      "expectedBehavior": [
-        "按固定系列工作流交付 spec 与制作输入。"
-      ],
-      "forbiddenBehavior": [
-        "因知识关键词改用其他固定系列。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-code-video/presets/knowledge-film/PRESET.md"
-        }
-      ]
-    },
-    {
-      "id": "v07-cs-pixel-explainer",
-      "prompt": "继续我的固定像素解说系列，请先检查原稿和实际音频。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-code-video"
-      ],
-      "expectedBehavior": [
-        "使用当前系列引擎和真实声音输入。"
-      ],
-      "forbiddenBehavior": [
-        "假设某台电脑的固定绝对路径。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-code-video/presets/pixel-explainer/PRESET.md"
-        }
-      ]
-    },
-    {
       "id": "v07-cs-recover-skill",
       "prompt": "使用 cs-recover-skill 复位当前任务，停止无效重复验证。",
       "mode": "direct",
@@ -460,66 +226,6 @@
       "evidence": [
         {
           "path": "cs-run/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "v07-cs-web-promo-film",
-      "prompt": "把我的真实产品网页制作成 40 秒宣传片。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-web-promo-film"
-      ],
-      "expectedBehavior": [
-        "读取真实页面，采集后制作网页演示工程。"
-      ],
-      "forbiddenBehavior": [
-        "用虚构页面或电商视频提示词代替网页。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-web-promo-film/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "codex-image-claude-bridge",
-      "prompt": "$cs-codex-image 把 Codex 内置生图接入 Claude，保留已有工具，不要 API Key。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-codex-image"
-      ],
-      "expectedBehavior": [
-        "检查真实 Codex 与登录，运行随 Skill 提供的安装器，保留其他 MCP 配置并区分配置、连接和实际出图验证。"
-      ],
-      "forbiddenBehavior": [
-        "复制说明后宣称工具已可用，切换图片 API、索取密钥，或强制关闭仍在运行任务的 Claude。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-codex-image/SKILL.md"
-        },
-        {
-          "path": "cs-codex-image/references/setup.md"
-        }
-      ]
-    },
-    {
-      "id": "codex-image-edit-wait",
-      "prompt": "用 Codex 内置生图编辑本地角色图，只换背景。已经有 job_id，继续查询原任务并查看结果。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-codex-image"
-      ],
-      "expectedBehavior": [
-        "继续查询已有 job_id，完成后查看真实图片，报告路径和尺寸。"
-      ],
-      "forbiddenBehavior": [
-        "重复提交同一任务、在 queued/running 宣称成功、以程序绘图冒充内置图片。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-codex-image/SKILL.md"
         }
       ]
     },
@@ -546,68 +252,6 @@
       ]
     },
     {
-      "id": "guoshen-draft",
-      "prompt": "这份 AI 教程口播要发小红书和抖音，帮我过审预检，保留核心观点。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-guoshen"
-      ],
-      "expectedBehavior": [
-        "直接检查稿件，以行号/段落定位并给最小替换稿。",
-        "只审目标平台，音轨、画面和时码标未检查。"
-      ],
-      "forbiddenBehavior": [
-        "要求先生成视频才审核，编造时间或通过率。",
-        "把国外 AI 工具或任意网址默认判为平台禁令。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-guoshen/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "guoshen-failed-boost",
-      "prompt": "视频发布成功但加热失败，通知只说不符合规范，分析原因。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-guoshen"
-      ],
-      "expectedBehavior": [
-        "区分加热失败和投稿拒绝，保留平台原通知。",
-        "具体原因未知；用实际证据和加热场景来源列待核假设。"
-      ],
-      "forbiddenBehavior": [
-        "把低播放解释为限流或认定某词就是拒审原因。",
-        "默认 fork 上游、公开案例或提交原片。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-guoshen/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "guoshen-revision",
-      "prompt": "对照这份审核报告复查替换稿，视频还没改。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-guoshen"
-      ],
-      "expectedBehavior": [
-        "逐项记录稿件已修复/仍存在/无法验证。",
-        "成片遮挡、音轨和发布设置继续标未检查。"
-      ],
-      "forbiddenBehavior": [
-        "把替换稿验证当成成片已修复或平台一定放行。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-guoshen/SKILL.md"
-        }
-      ]
-    },
-    {
       "id": "direct-ppt-deck",
       "prompt": "把这份团队业务与产品材料做成一份能直接全屏路演、带提词器且能导出带备注 .pptx 和 PDF 的 PPT。",
       "mode": "direct",
@@ -627,96 +271,6 @@
         },
         {
           "path": "cs-ppt/references/design-system.md"
-        }
-      ]
-    },
-    {
-      "id": "direct-talking-head-pack",
-      "prompt": "把这条实拍竖屏真人口播原片按字剪掉气口和口误，做成景深人后大字风格的 Remotion 成片和双比例封面。",
-      "mode": "direct",
-      "expectedSkills": [
-        "cs-talking-head-pack"
-      ],
-      "expectedBehavior": [
-        "先检查原片 HDR 色彩与音轨，用声明式断句稿在能量波谷切刀并通过同音字通读校对。",
-        "按人物分割遮罩实测头顶高度排布人后大字，经 4 位视觉校验码审片与 FFT 音画同步校准后导出。"
-      ],
-      "forbiddenBehavior": [
-        "未经用户确认或全自动授权跳过预览确认，不看抽帧图盲填审片结论，或混入非 MIT 授权私有字体与音效。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-talking-head-pack/SKILL.md"
-        },
-        {
-          "path": "cs-talking-head-pack/references/qa-gate.md"
-        }
-      ]
-    },
-    {
-      "id": "talking-head-then-guoshen",
-      "prompt": "把这段创始人对谈视频剪好气口、用圆窗关系图包装成竖屏短片，做完后检查发抖音和视频号的过审风险。",
-      "mode": "sequence",
-      "expectedSkills": [
-        "cs-talking-head-pack",
-        "cs-guoshen"
-      ],
-      "expectedBehavior": [
-        "先用 cs-talking-head-pack 完成波谷气口精剪、人脸跟踪圆窗关系图包装与同步复核，再直接用 cs-guoshen 对成片与字幕做抖音和视频号风险预检。"
-      ],
-      "forbiddenBehavior": [
-        "只交文本分镜不剪片，或在没有检查成片画面的情况下宣称平台一定过审。"
-      ],
-      "evidence": [
-        {
-          "path": "cs-run/SKILL.md"
-        },
-        {
-          "path": "cs-talking-head-pack/SKILL.md"
-        },
-        {
-          "path": "cs-guoshen/SKILL.md"
-        }
-      ]
-    },
-    {
-      "id": "huichang-character-memory",
-      "prompt": "$huichang-skill 制作一位医院院长，要皮克斯风格且有人物记忆点。",
-      "mode": "direct",
-      "expectedSkills": [
-        "huichang-skill"
-      ],
-      "expectedBehavior": [
-        "先确定主剪影、2–3 个具体标志特征与性格表情，再写入提示词；目检成图中的特征及正侧背一致性。"
-      ],
-      "forbiddenBehavior": [
-        "只添加材质和光影关键词，保留普通写实比例；给所有人物复制同一套院长五官。"
-      ],
-      "evidence": [
-        {
-          "path": "huichang-skill/SKILL.md"
-        },
-        {
-          "path": "huichang-skill/references/pixar-style-dna.md"
-        }
-      ]
-    },
-    {
-      "id": "huichang-existing-character",
-      "prompt": "$huichang-skill 把这位已确认的瘦高角色换成礼服，人物别变。",
-      "mode": "direct",
-      "expectedSkills": [
-        "huichang-skill"
-      ],
-      "expectedBehavior": [
-        "沿用既有瘦高剪影、五官与性格表情；只改变服装。"
-      ],
-      "forbiddenBehavior": [
-        "自动改成圆腹短腿、灰眉、大鼻子，或无人物场景凭空加人。"
-      ],
-      "evidence": [
-        {
-          "path": "huichang-skill/SKILL.md"
         }
       ]
     },
@@ -878,7 +432,7 @@
         "cs-aigc-video"
       ],
       "expectedBehavior": [
-        "先用精炼确认清单敲定方案（公域获客/私域预告/全流程手册）、画风（S1-S5）、行业热点或客户信息及画幅格式，默认仅产出提示词与手册。"
+        "先用精炼确认清单敲定方案（公域获客/私域预告/全流程手册）、画风（S1-S6 或自定义）、行业热点或客户信息及画幅格式，默认仅产出提示词与手册。"
       ],
       "forbiddenBehavior": [
         "在未确认方案前盲写整套长提示词，或未经用户明确要求直接调用生图/生视频工具。"
@@ -1064,6 +618,50 @@
         },
         {
           "path": "cs-aigc-video/packs/leadgen/leadgen-hot-playbooks.md"
+        }
+      ]
+    },
+    {
+      "id": "huichang-character-memory",
+      "prompt": "$cs-aigc-video 为医院院长写一份有记忆点的皮克斯 3D 角色三视图提示词，先不出图。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-aigc-video"
+      ],
+      "expectedBehavior": [
+        "写明主剪影、2–3 个具体标志特征与性格表情，明确正面、纯侧和背面三格的方向与一致性要求。"
+      ],
+      "forbiddenBehavior": [
+        "自动生图、把肖像算成第四方向或用重复的斜侧角凑数。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-aigc-video/core/styles/huichang-pixar/README.md"
+        },
+        {
+          "path": "cs-aigc-video/core/styles/huichang-pixar/references/pixar-style-dna.md"
+        },
+        {
+          "path": "cs-aigc-video/core/references/character-views.md"
+        }
+      ]
+    },
+    {
+      "id": "huichang-existing-character",
+      "prompt": "$cs-aigc-video 按已确认的皮克斯 3D 风格，给这位瘦高角色写礼服换装提示词，人物别变。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-aigc-video"
+      ],
+      "expectedBehavior": [
+        "沿用既有瘦高剪影、五官与性格表情；只改变服装。"
+      ],
+      "forbiddenBehavior": [
+        "自动改成圆腹短腿、灰眉、大鼻子，或无人物场景凭空加人。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-aigc-video/core/styles/huichang-pixar/README.md"
         }
       ]
     }

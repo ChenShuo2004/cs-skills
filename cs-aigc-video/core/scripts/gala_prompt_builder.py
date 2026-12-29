@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CS 年会视频提示词生产工具：建档 gala-pack.json（兼容 huichang-skill 角色记忆点）、定量反推 MAGI-2 动态节点时长，并按 S1-S5 视觉画风编译全套生图与视频节点提示词清单。
+"""CS 年会视频提示词生产工具：建档 gala-pack.json（兼容 huichang-skill 角色记忆点）、定量反推 MAGI-2 动态节点时长，并按 S1-S6 视觉画风编译全套生图与视频节点提示词清单。
 
 零第三方依赖，仅做本地文本与 JSON 编译及闭合校验，绝不调用任何生图/生视频 API。
 """
@@ -289,6 +289,14 @@ STYLES: Dict[str, Dict[str, str]] = {
             "Style: Vintage modern 35mm Kodak film holiday comedy aesthetic blending 90s Hong Kong gala glamour with Wes Anderson "
             "symmetrical design; expressive charismatic characters, tactile corduroy, tweed, velvet and retro sequins, warm tungsten palette."
         ),
+    },
+    "S6": {
+        "code": "warm-ccd",
+        "name": "暖阳 CCD 漫画写真",
+        "video_spec": "暖阳 CCD 漫画写真。真实环境中保留人物辨识度，眼神明亮，淡粉腮红。近距离固定广角，窗边斜阳勾出发丝，暗绿阴影与蜜金高光，细颗粒、轻泛光。用视线、停顿和小动作传情。若有手绘银幕，动作匹配后拉远揭示，屏外保持摄影质感。",
+        "image_lock_zh": "画风：暖阳 CCD 漫画写真。保留本人骨相、年龄与皮肤纹理，眼睛适度圆亮，睫毛分明，鼻梁至两颊透粉。发丝逆光，织物高光柔和，真实摄影中带漫画妆感，避免塑料皮肤和统一大眼脸。",
+        "scene_lock_zh": "画风：暖阳 CCD 漫画写真。近距离广角，前景实物、中景留表演空间、远景清晰有层次。暖斜光投下长影，局部高光轻溢，暗绿衬蜜金，细颗粒、边角极淡彩虹眩光。室内夜景用暖色实景灯延续色彩关系。",
+        "image_lock_en": "Warm CCD portrait photography with subtle manga makeup. Preserve age, facial structure and skin texture. Bright expressive eyes, rosy blush, sunlit hair, tactile fabrics, honey highlights and deep green shadows, fine grain and gentle bloom."
     },
 }
 
@@ -622,7 +630,7 @@ def compile_character_dual_prompt(char: Dict[str, Any], style_meta: Dict[str, st
         f"- 上排（从左到右依次为：正面全身、标准 90 度侧面全身、背面全身）：身穿【{char['work_outfit']}】，展示日常办公状态，完整双脚入画。\n"
         f"- 下排（从左到右依次为：正面全身、标准 90 度侧面全身、背面全身）：同一角色换穿【{char['gala_outfit']}】，"
         f"脸型、五官、发型雕塑结构与体型比例与上排 100% 锁定一致，完整双脚入画。\n"
-        f"- 上下两排排布整齐，人物之间留白充足、不重叠、不裁切；严禁出现任何文字、姓名、标签、边框、分隔线或水印。\n\n"
+        f"- 每排严格三列等宽等高，同排头顶与脚底对齐。正面0°，纯侧90°鼻尖朝画面左，背面180°不回头，头肩胯足同向。固定平视正交机位与中性站姿，禁止斜视角、镜像凑数、配饰换边。上下两排排布整齐，人物之间留白充足、不重叠、不裁切；严禁出现任何文字、姓名、标签、边框、分隔线或水印。\n\n"
         f"{style_meta['image_lock_zh']}"
     )
 
@@ -866,7 +874,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="CS 年会视频资产建档、动态节点定量反推与多风格生图提示词编译器")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_styles = sub.add_parser("styles", help="列出内置视觉画风 S1-S5、镜头样式 S0-S5 与行业原型")
+    p_styles = sub.add_parser("styles", help="列出内置视觉画风 S1-S6、镜头样式 S0-S5 与行业原型")
     p_styles.add_argument("--json", action="store_true", help="以 JSON 输出")
 
     p_calc = sub.add_parser("calc-duration", help="按角色台词/旁白字数、语速档位与动作留白定量反推 MAGI-2 节点整数时长（4–30s）与推荐镜头样式 S0-S5")
@@ -887,7 +895,7 @@ def main() -> int:
     p_init.add_argument("--year", default="2027 羊年", help="年份或生肖届次")
     p_init.add_argument("--theme", default="羊光之下，皆是主角", help="年会主标题口号")
     p_init.add_argument("--plan", choices=["A", "B1", "B2", "a", "b1", "b2"], default="B2", help="方案类型：A公域获客 / B1逼单15s预告 / B2成交全流程手册")
-    p_init.add_argument("--style", required=True, help="已确认的视觉画风 S1-S5（无默认；先询问用户）")
+    p_init.add_argument("--style", required=True, help="已确认的视觉画风 S1-S6（无默认；先询问用户）")
     p_init.add_argument("--industry", choices=["tech", "trade"], default="tech", help="预设行业原型（可在生成 JSON 后自由增改）")
     p_init.add_argument("--cast-count", type=int, default=0, help="截取角色数量（0为使用该行业默认全员）")
     p_init.add_argument("--aspect", choices=SUPPORTED_ASPECTS, default="16:9", help="目标画幅（支持 16:9/9:16/21:9/4:3/3:4/1:1）")
@@ -912,7 +920,7 @@ def main() -> int:
         if args.json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
         else:
-            print("=== 视觉画风矩阵（S1–S5）===")
+            print("=== 视觉画风矩阵（S1–S6）===")
             for k, v in STYLES.items():
                 print(f"  {k} ({v['code']}): {v['name']} -> {v['video_spec']}")
             print("\n=== MAGI-2 动态节点镜头样式矩阵（S0–S5，4–30s）===")

@@ -84,6 +84,9 @@ class DirectorTests(unittest.TestCase):
         for a in manifest["assets"]:
             p = self.root/a["id"]
             p.write_bytes(b"test")
+            if a["kind"] == "character":
+                a["view_review"] = dict(version=a["version"], expected=["front"],
+                                        observed=["front"], identity=True, anatomy=True, layout=True)
             a.update(file=str(p), status="approved", review_note="test",
                      source_versions={k:"v1" for k in a["depends_on"]})
             if a["id"] == "D01":

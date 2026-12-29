@@ -6,7 +6,7 @@
 # 0. 定量反推节点整数时长（按角色台词字数、语速档位、错开旁白字数与动作缓冲反推 4–30s 时长与推荐镜头样式 S0-S5）
 python3 {baseDir}/core/scripts/gala_prompt_builder.py calc-duration --dialogue-chars 28 --pace warm --narration-chars 0 --action-sec 12 --buffer-sec 2
 
-# 1. 初始化项目资产 JSON（默认对齐 MAGI-2 4–30s）并按视觉画风 S1-S5 编译生图提示词
+# 1. 初始化项目资产 JSON（默认对齐 MAGI-2 4–30s）并按视觉画风 S1-S6 编译生图提示词
 # 下例仅演示用户已确认 S1 的情况；其他风格替换 --style，不能据此默认选 S1。
 python3 {baseDir}/core/scripts/gala_prompt_builder.py init --project "2027羊光之下" --plan B2 --style S1 --aspect 16:9 --out gala-pack.json
 python3 {baseDir}/core/scripts/gala_prompt_builder.py render-prompts gala-pack.json --out 01-资产与生图提示词清单.md

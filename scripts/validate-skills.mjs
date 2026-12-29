@@ -129,8 +129,6 @@ function validateCoreContracts(coreContracts, registryNames) {
     "routing",
     "engineering-delivery",
     "aigc-video",
-    "digital-human-product-video-pipeline",
-    "xiaohuang",
   ]);
   const actualChains = new Set(coreContracts.contracts.map((contract) => contract.name));
 
@@ -213,7 +211,11 @@ const routeCases = readJson("routing-cases.json");
 
 if (registry && coreContracts && routeCases) {
   const allowedReleaseLevels = new Set(["contract", "core", "script-regression"]);
-  const allowedPacks = new Set(["core", "ip", "extras"]);
+  const allowedPacks = new Set(["core", "extras"]);
+  const declaredPacks = Object.keys(registry.packs ?? {});
+  if (declaredPacks.length !== allowedPacks.size || declaredPacks.some((pack) => !allowedPacks.has(pack))) {
+    errors.push("skill-registry.json: expected core and extras packs");
+  }
   const registryNames = new Set();
   const registryByName = new Map();
 
@@ -226,7 +228,7 @@ if (registry && coreContracts && routeCases) {
       errors.push(`skill-registry.json: ${skill.name} needs displayName and a valid releaseLevel`);
     }
     if (!allowedPacks.has(skill.pack)) {
-      errors.push(`skill-registry.json: ${skill.name} needs a valid pack (core, ip, or extras)`);
+      errors.push(`skill-registry.json: ${skill.name} needs a valid pack (core or extras)`);
     }
     registryNames.add(skill.name);
     registryByName.set(skill.name, skill);
@@ -347,6 +349,9 @@ if (registry && coreContracts && routeCases) {
   for (const skillName of activeDirectories) {
     const skillPath = `${skillName}/SKILL.md`;
     const skillText = readText(skillPath);
+    for (const [, route] of skillText.matchAll(/\$(cs-[a-z0-9-]+)/g)) {
+      if (!registryNames.has(route)) errors.push(`${skillPath}: unknown skill route $${route}`);
+    }
     for (const alias of retiredAliases) {
       if (skillText.includes(alias)) {
         errors.push(`${skillPath}: contains retired route alias ${alias}`);

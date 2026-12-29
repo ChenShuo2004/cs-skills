@@ -15,16 +15,16 @@ requested=()
 
 usage() {
   cat <<'EOF'
-Usage: ./scripts/install.sh (--codex | --claude | --gemini | --both | --all) [--pack core|ip|extras|all] [--dry-run] [--uninstall] [skill ...]
+Usage: ./scripts/install.sh (--codex | --claude | --gemini | --both | --all) [--pack core|extras|all] [--dry-run] [--uninstall] [skill ...]
 
-Without --pack or skill names, installs the default core pack (14 general skills).
-Use --pack ip, --pack extras, --pack core,ip, or --pack all to install optional packs.
+Without --pack or skill names, installs the default core pack (7 general skills).
+Use --pack extras, --pack core,extras, or --pack all to install optional packs.
 Existing files and links from another source are never overwritten.
 
 Examples:
   ./scripts/install.sh --codex
   ./scripts/install.sh --codex --pack all
-  ./scripts/install.sh --codex --pack ip
+  ./scripts/install.sh --codex --pack extras
   ./scripts/install.sh --both cs-run cs-writer
   ./scripts/install.sh --all
   ./scripts/install.sh --claude --dry-run
@@ -45,15 +45,15 @@ while (($#)); do
       ;;
     --pack)
       if (($# < 2)) || [[ "$2" == --* ]]; then
-        echo "--pack requires one of: core, ip, extras, all." >&2
+        echo "--pack requires one of: core, extras, all." >&2
         exit 2
       fi
       IFS=',' read -r -a split_packs <<< "$2"
       for p in "${split_packs[@]}"; do
         [[ -z "$p" ]] && continue
         case "$p" in
-          core|ip|extras|all) packs+=("$p") ;;
-          *) echo "Unknown pack: $p (expected: core, ip, extras, all)." >&2; exit 2 ;;
+          core|extras|all) packs+=("$p") ;;
+          *) echo "Unknown pack: $p (expected: core, extras, all)." >&2; exit 2 ;;
         esac
       done
       shift

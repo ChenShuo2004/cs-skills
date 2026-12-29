@@ -2,37 +2,22 @@
 
 ## 当前状态
 
-CS Skills 当前共 **20 个注册技能**，采用单入口 + 三分组架构（默认安装 `core` 14 个，可选 `--pack ip` 3 个与 `--pack extras` 3 个）：
+主分支以[技能注册表](../tests/fixtures/skill-registry.json)为准。当前版本为 `0.8.0`，共 8 个注册技能。默认安装 `core` 的 7 个技能，`--pack extras` 仅安装人物顾问，`--pack all` 安装全部 8 个。
 
-```text
-用户目标 → cs-run → 按 pack 与阶段选择所需 skill → 验证结果
-```
+## Active Skills
 
-主入口 `$cs-run` 采用显式优先：用户明确调用、需要选择 Skill、需要规划跨域任务或目标无法归类时使用；明确的专项请求直接进入对应 Skill。
+| 分组 | 技能 | 主要职责 |
+| --- | --- | --- |
+| core | `cs-run` | 在目标未明确或需要跨领域协作时选择工作流 |
+| core | `cs-writer` | 写作、改稿和个人 IP 口播 |
+| core | `cs-ppt` | 互动演示、质检与导出 |
+| core | `cs-video-download` | 下载、归档与媒体校验 |
+| core | `cs-poster` | 海报、封面和宣传图文包 |
+| core | `cs-aigc-video` | 角色设定、分镜、提示词、预演和审片 |
+| core | `cs-ending-time` | 验证、精确提交、远端核验与已授权部署 |
+| extras | `cs-sue-xu` | 基于公开资料的创业判断与证据归因 |
 
-## Active Skills（20）
-
-### 核心包 `core`（默认安装 · 14）
-
-- 总入口：`cs-run`（已吸收原 `cs-recover-skill` 执行复位准则）
-- 内容、演示与审查：`cs-writer`（已吸收 `cs-personal-ip-script`）、`cs-ppt`、`cs-guoshen`、`cs-video-download`
-- 图像与海报：`cs-codex-image`、`cs-poster`（已吸收 `cs-push` 宣传图文包模式，内置 10 种可选封面构图方法）
-- 剧本与视频渲染：`cs-chatcut-video-blueprint`（已吸收 `cs-chatcut`）、`cs-code-video`（已吸收 `cs-knowledge-film` / `cs-pixel-explainer` 为 `presets/`）、`cs-code-story-video`、`cs-talking-head-pack`、`cs-web-promo-film`
-- 快照与交付收尾：`cs-checkpoint-version`、`cs-ending-time`（已吸收 `cs-github-push`）
-
-### 可选包 `ip`（`--pack ip` · 3）
-
-- `cs-kai-cover`、`cs-xiaohuang-skill`、`huichang-skill`
-
-### 可选包 `extras`（`--pack extras` · 3）
-
-- `cs-auto-videl`、`cs-digital-human-product-video-pipeline`、`cs-sue-xu`
-
-### 2026-12-09 精简重构说明
-
-- 合并吸收 6 个：`cs-github-push` → `cs-ending-time`；`cs-chatcut` → `cs-chatcut-video-blueprint`；`cs-push` → `cs-poster`；`cs-personal-ip-script` → `cs-writer`；`cs-knowledge-film` / `cs-pixel-explainer` → `cs-code-video/presets/`。
-- 降级 2 个：`cs-narration-phrase-timeline` → `docs/phrase-timeline-schema.md`；`cs-recover-skill` → `cs-run/SKILL.md` 与 `AGENTS.md`。
-- 移出主库 4 个：`cs-ralph-runner`、`cs-search-skill`、`cs-clean-code`、`cs-frontend-design`（由宿主 Agent 直接按证据与最小验证原则执行）。
+明确的专项请求直接交给对应技能。旧版 `ip` 分组已移除，原 `huichang-skill` 的参考图、文档和脚本已并入 [3D 角色设定模块](../cs-aigc-video/core/styles/huichang-pixar/README.md)。其他入口的变更见[技能清单](skill-inventory.md)和[更新日志](../CHANGELOG.md)。
 
 ## 仓库定位
 
@@ -45,85 +30,6 @@ CS Skills 当前共 **20 个注册技能**，采用单入口 + 三分组架构�
 3. 输出是什么？
 4. 核心流程是什么？
 5. 怎么验证完成？
-
-## Active Skills
-
-### 总入口
-
-- `cs-run`
-
-负责读取必要上下文、按需澄清目标、选择每阶段的能力并连续完成已授权任务。
-
-### 写作、调研、演示与发布审查
-
-- `cs-writer`
-- `cs-search-skill`
-- `cs-ppt`
-- `cs-guoshen`
-- `cs-video-download`
-
-覆盖陈硕风格写作与语料方法、有来源的深度研究与决策简报、舞台级互动 PPT 与双栖 `.pptx`/`.pdf`/`.mp4` 交付、多平台发布风险预检与复查，以及在线视频下载与归档。
-
-### 图像与品牌 IP
-
-- `cs-codex-image`：复用 Codex 内置生图，生成 / 编辑图片并接入 Claude 本地 MCP；不绑定聊天模型、不下载权重、不切换 API。
-- `cs-kai-cover`
-- `cs-xiaohuang-skill`
-
-分别覆盖 KAI 固定角色的 5:2 标题优先文章封面，以及小黄 / 有温度品牌 IP 的一致性延展和中文正文配图。
-
-### 视频策划、制作与音频对齐
-
-- `cs-personal-ip-script`
-- `cs-chatcut-video-blueprint`
-- `cs-chatcut`
-- `cs-auto-videl`
-- `cs-code-story-video`
-- `cs-talking-head-pack`
-- `cs-code-video`
-- `cs-web-promo-film`
-- `cs-knowledge-film`
-- `cs-pixel-explainer`
-- `cs-digital-human-product-video-pipeline`
-- `cs-narration-phrase-timeline`
-
-分别覆盖真实项目到个人 IP 实战口播、自媒体剧本与逐图蓝图、ChatCut 上手与策划、电商短视频复刻与生成包、口播驱动的代码叙事视频、通用代码动画与 Vibe 科普片、真实网页产品宣传片、固定暗夜星空/像素解说系列、数字人产品视频的预检到最终验收，以及最终口播的真实短语时间对齐。
-
-### 产品、工程、交付与辅助
-
-- `cs-frontend-design`
-- `cs-clean-code`
-- `cs-ralph-runner`
-- `cs-checkpoint-version`
-- `cs-github-push`
-- `cs-ending-time`
-- `cs-recover-skill`（执行复位辅助项，默认不安装）
-
-覆盖界面设计、工程质量、PRD 执行、跨平台版本回退、精确 GitHub 交付、完整发布/部署收尾与执行校准。
-
-`cs-xiaohuang-skill` 是小黄 / 有温度品牌角色的唯一入口：它能稳定生成、编辑和延展 2D/3D、动作、联名、风格迁移和身份修复资产，也能将中文文章、帖子或方法论中的认知锚点转为小黄轻手绘正文配图；不做 ChatCut 策划、PPT 信息图或复杂架构图。
-
-`cs-kai-cover` 是 KAI 固定角色的 5:2 X / Twitter 文章封面入口：先生成无文字的右侧角色背景，再以确定性排版合成原样中文标题；不做小黄 IP、正文配图、PPT 或通用头像设计。
-
-`cs-chatcut-video-blueprint` 是自媒体剧本与制作蓝图入口：从素材写稿或保留已有稿件，交付视觉约定、逐镜分镜、逐图图片提示词、按需的视频动作提示词及素材清单；保留 ChatCut 蓝图和产品包交接，不依赖项目操作或媒体生成才能完成文本交付。
-
-`cs-code-story-video` 使用真实录音、角色 A-roll 和独立的全屏场景 B-roll 建 Remotion 工程，先做样片并检查后自动导出 16:9 完整片及 3:4/4:3 视频封面；缺音频时停在稿件与场景方案，不伪造精确时码，也不做任意素材自动剪辑。
-
-`cs-personal-ip-script` 将真实项目、经历或现场观察收敛为实战判断型个人 IP 口播，默认 60–90 秒，分离台词与演绎标注，要求可回链的事实锚点；用户要分镜分图提示词时在同一请求内继续交给 `cs-chatcut-video-blueprint`。只要口播不扩展，实际配音、音频对齐与剪辑仍由下游能力负责。
-
-`cs-digital-human-product-video-pipeline` 接收确认后的产品包或蓝图交接，按 plan、sample、batch 预检与编排数字人、产品证据、ChatCut 剪辑、Remotion 包装和成片 QA；用户确认样片前不允许批量或发布。
-
-`cs-narration-phrase-timeline` 将最终旁白音频和实际朗读稿对齐为逐短语的真实毫秒/帧号数据，供字幕、重点词和动态图文使用；不生成配音、不估算时长、不剪辑或渲染 MP4。
-
-## 已退休范围
-
-以下方向已经移出 active library：
-
-- 无口播任意素材的自动混剪与通用时间线编排；数字人产品视频、口播驱动的 16:9 代码叙事视频以及有明确主讲人口播轨的 9:16 真人精剪包装有明确的窄范围例外。
-- 理想车主信息图。
-- Open Design 设计产物。
-
-相关目录保存在工作区外的退休归档中，不参与 skill 发现。
 
 ## 发布标准
 
@@ -138,7 +44,21 @@ CS Skills 当前共 **20 个注册技能**，采用单入口 + 三分组架构�
 7. `node scripts/validate-skills.mjs` 通过；有脚本回归的 skill 同时通过 `node scripts/run-regression.mjs`。
 8. 发布版本使用全新会话完成 `docs/evals/<version>.md` 中的人工验收。
 
-## 版本演进（历史规则以当前 SKILL.md 为准）
+## 维护重点
+
+- 每次增删入口时同步安装分组、模型依赖、路由、文档和测试。用 `./scripts/test-install.sh` 与 `node --test tests/install-skills.test.mjs` 验证两种安装方式。
+- 角色视图检查按资产版本记录计划方向和实测方向。缺记录、版本不匹配或审核失败时，禁止把角色及其下游分镜作为已审核素材使用。
+- [路由案例](../tests/fixtures/routing-cases.json)覆盖每个入口。实际对话中的选路和交付质量按[人工验收说明](evals/README.md)单独记录。
+
+## 历史演进
+
+以下记录按当时版本保留，历史技能和数量不代表当前安装内容。
+
+### 2026-12-09 精简重构说明
+
+- 合并吸收 6 个：`cs-github-push` → `cs-ending-time`；`cs-chatcut` → `cs-chatcut-video-blueprint`；`cs-push` → `cs-poster`；`cs-personal-ip-script` → `cs-writer`；`cs-knowledge-film` / `cs-pixel-explainer` → `cs-code-video/presets/`。
+- 降级 2 个：`cs-narration-phrase-timeline` → `docs/phrase-timeline-schema.md`；`cs-recover-skill` → `cs-run/SKILL.md` 与 `AGENTS.md`。
+- 移出主库 4 个：`cs-ralph-runner`、`cs-search-skill`、`cs-clean-code`、`cs-frontend-design`（由宿主 Agent 直接按证据与最小验证原则执行）。
 
 ### v0.3.0：稳定性与可回归质量体系
 
@@ -167,37 +87,7 @@ CS Skills 当前共 **20 个注册技能**，采用单入口 + 三分组架构�
 - 修正 Ralph no-commit/dry-run 语义、按需工具预检与恢复。
 - 增加递归资源验证和可观察行为案例；详见 docs/evals/v0.6.0.md。
 
-### P0：入口回归
-
-用新会话验证：
-
-- `$cs-run` 能把模糊产品任务路由到正确 skill。
-- `$cs-run` 不会把退休的自动剪辑、理想信息图或 Open Design 任务误路由到其他 skill。
-- `$cs-writer` 能直接完成提纲、文章、改稿和审稿。
-
-### P1：真实任务回归
-
-- `cs-writer`：用真实项目记录生成一篇文章。
-- `cs-frontend-design`：完成一个页面设计和浏览器检查。
-- `cs-clean-code`：对真实改动做小范围质量收尾。
-- `cs-ralph-runner`：从 Markdown PRD 生成 overview；只在要求执行时运行 no-commit build。
-- `cs-auto-videl`：走一条不消耗 API 额度的提示词或 Google Flow 链路。
-- `cs-personal-ip-script`：用真实 AI 创业项目写一条 60–90 秒口播，验证场景、判断、证据、动作和收束齐全，且无编造与强制 CTA。
-- `cs-xiaohuang-skill`：用身份参考图生成 2D、3D 和多形态示例并检查角色 DNA；再用真实文章生成 shot list 和至少一张正文配图，验证小黄参与、留白和非 PPT 感。
-- `cs-kai-cover`：以 KAI 身份参考和真实中文标题生成一张 2500×1000 封面，分别检查无字背景、确定性标题合成、角色身份与 5:2 构图。
-- `cs-chatcut-video-blueprint`：检查完整自媒体剧本包、已有稿件只补提示词、真实录屏缺口、首尾帧连续性和无音频预计时长边界；完整请求不断在口播，点名只要口播时不增加分镜。行为验收用 `tests/fixtures/routing-cases.json` 的 self-media 与个人 IP 交接场景。
-- `cs-code-story-video`：用真实口播与角色制作至少两章代码叙事样片，检查镜头连续、A/B-roll 差异、原声、两种封面与完整解码；缺音频时只保留 draft。
-- `cs-digital-human-product-video-pipeline`：用确认产品包完成真实预检与一条样片；检查事实追溯、无 BGM、PIP 回退、样片审批和导出 QA，缺少本地生成配置时准确停止。
-- `cs-narration-phrase-timeline`：用最终音频与逐字稿生成短语时间表，验证顺序、真实时间边界、覆盖率与无估算回退。
-- `cs-ending-time`：完成验证、提交、推送和部署收尾。
-
-### P2：持续收束
-
-- 新的模糊或跨域需求先进入 `$cs-run`；已经明确属于一个 active Skill 的请求直接进入该 Skill，不新增同义入口。
-- 只有连续出现、边界稳定、输出可验证的任务，才拆成独立 skill。
-- 每次新增 skill 都检查是否可以并入现有 skill。
-
-## v0.7.0 本地与远端统一交付
+### v0.7.0 本地与远端统一交付
 
 保留远端 main 已有能力，补齐本地新增技能；统一注册表、路由、依赖、安装包与中英文 README。
 
@@ -227,37 +117,37 @@ CS Skills 当前共 **20 个注册技能**，采用单入口 + 三分组架构�
 
 新增跨平台 Node 安装器：内容相同跳过，显式更新先备份，安装后 SHA-256 核对。Release 包附逐文件清单与包哈希；本地同步与远端 SHA 分别验收。
 
-## main 新增：Codex 内置生图
+### 历史新增 · Codex 内置生图
 
 `cs-codex-image` 包含可移植 MCP 运行时、备份合并配置的安装器、只读连接检查与显式真实出图测试。main 更新为 24 个任务技能 + 1 个辅助技能；现有 v0.7.0 Release 包保持原发布内容。
 
-## main 新增：视频下载与归档
+### 历史新增 · 视频下载与归档
 
 `cs-video-download` 使用现有下载工具，遇到抖音 403 时转向浏览器已加载的媒体地址。脚本统一归档、复用已验证文件、清理失败下载，并完整解码检查。依赖 Python、curl 和 FFmpeg，无模型权重依赖。
 
-## main 新增：发布前风险预检
+### 历史新增 · 发布前风险预检
 
 `cs-guoshen` 保留 guoshen 的证据提取与规则框架，新增稿件/视频/已有证据统一编排和修改后复查。原作者 MIT 版权及规则日期保留；只生成候选的脚本不充当审核裁决，不默认公开案例。
 
-## main 新增：演示文稿与互动舞台系统（cs-ppt）
+### 历史新增 · 演示文稿与互动舞台系统（cs-ppt）
 
 `cs-ppt` 提供舞台互动版（`stage-template.html`）与博物馆档案手册版（`editorial-template.html`）双母版，内置演讲者提词器、缩略总览、激光笔、即改即存与离线字体栈，配套 `deck_qa.py`（静态契约 + 1920×1080 真实视口几何溢出检查）、`export_deck.py`（单文件 Base64 HTML、Retina 视觉锁定或背景+原生可编辑文本混合层 `.pptx`、零边距 PDF、宫格审阅图）与 `record_deck.py`（1080p 自动演播录屏 MP4）。
 
-## main 新增：真人口播气口精剪与竖屏包装（cs-talking-head-pack）及视频 QA 增强
+### 历史新增 · 真人口播气口精剪与竖屏包装（cs-talking-head-pack）及视频 QA 增强
 
 `cs-talking-head-pack` 以 MIT 纯自研实现声明式四符号断句稿能量波谷精剪（输出帧精确 EDL、`-13 LUFS` 音频与 Schema v2 `phrase-timeline.json`）、macOS Vision 人物前景分割头顶高度测量人后大字排版、主讲人人脸防抖圆窗 + 对焦关系图，以及五阶段证据闸门（抽帧 4 位视觉校验码、HDR→SDR 预检、FFT 互相关音画偏移自愈与合成微音效）。同步升级 `cs-personal-ip-script` / `cs-chatcut-video-blueprint` 四轨开头包与完播四诊，以及 `cs-code-video` / `cs-code-story-video` 视觉校验码与音画同步校准。main 更新为 27 个任务技能与 1 个辅助技能；旧 Release 包保持原发布内容。
 
-## main 新增：通用 AIGC 视频生产引擎（cs-aigc-video）
+### 历史新增 · 通用 AIGC 视频生产引擎（cs-aigc-video）
 
 `cs-aigc-video` 归入 `core` 包（同步下线旧版 `cs-chatcut-video-blueprint`）。采用「通用内核 `core/` + 可扩展题材包 `packs/`」架构：内核复用 `client_qa.py`、台词/旁白账本、角色→空景→`@场景地图`→人物入景逐图过目闸门、MAGI-2（`本机单节点 4–30s`）9+1 模块提示词与 A4 PDF 三件套；内置 `packs/biography`（人物传记/致敬纪念，含事实核查表、音轨字幕对轨表与 `bio_srt_cleaner.py`）、`packs/leadgen`（通用公域热点获客，从年会解耦）与 `packs/gala`（企业年会私域成交）。
 
-## main 新增：企业年会视频提示词生产系统（cs-aigc-video）
+### 历史新增 · 企业年会视频提示词生产系统（cs-aigc-video）
 
 
-### 年会台词全文防遗漏
+#### 年会台词全文防遗漏
 
 `cs-aigc-video` 写提示词前先完成连续剧本和独立 `speech-ledger.json`，保留原句后逐句分配节点；跨段拼接还原全文，不用摘要代替对白。SOP 校验与 PDF 导出支持 `--speech-ledger`，核对全文、角色、声道、节点时码与顺序，拦截空正文、占位文字、人声重叠和明显超速；未提供清单时明确全文覆盖未核验。画布交接分别回读提示词和平台对白字段，自动检查不代替人工内容审定。
 
-## main 新增：徐霄羽公开材料人物思维顾问（cs-sue-xu）
+### 历史新增 · 徐霄羽公开材料人物思维顾问（cs-sue-xu）
 
 `cs-sue-xu` 归入可选包 `extras`（`14 core + 3 ip + 3 extras = 20`）。基于徐霄羽（Sue Xu / 硅谷徐博士）公开访谈与发文蒸馏出 C1–C4 核心机制（可积累优势、需求与交付、人与信任网络、动机与匹配）与 H1–H8 情境启发式，附完整证据账本、决策备忘录模板与防漂移评估集，严格区分本人公开观点、基金策略、采访摘要与框架推断。

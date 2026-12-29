@@ -55,6 +55,7 @@ def main() -> int:
         BASE_DIR / "templates" / "magi2-node-prompt.md",
         BASE_DIR / "references" / "style-matrix.md",
         BASE_DIR / "references" / "scene-production.md",
+        BASE_DIR / "references" / "character-views.md",
         BASE_DIR / "references" / "pdf-delivery-standard.md",
         BASE_DIR / "references" / "client-script-intake.md",
         BASE_DIR / "references" / "business-flow.md",
@@ -83,7 +84,15 @@ def main() -> int:
     for rf in required_files:
         assert rf.exists() and rf.stat().st_size > 100, f"缺失或空文件：{rf}"
 
-    print("2. 测试 S1-S5 视觉画风建档、默认 MAGI-2（4–30s）、语速定量反推与 video_nodes 闭合编译...")
+    builder = BASE_DIR / "styles" / "huichang-pixar" / "scripts" / "build_prompt.py"
+    for mode in ("sheet", "dual", "scene"):
+        result = run_cmd([sys.executable, str(builder), "角色", "--mode", mode,
+                          "--character-features", "瘦高、卷发", "--json"])
+        prompt = json.loads(result.stdout)["prompt_zh"]
+        assert "瘦高、卷发" in prompt
+        assert prompt.count("纯侧90°") == (0 if mode == "scene" else 1), mode
+
+    print("2. 测试 S1-S6 视觉画风建档、默认 MAGI-2（4–30s）、语速定量反推与 video_nodes 闭合编译...")
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
 
@@ -110,7 +119,7 @@ def main() -> int:
         assert "S4" in calc_res["recommended_shot_styles"], calc_res
         assert calc_res["min_timeline_stages"] >= 4 and calc_res["requires_blocking_map"] is True, calc_res
 
-        for style in ["S1", "S2", "S3", "S4", "S5"]:
+        for style in ["S1", "S2", "S3", "S4", "S5", "S6"]:
             pack_file = tmp_path / f"pack_{style}.json"
             md_file = tmp_path / f"prompts_{style}.md"
             run_cmd(
@@ -176,6 +185,10 @@ def main() -> int:
                 assert "群像错拍表演" in rendered and "金属边缘" in rendered
             else:
                 assert "细密短绒" not in rendered
+            if style == "S6":
+                assert data["style_meta"]["code"] == "warm-ccd"
+                for key in ("image_lock_zh", "scene_lock_zh", "video_spec"):
+                    assert data["style_meta"][key] in rendered
             assert "3:4 竖版上下双栏角色换装三视图" in rendered
             assert "后期三行定格文案" in rendered
             assert "老板居左看向右侧门口" in rendered and "sh01_v1.png" in rendered

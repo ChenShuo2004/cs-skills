@@ -49,9 +49,9 @@ test("installer preserves conflicts, backs up updates, verifies files and skips 
     assert.equal(run("--check", "cs-run").status, 0);
     const foreign = path.join(temp, "foreign");
     fs.mkdirSync(foreign);
-    fs.symlinkSync(foreign, path.join(target, "cs-kai-cover"), "junction");
-    assert.equal(run("--update", "cs-kai-cover").status, 1);
-    assert.equal(fs.realpathSync(path.join(target, "cs-kai-cover")), fs.realpathSync(foreign));
+    fs.symlinkSync(foreign, path.join(target, "cs-sue-xu"), "junction");
+    assert.equal(run("--update", "cs-sue-xu").status, 1);
+    assert.equal(fs.realpathSync(path.join(target, "cs-sue-xu")), fs.realpathSync(foreign));
 
     // .DS_Store 不应破坏 --check 校验，且 --all-hosts 应一次同步多个宿主目录。
     fs.writeFileSync(path.join(target, "cs-run/.DS_Store"), "finder-metadata");
@@ -66,23 +66,29 @@ test("installer preserves conflicts, backs up updates, verifies files and skips 
     const multiCheck = spawnSync(process.execPath, [path.join(root, "scripts/install-skills.mjs"), "--all-hosts", "--check", "cs-run"], { encoding: "utf8", env: multiEnv, windowsHide: true });
     assert.equal(multiCheck.status, 0, multiCheck.stderr);
 
-    // --pack 分组安装：默认 core (14)、ip (3)、extras (3)、core,ip (17)、all (20)，非法 pack 返回 2。
+    // --pack 分组安装：默认 core (7)、extras (1)、all (8)，非法 pack 返回 2。
     const packTarget = path.join(temp, "pack-check");
     const runPack = (...args) => spawnSync(process.execPath, [path.join(root, "scripts/install-skills.mjs"), "--target", packTarget, ...args], { encoding: "utf8", windowsHide: true });
-    assert.equal(runPack("--dry-run", "--pack", "unknown").status, 2);
+    for (const pack of ["unknown", "ip", "core,ip"]) {
+      assert.equal(runPack("--dry-run", "--pack", pack).status, 2);
+    }
     const defaultCore = JSON.parse(runPack("--dry-run").stdout).skills.map((s) => s.name);
-    assert.equal(defaultCore.length, 14);
-    assert.ok(!defaultCore.includes("huichang-skill") && !defaultCore.includes("cs-auto-videl") && !defaultCore.includes("cs-nh-skill") && !defaultCore.includes("cs-sue-xu"));
-    const ipPack = JSON.parse(runPack("--dry-run", "--pack", "ip").stdout).skills.map((s) => s.name).sort();
-    assert.deepEqual(ipPack, ["cs-kai-cover", "cs-xiaohuang-skill", "huichang-skill"]);
+    assert.equal(defaultCore.length, 7);
+    assert.ok(!defaultCore.includes("cs-sue-xu"));
     const extrasPack = JSON.parse(runPack("--dry-run", "--pack", "extras").stdout).skills.map((s) => s.name).sort();
-    assert.deepEqual(extrasPack, ["cs-auto-videl", "cs-digital-human-product-video-pipeline", "cs-sue-xu"]);
-    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "core,ip").stdout).skills.length, 17);
-    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "all").stdout).skills.length, 20);
-    assert.equal(runPack("huichang-skill").status, 0);
+    assert.deepEqual(extrasPack, ["cs-sue-xu"]);
+    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "core,extras").stdout).skills.length, 8);
+    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "all").stdout).skills.length, 8);
+    assert.equal(runPack("cs-sue-xu").status, 0);
+    assert.equal(runPack("cs-aigc-video").status, 0);
+    const moduleDir = path.join(packTarget, "cs-aigc-video/core/styles/huichang-pixar");
+    for (const resource of ["README.md", "assets/style-anchor-grid.jpg", "scripts/build_prompt.py"]) {
+      assert.ok(fs.statSync(path.join(moduleDir, resource)).size > 0);
+    }
+    assert.equal(runPack("huichang-skill").status, 2);
   } finally {
     assert.ok(path.dirname(temp) === os.tmpdir() && path.basename(temp).startsWith("cs-install-test-"));
-    const foreignLink = path.join(target, "cs-kai-cover");
+    const foreignLink = path.join(target, "cs-sue-xu");
     if (fs.lstatSync(foreignLink, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(foreignLink);
     fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }

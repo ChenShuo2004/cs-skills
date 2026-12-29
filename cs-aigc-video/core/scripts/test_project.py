@@ -86,6 +86,9 @@ class ProjectTest(unittest.TestCase):
         for row in manifest["assets"]:
             image = self.root/row["id"]
             image.write_text("test")
+            if row["kind"] == "character":
+                row["view_review"] = dict(version=row["version"], expected=["front"],
+                                        observed=["front"], identity=True, anatomy=True, layout=True)
             row.update(status="approved",file=str(image),review_note="test",
                        source_versions={x:"v1" for x in row["depends_on"]})
         clean = self.root/"clean"

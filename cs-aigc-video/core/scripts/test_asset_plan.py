@@ -21,6 +21,9 @@ class AssetTest(unittest.TestCase):
         for key, row in self.rows.items():
             path = self.root / key
             path.write_text("test only")
+            if row["kind"] == "character":
+                row["view_review"] = dict(version=row["version"], expected=["front"],
+                                        observed=["front"], identity=True, anatomy=True, layout=True)
             row.update(file=str(path), status="approved", review_note="test",
                        source_versions={k: "v1" for k in row["depends_on"]})
         clean = self.root / "clean"
@@ -29,6 +32,24 @@ class AssetTest(unittest.TestCase):
 
     def report(self):
         return inspect(self.plan, self.manifest)
+
+    def test_character_views(self):
+        self.approve_fixture()
+        row = self.rows["C01"]
+        views = ["dorsal", "ventral", "left"]
+        good = dict(row["view_review"], expected=views, observed=views.copy())
+        for change in (dict(observed=["dorsal", "oblique", "oblique"]),
+                       dict(observed=views[:2]), dict(observed=views[::-1]),
+                       dict(expected=["left", "left"], observed=["left", "left"]),
+                       dict(version="old"), dict(identity=False), dict(anatomy=None),
+                       dict(layout="true")):
+            with self.subTest(change=change):
+                row["view_review"] = dict(good, **change)
+                self.assertFalse(self.report()["nodes"]["N01"]["refs"])
+        del row["view_review"]
+        self.assertIn("C01", self.report()["nodes"]["N01"]["pending"])
+        row["view_review"] = good
+        self.assertTrue(self.report()["nodes"]["N01"]["refs"])
 
     def test_initial(self):
         report = self.report()

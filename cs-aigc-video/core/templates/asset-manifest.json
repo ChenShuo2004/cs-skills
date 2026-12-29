@@ -14,7 +14,15 @@
         "N01"
       ],
       "status": "planned",
-      "review_note": ""
+      "review_note": "",
+      "view_review": {
+        "version": null,
+        "expected": [],
+        "observed": [],
+        "identity": null,
+        "anatomy": null,
+        "layout": null
+      }
     },
     {
       "id": "C02",
@@ -27,7 +35,15 @@
         "N01"
       ],
       "status": "planned",
-      "review_note": ""
+      "review_note": "",
+      "view_review": {
+        "version": null,
+        "expected": [],
+        "observed": [],
+        "identity": null,
+        "anatomy": null,
+        "layout": null
+      }
     },
     {
       "id": "S01",
