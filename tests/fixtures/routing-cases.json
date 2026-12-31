@@ -664,6 +664,31 @@
           "path": "cs-aigc-video/core/styles/huichang-pixar/README.md"
         }
       ]
+    },
+    {
+      "id": "direct-film-director-whitepaper",
+      "prompt": "用 $cs-film-director 把我这个个人 IP 创业翻盘经历写成一个 2 分钟高能剧情短片剧本，白皮书排版，带爆点批注，不要 AI 提示词。",
+      "mode": "direct",
+      "expectedSkills": [
+        "cs-film-director"
+      ],
+      "expectedBehavior": [
+        "交付五段式白皮书剧本架构与高潮正文，在关键节点附行内【爆点批注】，不编造未给出的商业事实。"
+      ],
+      "forbiddenBehavior": [
+        "输出 AI 视频/生图提示词、模型参数或擅自调用生图工具。"
+      ],
+      "evidence": [
+        {
+          "path": "cs-film-director/SKILL.md"
+        },
+        {
+          "path": "cs-film-director/references/whitepaper-template.md"
+        },
+        {
+          "path": "cs-film-director/references/commercial-ip-patterns.md"
+        }
+      ]
     }
   ]
 }

@@ -4,7 +4,7 @@
 
 **把做过的事留成方法，让 AI 接着把事情做完。**
 
-把陈硕（KAI）在真实项目中沉淀的 **内容写作与口播、舞台级互动 PPT、通用海报与宣传图文包、通用 AIGC 定制视频与安全交付** 经验，精简收拢为 **8 个技能**：默认安装 **7 个通用核心（`core`）**，按需选用 **1 个人物顾问（`extras`）**。<br/>
+把陈硕（KAI）在真实项目中沉淀的 **内容写作与口播、商业/IP 剧本架构、舞台级互动 PPT、通用海报与宣传图文包、通用 AIGC 定制视频与安全交付** 经验，收拢为 **9 个技能**：默认安装 **8 个通用核心（`core`）**，按需选用 **1 个人物顾问（`extras`）**。<br/>
 带着目标、仓库或素材来，一条命令安装到 **Codex / Claude Code / Antigravity** 或其他支持 `SKILL.md` 的 Agent，直接复用可验证的交付工作流。
 
 [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-111111?style=for-the-badge)](README.md)
@@ -32,7 +32,7 @@
 
 ## 核心亮点
 
-- 默认安装 **7 个核心技能**。需要徐霄羽人物顾问时，用 `--pack extras` 单独安装。
+- 默认安装 **8 个核心技能**。需要徐霄羽人物顾问时，用 `--pack extras` 单独安装。
 - **跨平台可校验安装，安全备份不覆盖定制**：Node 安装器通用 Windows / macOS / Linux，内容一致自动跳过，有变化先备份到 `.cs-skills-backups/` 再核对 SHA-256，绝不自动下载大模型或运行库。
 - `$cs-writer` 已内置个人 IP 口播模式，`$cs-poster` 已内置宣传图文包模式（原 `cs-push`），`$cs-aigc-video` 已融合皮克斯 3D 角色设定模块（原 `huichang-skill`）与企业年会流程，`$cs-ending-time` 统一覆盖 GitHub 推送核验与部署收尾。
 
@@ -40,7 +40,7 @@
 
 ## 安装与分组
 
-### 第一次安装（默认仅装 7 个 `core` 通用核心 · Node.js 22+）
+### 第一次安装（默认仅装 8 个 `core` 通用核心 · Node.js 22+）
 
 ```powershell
 git clone https://github.com/ChenShuo2004/cs-skills.git
@@ -54,7 +54,7 @@ node scripts/install-skills.mjs --check
 ```powershell
 # 查看或同步可选分组（支持逗号组合）
 node scripts/install-skills.mjs --pack extras --update      # 仅装 1 个人物顾问
-node scripts/install-skills.mjs --pack all --update         # 全部 8 个技能
+node scripts/install-skills.mjs --pack all --update         # 全部 9 个技能
 
 # 只安装指定几个技能（先 --dry-run 预览）
 node scripts/install-skills.mjs --dry-run cs-run cs-ppt cs-writer cs-poster
@@ -78,7 +78,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 
 知道要什么就直接调用对应技能；跨领域或还不清楚入口时用 `$cs-run`。名称、分组与数量以 [注册表](tests/fixtures/skill-registry.json) 为准，详细边界与历史合并清单见 [技能清单](docs/skill-inventory.md)。
 
-### 核心包 `core`（默认安装 · 7 个）
+### 核心包 `core`（默认安装 · 8 个）
 
 | 你想完成什么 | 使用哪个 Skill | 交付什么 |
 | --- | --- | --- |
@@ -87,6 +87,7 @@ node scripts/install-skills.mjs --target "$HOME/.claude/skills" --update
 | 制作路演互动 PPT、档案手册与带备注 `.pptx`/`.pdf`/`.mp4` | [$cs-ppt](cs-ppt/SKILL.md) | 视口质检通过的 16:9 互动页、离线单文件、带讲稿 `.pptx` 与 PDF |
 | 下载视频链接并统一归档 | [$cs-video-download](cs-video-download/SKILL.md) | 已验证 MP4 与来源记录，默认 ~/Downloads/Videdown |
 | 设计海报、社媒组图、封面，或风格化宣传图文包 | [$cs-poster](cs-poster/SKILL.md) | 实际 PNG、设计配方、源文件及可选标题/正文/标签文案包，含 10 种可选封面构图，宣传封面统一字形、自由排版 |
+| 商业故事、个人 IP 剧情短片与强冲突微短剧的白皮书剧本架构与高潮爆点批注 | [$cs-film-director](cs-film-director/SKILL.md) | 五段式白皮书剧本架构、爆点节奏图、人物底牌矩阵与高潮正文（默认零 AI 提示词，支持纯净演出版切换） |
 | 做通用 AIGC 定制视频与皮克斯 3D 角色设定（人物传记、公域获客、企业年会等） | [$cs-aigc-video](cs-aigc-video/SKILL.md) | 通用内核 `core`（含内置皮克斯 3D 风格模块）+ `packs/`（biography / leadgen / gala）、MAGI-2 9+1 提示词、传记对轨、逐镜预演与分版 PDF |
 | 验证、GitHub 精确提交/推送/PR 与应用部署收尾 | [$cs-ending-time](cs-ending-time/SKILL.md) | 精确提交、远端 SHA、PR 与已授权的实际部署核验 |
 

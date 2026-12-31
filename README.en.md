@@ -5,7 +5,7 @@
 **Keep the method. Let your agent carry it forward.**
 
 Reusable, script-backed agent workflows distilled from real **writing, interactive slide decks, poster/promo design, custom AIGC video production, and verified delivery** projects by Chen Shuo (KAI).<br/>
-Consolidated into **8 registered skills** organized in two install packs: **7 `core` (default)** + **1 `extras`**.
+Consolidated into **9 registered skills** organized in two install packs: **8 `core` (default)** + **1 `extras`**.
 
 [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-27272a?style=for-the-badge)](README.md)
 [![English](https://img.shields.io/badge/English-111111?style=for-the-badge&logo=readme&logoColor=white)](README.en.md)
@@ -38,7 +38,7 @@ From left to right, 19 uses a close-up, 20 a reaction to a prop, and 21 a two-pe
 
 ## Why CS Skills?
 
-- **Lean by default, zero filler**: Only **7 high-leverage `core` workflows** install by default—backed by executable scripts, curated writing libraries, or multi-stage delivery specs. Install the Sue Xu advisor separately with `--pack extras`.
+- **Lean by default, zero filler**: Only **8 high-leverage `core` workflows** install by default—backed by executable scripts, curated writing libraries, or multi-stage delivery specs. Install the Sue Xu advisor separately with `--pack extras`.
 - **Safe, SHA-256 verified cross-platform installer**: Identical files are skipped, changed directories are backed up to `.cs-skills-backups/`, and no models or runtimes are downloaded automatically.
 - `$cs-writer` absorbs personal IP scripts, `$cs-poster` absorbs promo image+copy packages (`cs-push`), `$cs-aigc-video` embeds Huichang Pixar 3D character sheets (`huichang-skill`) and gala workflows, and `$cs-ending-time` covers both verified GitHub pushes and deployment sign-off.
 
@@ -46,7 +46,7 @@ From left to right, 19 uses a close-up, 20 a reaction to a prop, and 21 a two-pe
 
 ## Install or Update
 
-Requires **Node.js 22+** (Windows / macOS / Linux). Default installs the **7 `core` skills** into Codex.
+Requires **Node.js 22+** (Windows / macOS / Linux). Default installs the **8 `core` skills** into Codex.
 
 ```bash
 git clone https://github.com/ChenShuo2004/cs-skills.git
@@ -60,7 +60,7 @@ node scripts/install-skills.mjs --check
 ```bash
 # Optional packs (comma-separated supported)
 node scripts/install-skills.mjs --pack extras --update      # 1 persona advisor skill
-node scripts/install-skills.mjs --pack all --update         # all 8 skills
+node scripts/install-skills.mjs --pack all --update         # all 9 skills
 
 # Sync all detected hosts (Codex / Claude Code / Antigravity)
 node scripts/install-skills.mjs --all-hosts --update
@@ -76,7 +76,7 @@ node scripts/install-skills.mjs --all-hosts --check
 
 See [skill-registry.json](tests/fixtures/skill-registry.json) for canonical metadata and [docs/skill-inventory.md](docs/skill-inventory.md) for consolidation details.
 
-### `core` Pack (Default · 7 skills)
+### `core` Pack (Default · 8 skills)
 
 | Goal | Skill | Primary Output |
 | --- | --- | --- |
@@ -85,6 +85,7 @@ See [skill-registry.json](tests/fixtures/skill-registry.json) for canonical meta
 | Interactive 16:9 slide decks & manuals | [$cs-ppt](cs-ppt/SKILL.md) | QA-checked HTML, `.pptx` with notes, PDF, MP4 |
 | Verified online video download & archive | [$cs-video-download](cs-video-download/SKILL.md) | Validated MP4 + source record in `~/Downloads/Videdown` |
 | Posters, social carousels & style-matched promo packages | [$cs-poster](cs-poster/SKILL.md) | PNGs, design recipes, editable source & copy pack, with 10 optional cover compositions and consistent promo headline styling across flexible layouts |
+| Commercial stories, personal-IP narrative shorts & high-climax screenplay whitepapers | [$cs-film-director](cs-film-director/SKILL.md) | 5-section whitepaper architecture, beat rhythm map, character hidden-card matrix & climax screenplay with inline hook annotations (zero AI prompts by default) |
 | General AIGC custom video engine & Pixar 3D character sheets (biography, leadgen, gala) | [$cs-aigc-video](cs-aigc-video/SKILL.md) | Shared `core/` (with built-in Pixar 3D style module) + modular `packs/` (biography / leadgen / gala), MAGI-2 9+1 prompts, SRT sync, storyboard animatics and client/director PDFs |
 | Verification, verified GitHub commit/push/PR & deployment | [$cs-ending-time](cs-ending-time/SKILL.md) | Scoped commit, remote SHA check, PR & deploy record |
 

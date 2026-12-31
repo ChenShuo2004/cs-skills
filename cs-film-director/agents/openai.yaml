@@ -1,0 +1,6 @@
+interface:
+  display_name: "CS 高能剧本架构"
+  short_description: "商业故事、个人 IP 剧情短片与强冲突微短剧的白皮书式剧本架构与高潮爆点批注写作。"
+  default_prompt: "使用 $cs-film-director，把我的商业 Brief、个人 IP 经历或故事点子写成白皮书排版的剧本架构与高潮剧本正文，并在关键处嵌入行内【爆点批注】，不写 AI 提示词。"
+policy:
+  allow_implicit_invocation: true

@@ -9,7 +9,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 
 识别用户要的产物和验收条件，选择匹配的能力并完成请求。已明确的领域直接进入下游 Skill；不用为普通任务额外生成 Goal Card。
 
-仓库按两个安装分组维护：**`core`（7 个，默认安装）**、**`extras`（1 个，`--pack extras`）**，共 8 个注册技能。
+仓库按两个安装分组维护：**`core`（8 个，默认安装）**、**`extras`（1 个，`--pack extras`）**，共 9 个注册技能。
 
 ## Active Routes
 
@@ -24,6 +24,7 @@ description: "CS Skills 总入口：用户明确调用 cs-run、询问用哪个 
 | 制作、重构或导出路演 PPT、互动舞台 Deck、档案手册与带讲稿 `.pptx`/`.pdf`/`.mp4` | `$cs-ppt` | 16:9 互动 HTML、视口质检、单文件外发版、带备注 `.pptx`、`.pdf` 或演播录屏 |
 | 下载在线视频链接、Videdown 下载或统一归档视频 | `$cs-video-download` | 已验证的媒体文件与来源记录，默认 ~/Downloads/Videdown |
 | 通用海报、社媒组图、封面排版（可选 10 种构图），或按参考风格制作宣传图文包（含标题/正文/标签） | `$cs-poster` | 实际 PNG、设计配方、源文件及可选可复制发布文案包 |
+| 商业故事、个人 IP 剧情短片或强冲突微短剧的剧本架构、高潮正文与行内【爆点批注】（纯剧作，不写 AI 提示词） | `$cs-film-director` | 五段式白皮书剧本架构、爆点节奏图、人物底牌矩阵、高潮剧本正文（支持纯净演出版切换） |
 | 通用 AIGC 定制视频、动态分镜预演（Animatic）、跨镜角色记忆、皮克斯 3D 角色设定图、成片审片与返修复核（含人物传记/致敬纪念、通用公域热点获客、企业年会私域成交，MAGI-2 9+1 提示词与 A4 审校手册） | `$cs-aigc-video` | 通用内核 `core/`（含原 `huichang-skill` 皮克斯 3D 设定模块）+ `packs/`（biography / leadgen / gala）、逐图过目闸门、A4 PDF 三件套与传记无标点 SRT |
 | 验证、Git 精确提交、GitHub 推送/PR 与远端 SHA 核验，或网站/应用部署收尾 | `$cs-ending-time` | 精确提交、远端 SHA、PR 或已授权部署状态核验 |
 

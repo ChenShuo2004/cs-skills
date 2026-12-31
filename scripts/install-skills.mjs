@@ -66,7 +66,7 @@ try {
     else if (args[i] === "--help") {
       console.log(
         "node scripts/install-skills.mjs [--target DIR | --all-hosts] [--pack core|extras|all] [--update | --check] [--dry-run] [skill ...]\n" +
-        "Default: core pack (7 general skills) to Codex. Use --pack extras / --pack all (or comma-separated, e.g. --pack core,extras) to include optional packs.\n" +
+        "Default: core pack (8 general skills) to Codex. Use --pack extras / --pack all (or comma-separated, e.g. --pack core,extras) to include optional packs.\n" +
         "--all-hosts syncs detected Codex/Claude/Gemini skill directories. Same content is skipped. --update backs up changed directories before verifying SHA-256. No network or model downloads."
       );
       process.exit(0);

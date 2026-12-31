@@ -11,6 +11,7 @@ CS Skills 沿用宿主 Agent 的模型，没有绑定某个聊天模型或推理
 | `cs-video-download` 视频下载与归档 | Python 3.10+、curl、FFmpeg/ffprobe 和可用下载器或浏览器工具 | 不下载模型；只下载本次指定的视频 |
 | `cs-poster` 图像与宣传图文包 | 可用的宿主图像工具，不固定型号；可选标题脚本需 Python 3、Pillow 9.1+ 和已授权字体 | 按宿主工具使用，不下载权重 |
 | 中文口播词级对齐（见 [phrase-timeline-schema.md](phrase-timeline-schema.md)） | 优先复用目标项目对齐器；选择 WhisperX 时可用下面的中文模型组合 | 显式选择后下载至 HF 缓存 |
+| `cs-film-director` 商业故事与个人 IP 剧本架构（`core`） | 宿主 Agent 模型，纯剧作架构与爆点批注，不调用生图或视频生成 | 无本地模型权重要求 |
 | `cs-aigc-video` 通用 AIGC 视频生产引擎（`core`） | 宿主 Agent 模型；通用内核 `core/`（含内置皮克斯 3D 风格模块 `core/styles/huichang-pixar/`）+ 题材包 `packs/`（biography / leadgen / gala）；成片取证需 FFmpeg 和 ffprobe；角色记忆、建档、台词完整性校验、传记 SRT 清洗（`bio_srt_cleaner.py`）与 `.docx` 导出仅需 Python 3 标准库；A4 PDF 三件套按需复用本机 Chrome/Chromium 与 macOS Swift PDFKit；严格按需生图且不自动生产视频 | 无本地模型权重要求 |
 | `cs-sue-xu` 徐霄羽公开材料人物思维顾问（`extras`） | 宿主 Agent 模型；随包附人物蒸馏全稿与证据账本，核验实时职务/市场/融资信息时按需复用宿主联网搜索工具 | 无本地模型权重要求 |
 

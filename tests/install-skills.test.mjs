@@ -66,19 +66,20 @@ test("installer preserves conflicts, backs up updates, verifies files and skips 
     const multiCheck = spawnSync(process.execPath, [path.join(root, "scripts/install-skills.mjs"), "--all-hosts", "--check", "cs-run"], { encoding: "utf8", env: multiEnv, windowsHide: true });
     assert.equal(multiCheck.status, 0, multiCheck.stderr);
 
-    // --pack 分组安装：默认 core (7)、extras (1)、all (8)，非法 pack 返回 2。
+    // --pack 分组安装：默认 core (8)、extras (1)、all (9)，非法 pack 返回 2。
     const packTarget = path.join(temp, "pack-check");
     const runPack = (...args) => spawnSync(process.execPath, [path.join(root, "scripts/install-skills.mjs"), "--target", packTarget, ...args], { encoding: "utf8", windowsHide: true });
     for (const pack of ["unknown", "ip", "core,ip"]) {
       assert.equal(runPack("--dry-run", "--pack", pack).status, 2);
     }
     const defaultCore = JSON.parse(runPack("--dry-run").stdout).skills.map((s) => s.name);
-    assert.equal(defaultCore.length, 7);
+    assert.equal(defaultCore.length, 8);
+    assert.ok(defaultCore.includes("cs-film-director"));
     assert.ok(!defaultCore.includes("cs-sue-xu"));
     const extrasPack = JSON.parse(runPack("--dry-run", "--pack", "extras").stdout).skills.map((s) => s.name).sort();
     assert.deepEqual(extrasPack, ["cs-sue-xu"]);
-    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "core,extras").stdout).skills.length, 8);
-    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "all").stdout).skills.length, 8);
+    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "core,extras").stdout).skills.length, 9);
+    assert.equal(JSON.parse(runPack("--dry-run", "--pack", "all").stdout).skills.length, 9);
     assert.equal(runPack("cs-sue-xu").status, 0);
     assert.equal(runPack("cs-aigc-video").status, 0);
     const moduleDir = path.join(packTarget, "cs-aigc-video/core/styles/huichang-pixar");

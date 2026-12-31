@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-主分支以[技能注册表](../tests/fixtures/skill-registry.json)为准。当前版本为 `0.8.0`，共 8 个注册技能。默认安装 `core` 的 7 个技能，`--pack extras` 仅安装人物顾问，`--pack all` 安装全部 8 个。
+主分支以[技能注册表](../tests/fixtures/skill-registry.json)为准。当前版本为 `0.8.0`，共 9 个注册技能。默认安装 `core` 的 8 个技能，`--pack extras` 仅安装人物顾问，`--pack all` 安装全部 9 个。
 
 ## Active Skills
 
@@ -13,6 +13,7 @@
 | core | `cs-ppt` | 互动演示、质检与导出 |
 | core | `cs-video-download` | 下载、归档与媒体校验 |
 | core | `cs-poster` | 海报、封面和宣传图文包 |
+| core | `cs-film-director` | 商业故事与个人 IP 剧情短片的白皮书剧本架构与高潮爆点批注 |
 | core | `cs-aigc-video` | 角色设定、分镜、提示词、预演和审片 |
 | core | `cs-ending-time` | 验证、精确提交、远端核验与已授权部署 |
 | extras | `cs-sue-xu` | 基于公开资料的创业判断与证据归因 |

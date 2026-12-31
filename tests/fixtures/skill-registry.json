@@ -1,7 +1,7 @@
 {
   "version": "0.8.0",
   "packs": {
-    "core": "默认安装的 7 个硬核通用交付工作流（含脚本、语料或完整制作模板）",
+    "core": "默认安装的 8 个硬核通用交付工作流（含脚本、语料或完整制作模板）",
     "extras": "可选的 1 个人物思维顾问技能（--pack extras）"
   },
   "skills": [
@@ -32,6 +32,12 @@
     {
       "name": "cs-poster",
       "displayName": "通用海报设计",
+      "pack": "core",
+      "releaseLevel": "contract"
+    },
+    {
+      "name": "cs-film-director",
+      "displayName": "CS 高能剧本架构",
       "pack": "core",
       "releaseLevel": "contract"
     },
